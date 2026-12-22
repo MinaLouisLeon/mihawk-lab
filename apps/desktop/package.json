@@ -1,0 +1,28 @@
+{
+  "name": "@mihawk/desktop",
+  "productName": "Mihawk Lab",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Mihawk Lab desktop app",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.main.json && vite build",
+    "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json --noEmit",
+    "start": "electron .",
+    "dist": "node scripts/check-firmware.mjs && pnpm build && electron-builder --publish never"
+  },
+  "dependencies": {
+    "@mihawk/i18n": "workspace:*",
+    "@mihawk/ui": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "vite": "^8.4.5"
+  }
+}

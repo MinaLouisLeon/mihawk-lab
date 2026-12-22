@@ -1,6 +1,6 @@
 # Kit 1, Step 3: Application (desktop app)
 
-The desktop app has every feature (D-014). It is self-contained: every tool and program it needs ships inside it, and it never depends on tools installed on the user's machine (D-014). Expect a large installer that works fully offline (D-014).
+The desktop app has every feature (D-014). Every tool and program it needs ships inside it, except the compiler files, and it never depends on tools installed on the user's machine (D-014). The compiler files come as a compiler pack, downloaded or installed from a file on first use (D-026).
 
 The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build on it.
 
@@ -51,11 +51,18 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - blocks run in the app on JS-Interpreter (Apache-2.0), with block highlighting, pause and step;
   - each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi.
 - [ ] **Upload mode:** blocks generate Arduino C++, which is compiled and saved on the robot. Untethered, fast robots (sumo, line race) use upload mode.
-- [ ] Compiler and upload: arduino-cli (GPL-3.0), shipped as a separate bundled program with its source offered. It comes pre-installed with:
-  - the arduino-esp32 and ArduinoCore-avr board files;
+- [ ] Compiler and upload: arduino-cli (GPL-3.0), a separate program with its source offered. It comes in the compiler pack (D-026) with:
+  - the arduino-esp32 and ArduinoCore-avr board files, trimmed to the classic ESP32 and the ATmega328P;
   - esptool and avrdude;
-  - all our libraries.
-- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*.
+  - clangd.
+- [ ] Shipped inside the app, never downloaded (D-026): our own libraries (`firmware/libraries`, including the Mihawk library), passed to arduino-cli with `--libraries`, and our compiled firmware images (hub Launcher, ATmega helper, ESP32-CAM).
+- [ ] Compiler files on first use (D-026):
+  - at every launch, check for the compiler files and use them if they are there and complete;
+  - if they are missing, a dialog offers **Download** (from the GitHub release named after the pack version, with checksum and free-space checks and resume) or **Install from file** (a pack file, for example from a USB stick);
+  - Settings: a "Compiler files folder" option; when it is not set, use the default folder (Windows: `C:\Users\<name>\AppData\Local\Mihawk Lab\compiler\<pack version>`; macOS: `~/Library/Application Support/Mihawk Lab/compiler/<pack version>`; Linux: `~/.local/share/mihawk-lab/compiler/<pack version>`, or under `$XDG_DATA_HOME` when it is set);
+  - one folder per pack version, so an app update does not break older files;
+  - check a chosen folder and explain problems: admin rights needed, drive not connected, Arabic letters in the path, Windows' 260-character path limit.
+- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. They ship inside the app, built for the app's compiler pack version (D-026).
 
 ## 6. Hub files (D-014)
 

@@ -1,0 +1,73 @@
+# Builds the compiler packs (D-026): one file per platform holding arduino-cli, clangd and
+# the ESP32 and AVR cores, trimmed to the chips our boards use. The app downloads them from
+# this release, or a teacher installs one from a file. Run by hand after the owner confirms
+# a version switch in tools/bundle/versions.json. A pack version is never overwritten.
+name: Compiler pack
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, platform: win32-x64 }
+          - { os: macos-latest, platform: darwin-arm64 }
+          - { os: macos-15-intel, platform: darwin-x64 }
+          - { os: ubuntu-latest, platform: linux-x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache downloads
+        uses: actions/cache@v4
+        with:
+          path: downloaded-sources/archives
+          key: downloads-${{ matrix.platform }}-${{ hashFiles('tools/bundle/versions.json') }}
+
+      - name: Build the pack
+        run: node tools/bundle/fetch.mjs --platform ${{ matrix.platform }} --pack
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack-${{ matrix.platform }}
+          path: downloaded-sources/packs/*
+          compression-level: 0
+
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: packs
+          merge-multiple: true
+
+      - name: Create the compiler release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(jq -r .pack.releaseTag tools/bundle/versions.json)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists. Raise the pack version instead of overwriting it."
+            exit 1
+          fi
+          cat packs/*.sha256 > packs/SHA256SUMS
+          cp tools/bundle/versions.json packs/versions.json
+          gh release create "$tag" packs/*.tar.gz packs/SHA256SUMS packs/versions.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --latest=false \
+            --title "Compiler pack ${tag#compiler-v}" \
+            --notes "Compiler files for Mihawk Lab: arduino-cli, clangd and the ESP32 and AVR board cores, for the classic ESP32, the ESP32-CAM and the ATmega328P. Download one inside the app, or install it from a file. Versions are listed in versions.json. arduino-cli, esptool and avrdude are GPL programs; their source is available from their projects (see docs/LICENCES.md)."

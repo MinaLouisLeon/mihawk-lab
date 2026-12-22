@@ -1,0 +1,24 @@
+{
+  "name": "mihawk-lab",
+  "private": true,
+  "description": "Mihawk Lab monorepo: desktop app, website, shared packages, firmware and hardware files.",
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "typecheck": "turbo run typecheck",
+    "bundle:tools": "node tools/bundle/fetch.mjs",
+    "bundle:check": "node tools/bundle/check-updates.mjs",
+    "firmware:build": "node scripts/build-firmware.mjs",
+    "courses:upload": "node scripts/upload-courses.mjs"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^26.6.12",
+    "turbo": "^2.11.17",
+    "typescript": "^7.1.2"
+  }
+}

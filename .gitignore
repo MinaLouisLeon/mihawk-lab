@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output (D-025)
+dist/
+out/
+.next/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Everything downloaded for the build: compiler files, archives and packs (D-026)
+downloaded-sources/
+
+# Lessons are never committed (D-025)
+courses/
+
+# Firmware build output
+firmware/**/build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor files
+.DS_Store
+Thumbs.db

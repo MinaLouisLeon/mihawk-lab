@@ -29,16 +29,20 @@ Each folder has four files: `1-hardware.md`, `2-firmware.md`, `3-application.md`
 
 ## How to use the plan in a session
 
-- Open the current kit's folder and work through its files in order, 1 to 4.
-- Tick an item (`- [x]`) when it is done.
-- If something is needed that the decisions don't cover, stop and ask the owner. The answer is recorded in `DECISIONS.md` first, then added here.
+The working rules are in `CLAUDE.md` at the top of the repository. In short:
+
+- Before each implementation phase, read its plan file and the decisions it names, check them for conflicts and gaps, and ask the owner about any you find.
+- Work through the current kit's files in order, 1 to 4.
+- Don't invent anything. Ask the owner about every issue found or met. The answer is recorded in `DECISIONS.md` first, then added here.
+- Every new decision updates the plan files in the same piece of work.
+- When work is finished, tick each finished item (`- [x]`). Leave an item open if any part of it is unfinished, and say what is left.
 
 ## Rules that apply to every kit
 
 - The project is for education and is non-commercial (D-002 owner note).
 - Keep a licence register for every third-party tool, library, font, image and model we adopt. Each entry has the name, licence, link and whether commercial use is allowed. Start it with the software decisions (D-002).
-- Every bundled tool's licence must allow redistribution inside our app. GPL tools need their source offered (D-014).
-- The desktop app is self-contained. Every tool it needs ships inside it, and it never depends on tools installed on the user's machine (D-014).
+- Every tool we distribute, inside the app or in the compiler pack, must have a licence that allows redistribution. GPL tools need their source offered (D-014, D-026).
+- The desktop app never depends on tools installed on the user's machine. Everything ships inside it, except the compiler files: the app downloads the compiler pack, or installs it from a file, on first use (D-014, D-026).
 - English first, ready for RTL languages. There is no hard-coded user-facing text: everything goes through the localization files. Code stays in English (D-016).
 - Personal data rules for the whole platform (D-021):
   - no personal data collected by default;
@@ -60,7 +64,9 @@ Each folder has four files: `1-hardware.md`, `2-firmware.md`, `3-application.md`
   - a `beforeFiles` rewrite in `next.config.ts` for `/:locale/lab/...`;
   - excluding `/lab/_next/...` from the `proxy.ts` matcher.
 - [ ] Which demos the website offers (D-014).
+- [ ] The ngspice version, checked and pinned when Kit 2 work starts (D-026).
 - [ ] The battery type for the Kit 4 power board, decided when Kit 4 work starts (D-021).
+- [x] The default compiler files folder on macOS and Linux (D-026).
 - [ ] Where an OTA upload is written (SD card slot or second flash partition), decided before Kit 4 work starts (D-021).
 - [ ] Whether the touch screen and the RC522 can be used at the same time on the wide port (project 18), decided before Kit 4 work starts (D-021).
 - [ ] Software implementation path and release order for Kit 3 and Kit 4 (D-020, D-021).

@@ -1,0 +1,98 @@
+{
+  "$comment": "Exact versions and SHA-256 checksums of the compiler files (D-014, D-025, D-026). They are not in the installer: they go into a compiler pack that the app downloads from GitHub Releases or installs from a file. Change versions only with `pnpm bundle:check --switch <name>`, after the owner confirms.",
+  "pack": {
+    "version": "1",
+    "$comment": "Raise this whenever anything below changes. The app keeps one folder per pack version.",
+    "releaseTag": "compiler-v1"
+  },
+  "tools": {
+    "arduino-cli": {
+      "version": "1.6.1",
+      "licence": "GPL-3.0",
+      "source": "https://github.com/arduino/arduino-cli",
+      "downloads": {
+        "win32-x64": {
+          "url": "https://github.com/arduino/arduino-cli/releases/download/v1.6.1/arduino-cli_1.6.1_Windows_64bit.zip",
+          "sha256": "af2575009a30a0e7963985322857c8ec2439f8ed026c06f293219ee314f99d87"
+        },
+        "darwin-arm64": {
+          "url": "https://github.com/arduino/arduino-cli/releases/download/v1.6.1/arduino-cli_1.6.1_macOS_ARM64.tar.gz",
+          "sha256": "cd697d98d9ae4453e20d3858cb10526180a6cf1d56bf410894ffaee74a8e1c72"
+        },
+        "darwin-x64": {
+          "url": "https://github.com/arduino/arduino-cli/releases/download/v1.6.1/arduino-cli_1.6.1_macOS_64bit.tar.gz",
+          "sha256": "b8573ef13a7bac853028d70dcb286df98ca925f5f747c03f3f3adebf012c8271"
+        },
+        "linux-x64": {
+          "url": "https://github.com/arduino/arduino-cli/releases/download/v1.6.1/arduino-cli_1.6.1_Linux_64bit.tar.gz",
+          "sha256": "dfc19ec8da960ac5ab8b527a8964ce1ba9252b29bf025971c496efc3294f24c4"
+        }
+      }
+    },
+    "clangd": {
+      "version": "23.1.0",
+      "licence": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://github.com/clangd/clangd",
+      "downloads": {
+        "win32-x64": {
+          "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-windows-23.1.0.zip",
+          "sha256": "23412a240756a162e7b98a282f36aa2a23a88db5ce16a0cbc4fef7253768c810"
+        },
+        "darwin-arm64": {
+          "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip",
+          "sha256": "1082e6638223b785ca2daf0939f13afcd0bb95c84ee9a4bbaff4745365159253"
+        },
+        "darwin-x64": {
+          "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-mac-23.1.0.zip",
+          "sha256": "1082e6638223b785ca2daf0939f13afcd0bb95c84ee9a4bbaff4745365159253"
+        },
+        "linux-x64": {
+          "url": "https://github.com/clangd/clangd/releases/download/23.1.0/clangd-linux-23.1.0.zip",
+          "sha256": "e53b1a96196095faedb7642cf64964f7fb9ad4a0c1f00dd2c172a3d9dcbafdfd"
+        }
+      }
+    }
+  },
+  "cores": {
+    "$comment": "Installed by the bundled arduino-cli, which checks each archive against the checksum in the board index. esptool and avrdude come with these cores at the versions the cores pin. Only the tools listed in keep stay in the pack: the classic ESP32 (hub, ESP32-CAM) and the ATmega328P (D-026).",
+    "additionalUrls": [
+      "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
+    ],
+    "platforms": {
+      "esp32:esp32": {
+        "version": "4.0.0",
+        "licence": "LGPL-2.1",
+        "brings": [
+          "esptool"
+        ]
+      },
+      "arduino:avr": {
+        "version": "1.8.8",
+        "licence": "LGPL-2.1",
+        "brings": [
+          "avrdude"
+        ]
+      }
+    },
+    "keep": {
+      "esp32": [
+        "esp-x32",
+        "esp32-libs",
+        "esptool_py",
+        "mklittlefs",
+        "mkspiffs"
+      ],
+      "arduino": "*",
+      "builtin": "*"
+    }
+  },
+  "insideApp": {
+    "$comment": "Pinned here (D-025) but shipped inside the app, never downloaded by it (D-026).",
+    "ngspice": {
+      "version": null,
+      "licence": "BSD-3-Clause (verify)",
+      "source": "https://ngspice.sourceforge.io",
+      "$comment": "Compiled to WebAssembly (D-014) and shipped inside the app, not in the compiler pack (D-026). Version pinned when Kit 2 work starts (D-026)."
+    }
+  }
+}
