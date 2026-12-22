@@ -62,7 +62,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - Settings: a "Compiler files folder" option; when it is not set, use the default folder (Windows: `C:\Users\<name>\AppData\Local\Mihawk Lab\compiler\<pack version>`; macOS: `~/Library/Application Support/Mihawk Lab/compiler/<pack version>`; Linux: `~/.local/share/mihawk-lab/compiler/<pack version>`, or under `$XDG_DATA_HOME` when it is set);
   - one folder per pack version, so an app update does not break older files;
   - check a chosen folder and explain problems: admin rights needed, drive not connected, Arabic letters in the path, Windows' 260-character path limit.
-- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. Where they ship, inside the app or in the compiler pack: **Not decided yet** (D-026 gap, asked 2026-12-22).
+- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. They ship inside the app, built for the app's compiler pack version (D-026).
 
 ## 6. Hub files (D-014)
 

@@ -616,9 +616,11 @@ Locked (2026-12-22):
   - macOS: ~/Library/Application Support/Mihawk Lab/compiler/<pack version>
   - Linux: ~/.local/share/mihawk-lab/compiler/<pack version>, or $XDG_DATA_HOME/mihawk-lab/compiler/<pack version> when XDG_DATA_HOME is set
 - Shipped inside the app, never downloaded (2026-12-22): our own Arduino libraries (firmware/libraries, including the Mihawk hub library) and our compiled firmware images (hub Launcher, ATmega helper, ESP32-CAM). The app passes its own libraries folder to arduino-cli when it compiles. The same firmware images are also attached to the GitHub Release (D-025).
+- The pre-compiled hub core files (D-014 stack 5) ship inside the app, never downloaded (2026-12-22).
 - Build downloads (2026-12-22): everything downloaded for building (archives, compiler files, packs) goes into a downloaded-sources/ folder in the repository, listed in .gitignore. It is reused, so nothing is downloaded again until a pinned version changes. A new release is used only after the owner confirms switching to it; a script lists new releases and changes nothing unless told to switch.
 Consequences:
 - Each computer needs internet once, or the compiler pack file.
 - The licence rules still apply: GPL tools we distribute need their source offered (D-002, D-014).
 - Custom folders can fail: folders that need admin rights, USB or network drives that are not connected, Arabic letters in the path, Windows' 260-character path limit. The app checks the folder and explains the problem.
 - Antivirus software may flag downloaded compiler programs.
+- The pre-compiled hub core only works with the compiler it was built with, so each app version is built for one compiler pack version.

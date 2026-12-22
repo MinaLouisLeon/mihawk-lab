@@ -57,7 +57,7 @@
       "licence": "BSD-3-Clause (verify)",
       "source": "https://ngspice.sourceforge.io",
       "downloads": {},
-      "$comment": "Not pinned yet: needed for the Kit 2 simulator. Official builds are Windows-only, so macOS and Linux need a build step."
+      "$comment": "Not pinned yet: needed for the Kit 2 simulator, compiled to WebAssembly (D-014). Where it ships is not decided yet."
     }
   },
   "cores": {
