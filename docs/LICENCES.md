@@ -14,9 +14,9 @@ Status: **checked** means the licence was read from the project's own files or p
 - **Sculta**: GPL-3.0 (GitHub reports `GPL-3.0`; D-025 records GPL-3.0-or-later, so confirm the "or later" wording in its licence file). https://github.com/wrong-nebula/sculta. Commercial use: yes. Used for the mechanical parts. Not bundled. Status: checked (GitHub licence metadata).
   - Export formats (D-025 *verify*): its README lists STEP (AP214), STL, DXF and SVG among its export formats, plus 3MF. Checked against the README on 2026-12-22, not yet tested by exporting a real part.
 
-## Tools bundled in the desktop app (D-014, D-025)
+## Tools in the compiler pack (D-014, D-025, D-026)
 
-Pinned versions are in `tools/bundle/versions.json`.
+These are not in the installer: they are in the compiler pack, published on GitHub Releases. Pinned versions are in `tools/bundle/versions.json`.
 
 - **arduino-cli** 1.6.1: GPL-3.0. https://github.com/arduino/arduino-cli. Commercial use: yes. Shipped as a separate program; source must be offered. Status: checked (LICENSE.txt in the release archive).
 - **arduino-esp32 core** 4.0.0: LGPL-2.1. https://github.com/espressif/arduino-esp32. Commercial use: yes. Status: to check.
@@ -24,7 +24,7 @@ Pinned versions are in `tools/bundle/versions.json`.
 - **esptool** (version set by the ESP32 core): GPL-2.0-or-later. https://github.com/espressif/esptool. Commercial use: yes. Separate program; source must be offered. Status: to check.
 - **avrdude** (version set by the AVR core): GPL-2.0-or-later. https://github.com/avrdudes/avrdude. Commercial use: yes. Separate program; source must be offered. Status: to check.
 - **clangd** 23.1.0: Apache-2.0 WITH LLVM-exception. https://github.com/clangd/clangd. Commercial use: yes. Status: to check.
-- **ngspice** (not pinned yet): BSD-3-Clause. https://ngspice.sourceforge.io. Commercial use: yes. Status: to check.
+- **ngspice** (not pinned yet; where it ships is not decided yet): BSD-3-Clause. https://ngspice.sourceforge.io. Commercial use: yes. Status: to check.
 
 ## Libraries in use (stage 0)
 

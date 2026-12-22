@@ -7,13 +7,8 @@ directories:
 files:
   - dist/**
   - package.json
-extraResources:
-  # Bundled tools placed here by tools/bundle/fetch.mjs (D-014, D-025)
-  - from: resources
-    to: tools
-    filter:
-      - "**/*"
-      - "!.gitkeep"
+# The compiler files are not in the installer: the app downloads the compiler pack
+# or installs it from a file on first use (D-026).
 win:
   target: nsis
 mac:

@@ -1,5 +1,7 @@
 # Builds the desktop installers and the firmware images and attaches them to one
 # GitHub Release, so app and firmware versions match (D-025).
+# The installers do not include the compiler files: those are in the separate compiler
+# pack release (compiler-pack.yml, D-026).
 # Installers are unsigned at first. No Playwright here. Release notes carry no AI attribution.
 name: Release
 
@@ -20,21 +22,19 @@ jobs:
         with:
           node-version: 22
 
-      - name: Cache bundled tools
+      - name: Cache compiler files
         uses: actions/cache@v4
         with:
-          path: |
-            apps/desktop/resources
-            tools/bundle/.cache
-          key: tools-linux-x64-${{ hashFiles('tools/bundle/versions.json') }}
+          path: downloaded-sources
+          key: compiler-linux-x64-${{ hashFiles('tools/bundle/versions.json') }}
 
-      - name: Fetch pinned tools
+      - name: Build the pinned compiler files
         run: node tools/bundle/fetch.mjs --platform linux-x64
 
-      - name: Compile firmware with the bundled arduino-cli
+      - name: Compile firmware
         run: |
           set -euo pipefail
-          cli="apps/desktop/resources/arduino-cli/arduino-cli --config-file apps/desktop/resources/arduino-cli.yaml"
+          cli="downloaded-sources/compiler/linux-x64/arduino-cli/arduino-cli --config-file downloaded-sources/arduino-cli-linux-x64.yaml"
           mkdir -p firmware-out
           for row in $(jq -c '.images[]' firmware/boards.json); do
             name=$(jq -r .name <<<"$row"); sketch=$(jq -r .sketch <<<"$row"); fqbn=$(jq -r .fqbn <<<"$row")
@@ -81,17 +81,6 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y rpm
 
       - run: pnpm install --frozen-lockfile
-
-      - name: Cache bundled tools
-        uses: actions/cache@v4
-        with:
-          path: |
-            apps/desktop/resources
-            tools/bundle/.cache
-          key: tools-${{ matrix.platform }}-${{ hashFiles('tools/bundle/versions.json') }}
-
-      - name: Fetch pinned tools
-        run: node tools/bundle/fetch.mjs --platform ${{ matrix.platform }}
 
       - run: pnpm build
 

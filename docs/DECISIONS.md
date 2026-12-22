@@ -597,3 +597,26 @@ Locked (2026-12-22):
   - media/: photos and build-step images.
   - screenshots/: made on the owner's machine from the Windows build.
   - Each kit folder also holds curriculum-map.mdx, rubric.mdx, the certificate, and competitions/ (rules sheets, arena and track files).
+
+## D-026: Compiler files downloaded on first use
+Status: LOCKED (2026-12-22). Supersedes, in D-014, "every tool ... ships inside the app" for the compiler files and "Expect a large installer ... that works fully offline"; and, in D-025, "puts the pinned tools in apps/desktop/resources/" (that folder is removed).
+Context: the ESP32 board core 4.0.0 installs compilers and libraries for every ESP32 chip, about 8 GB on disk (measured in stage 0). A Windows installer holds at most about 2 GB, so the compiler files cannot ship inside the app.
+Locked (2026-12-22):
+- The installer does not include the compiler files (board cores, compilers, upload tools). The app works without them; only compiling and uploading need them.
+- At every launch the app checks for the compiler files and uses them if they are there and complete. If they are missing, it opens a dialog with two choices:
+  - Download: the app downloads the pinned files, checks every checksum and free disk space, and can resume an interrupted download.
+  - Install from file: the app installs a compiler pack file, for example from a USB stick, with no internet. A teacher downloads the pack once and installs it on every computer in the lab.
+- Settings has a "Compiler files folder" option for advanced users and teachers. When it is set, the app checks and uses that folder every time; when it is not set, the app uses its default folder.
+- The files are stored per version, so an app update that needs newer compiler files does not break the older ones.
+- The app still never depends on tools the user installed themselves (for example an Arduino IDE install): it uses only files it downloaded or installed itself, checked against our pinned checksums.
+- What the compiler files hold (2026-12-22): arduino-cli, clangd, and the ESP32 and AVR cores trimmed to the chips our boards use (classic ESP32 for the hub and the ESP32-CAM, ATmega328P). Nothing ships in the installer. The parts for other ESP32 chips (RISC-V compiler, debuggers, per-chip libraries) are removed. Measured in stage 0: about 2 GB on disk, a 699 MB pack for Windows.
+- Hosting (2026-12-22): GitHub Releases. The packs, one file per platform, go in their own release named after the pack version (compiler-v1, compiler-v2, …), separate from the app release, so an app update downloads a new pack only when the pack version changes. A pack version is never overwritten.
+- Default folder on Windows (2026-12-22): C:\Users\<name>\AppData\Local\Mihawk Lab\compiler\<pack version>.
+- Build downloads (2026-12-22): everything downloaded for building (archives, compiler files, packs) goes into a downloaded-sources/ folder in the repository, listed in .gitignore. It is reused, so nothing is downloaded again until a pinned version changes. A new release is used only after the owner confirms switching to it; a script lists new releases and changes nothing unless told to switch.
+Not decided yet:
+- Default folder on macOS and Linux. Proposed: ~/Library/Application Support/Mihawk Lab/compiler/<pack version> on macOS, and ~/.local/share/mihawk-lab/compiler/<pack version> on Linux (or $XDG_DATA_HOME when set).
+Consequences:
+- Each computer needs internet once, or the compiler pack file.
+- The licence rules still apply: GPL tools we distribute need their source offered (D-002, D-014).
+- Custom folders can fail: folders that need admin rights, USB or network drives that are not connected, Arabic letters in the path, Windows' 260-character path limit. The app checks the folder and explains the problem.
+- Antivirus software may flag downloaded compiler programs.

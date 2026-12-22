@@ -1,35 +1,62 @@
 #!/usr/bin/env node
-// Downloads the pinned tools, checks their SHA-256 checksums and unpacks them into
-// apps/desktop/resources/, then installs the pinned board cores with the bundled
-// arduino-cli (D-014, D-025). Nothing it writes is committed.
+// Builds the compiler files for one platform (D-014, D-025, D-026):
+//   1. downloads arduino-cli and clangd and checks their SHA-256 checksums;
+//   2. installs the pinned ESP32 and AVR cores with that arduino-cli;
+//   3. removes the parts for chips we do not use (versions.json: cores.keep);
+//   4. with --pack, packs the result into one file for a GitHub Release.
 //
-// Usage: node tools/bundle/fetch.mjs [--platform win32-x64|darwin-arm64|darwin-x64|linux-x64] [--skip-cores]
+// Everything goes into downloaded-sources/ (git-ignored). Downloads are kept there
+// and reused, so nothing is downloaded again until versions.json changes.
+//
+// Usage: node tools/bundle/fetch.mjs [--platform win32-x64|darwin-arm64|darwin-x64|linux-x64] [--pack]
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", "..");
-const outDir = join(root, "apps", "desktop", "resources");
-const cacheDir = join(here, ".cache");
+const sources = join(root, "downloaded-sources");
+const archives = join(sources, "archives");
 const versions = JSON.parse(readFileSync(join(here, "versions.json"), "utf8"));
 
 const argIndex = process.argv.indexOf("--platform");
 const platform = argIndex > 0 ? process.argv[argIndex + 1] : `${process.platform}-${process.arch}`;
+const makePack = process.argv.includes("--pack");
+const outDir = join(sources, "compiler", platform);
+const windowsTar = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
+// Use Windows' own tar.exe by full path, so a GNU tar from Git Bash is never picked up.
+const tar = process.platform === "win32" ? windowsTar : "tar";
+
+/** A fingerprint of everything that goes into the pack, so a finished build is never redone. */
+const fingerprint = createHash("sha256")
+  .update(JSON.stringify({ platform, tools: versions.tools, cores: versions.cores, pack: versions.pack }))
+  .digest("hex");
+
+function sha256File(file) {
+  return new Promise((ok, fail) => {
+    const hash = createHash("sha256");
+    createReadStream(file)
+      .on("data", (d) => hash.update(d))
+      .on("end", () => ok(hash.digest("hex")))
+      .on("error", fail);
+  });
+}
 
 async function download(url, sha256) {
-  mkdirSync(cacheDir, { recursive: true });
-  const file = join(cacheDir, url.split("/").pop());
-  if (!existsSync(file)) {
-    console.log(`Downloading ${url}`);
+  mkdirSync(archives, { recursive: true });
+  const file = join(archives, url.split("/").pop());
+  if (existsSync(file)) {
+    console.log(`  using downloaded ${file.split(/[\\/]/).pop()}`);
+  } else {
+    console.log(`  downloading ${url}`);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Download failed (${res.status}): ${url}`);
     writeFileSync(file, Buffer.from(await res.arrayBuffer()));
   }
-  const actual = createHash("sha256").update(readFileSync(file)).digest("hex");
+  const actual = await sha256File(file);
   if (actual !== sha256) {
     rmSync(file);
     throw new Error(`Checksum mismatch for ${url}\n  expected ${sha256}\n  got      ${actual}`);
@@ -43,14 +70,11 @@ function extract(file, dest) {
     execFileSync("unzip", ["-q", "-o", file, "-d", dest], { stdio: "inherit" });
   } else {
     // bsdtar on Windows and macOS reads both .zip and .tar.gz
-    // Use Windows' own tar.exe by full path, so a GNU tar from Git Bash is never picked up.
-    const tar = process.platform === "win32" ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe") : "tar";
     execFileSync(tar, ["-xf", file, "-C", dest], { stdio: "inherit" });
   }
 }
 
-async function main() {
-  console.log(`Bundling tools for ${platform} into ${outDir}`);
+async function installTools() {
   for (const [name, tool] of Object.entries(versions.tools)) {
     if (!tool.version) {
       console.warn(`Skipping ${name}: no version pinned yet.`);
@@ -62,15 +86,14 @@ async function main() {
     const dest = join(outDir, name);
     rmSync(dest, { recursive: true, force: true });
     extract(await download(entry.url, entry.sha256), dest);
-    console.log(`  ${name} ${tool.version}: ok`);
+    console.log(`${name} ${tool.version}: ok`);
   }
+}
 
-  if (process.argv.includes("--skip-cores")) return console.log("Skipping board cores.");
-
-  // Board cores, installed into a portable data folder next to arduino-cli.
+function installCores() {
   const exe = join(outDir, "arduino-cli", platform.startsWith("win32") ? "arduino-cli.exe" : "arduino-cli");
-  const dataDir = join(outDir, "arduino-data");
-  const config = join(outDir, "arduino-cli.yaml");
+  // Machine-specific settings: written next to the pack, never put inside it.
+  const config = join(sources, `arduino-cli-${platform}.yaml`);
   const { additionalUrls, platforms } = versions.cores;
   writeFileSync(
     config,
@@ -79,9 +102,9 @@ async function main() {
       "  additional_urls:",
       ...additionalUrls.map((u) => `    - ${u}`),
       "directories:",
-      `  data: ${JSON.stringify(dataDir)}`,
-      `  downloads: ${JSON.stringify(join(cacheDir, "arduino-downloads"))}`,
-      `  user: ${JSON.stringify(join(outDir, "arduino-user"))}`,
+      `  data: ${JSON.stringify(join(outDir, "arduino-data"))}`,
+      `  downloads: ${JSON.stringify(join(archives, "arduino"))}`,
+      `  user: ${JSON.stringify(join(sources, "arduino-user"))}`,
       "",
     ].join("\n"),
   );
@@ -90,7 +113,71 @@ async function main() {
   for (const [id, core] of Object.entries(platforms)) {
     if (id.startsWith("$")) continue;
     cli("core", "install", `${id}@${core.version}`);
+    console.log(`${id} ${core.version}: ok`);
   }
+}
+
+/** Removes every core tool that is not on the keep list (D-026: only the chips our boards use). */
+function prune() {
+  const packages = join(outDir, "arduino-data", "packages");
+  for (const [vendor, keep] of Object.entries(versions.cores.keep)) {
+    if (keep === "*") continue;
+    const toolsDir = join(packages, vendor, "tools");
+    if (!existsSync(toolsDir)) continue;
+    for (const tool of readdirSync(toolsDir)) {
+      if (!keep.includes(tool)) {
+        rmSync(join(toolsDir, tool), { recursive: true, force: true });
+        console.log(`  removed ${vendor}/${tool} (not used by our boards)`);
+      }
+    }
+  }
+}
+
+async function pack() {
+  const packsDir = join(sources, "packs");
+  mkdirSync(packsDir, { recursive: true });
+  const name = `mihawk-compiler-${versions.pack.version}-${platform}.tar.gz`;
+  const file = join(packsDir, name);
+  console.log(`Packing ${name}`);
+  execFileSync(tar, ["-czf", file, "-C", outDir, "."], { stdio: "inherit" });
+  const sha256 = await sha256File(file);
+  writeFileSync(`${file}.sha256`, `${sha256}  ${name}\n`);
+  console.log(`  ${file}\n  sha256 ${sha256}`);
+}
+
+async function main() {
+  const stamp = join(outDir, "pack.json");
+  const done = existsSync(stamp) && JSON.parse(readFileSync(stamp, "utf8")).fingerprint === fingerprint;
+
+  if (done) {
+    console.log(`Compiler files for ${platform} are up to date in ${outDir}`);
+  } else {
+    console.log(`Building compiler files for ${platform} in ${outDir}`);
+    rmSync(stamp, { force: true });
+    await installTools();
+    installCores();
+    prune();
+    writeFileSync(
+      stamp,
+      JSON.stringify(
+        {
+          pack: versions.pack.version,
+          platform,
+          fingerprint,
+          tools: Object.fromEntries(Object.entries(versions.tools).map(([k, v]) => [k, v.version])),
+          cores: Object.fromEntries(
+            Object.entries(versions.cores.platforms)
+              .filter(([k]) => !k.startsWith("$"))
+              .map(([k, v]) => [k, v.version]),
+          ),
+        },
+        null,
+        2,
+      ) + "\n",
+    );
+  }
+
+  if (makePack) await pack();
   console.log("Done.");
 }
 

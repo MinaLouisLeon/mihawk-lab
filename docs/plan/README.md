@@ -37,8 +37,8 @@ Each folder has four files: `1-hardware.md`, `2-firmware.md`, `3-application.md`
 
 - The project is for education and is non-commercial (D-002 owner note).
 - Keep a licence register for every third-party tool, library, font, image and model we adopt. Each entry has the name, licence, link and whether commercial use is allowed. Start it with the software decisions (D-002).
-- Every bundled tool's licence must allow redistribution inside our app. GPL tools need their source offered (D-014).
-- The desktop app is self-contained. Every tool it needs ships inside it, and it never depends on tools installed on the user's machine (D-014).
+- Every tool we distribute, inside the app or in the compiler pack, must have a licence that allows redistribution. GPL tools need their source offered (D-014, D-026).
+- The desktop app never depends on tools installed on the user's machine. Everything ships inside it, except the compiler files: the app downloads the compiler pack, or installs it from a file, on first use (D-014, D-026).
 - English first, ready for RTL languages. There is no hard-coded user-facing text: everything goes through the localization files. Code stays in English (D-016).
 - Personal data rules for the whole platform (D-021):
   - no personal data collected by default;
@@ -61,6 +61,7 @@ Each folder has four files: `1-hardware.md`, `2-firmware.md`, `3-application.md`
   - excluding `/lab/_next/...` from the `proxy.ts` matcher.
 - [ ] Which demos the website offers (D-014).
 - [ ] The battery type for the Kit 4 power board, decided when Kit 4 work starts (D-021).
+- [ ] The default compiler files folder on macOS and Linux (D-026).
 - [ ] Where an OTA upload is written (SD card slot or second flash partition), decided before Kit 4 work starts (D-021).
 - [ ] Whether the touch screen and the RC522 can be used at the same time on the wide port (project 18), decided before Kit 4 work starts (D-021).
 - [ ] Software implementation path and release order for Kit 3 and Kit 4 (D-020, D-021).

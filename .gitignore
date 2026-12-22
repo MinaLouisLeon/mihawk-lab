@@ -9,12 +9,8 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 
-# Bundled tools, filled by CI at build time (D-025)
-apps/desktop/resources/*
-!apps/desktop/resources/.gitkeep
-
-# Bundle downloads cache
-tools/bundle/.cache/
+# Everything downloaded for the build: compiler files, archives and packs (D-026)
+downloaded-sources/
 
 # Lessons are never committed (D-025)
 courses/
