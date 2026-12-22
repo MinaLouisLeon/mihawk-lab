@@ -16,4 +16,4 @@ pnpm bundle:check --switch esp32:esp32     # pin the latest release, after the o
 
 Downloads are kept in `downloaded-sources/` (git-ignored) and reused, so nothing is downloaded again until `versions.json` changes. The packs are published by the `Compiler pack` GitHub workflow, run by hand, to a release named after the pack version (`compiler-v1`, `compiler-v2`, …).
 
-ngspice is not pinned yet (needed for the Kit 2 simulator).
+ngspice is listed under `insideApp`: it is compiled to WebAssembly and ships inside the app, not in the compiler pack. Its version is not pinned yet.

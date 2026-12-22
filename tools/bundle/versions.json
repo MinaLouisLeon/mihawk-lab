@@ -51,13 +51,6 @@
           "sha256": "e53b1a96196095faedb7642cf64964f7fb9ad4a0c1f00dd2c172a3d9dcbafdfd"
         }
       }
-    },
-    "ngspice": {
-      "version": null,
-      "licence": "BSD-3-Clause (verify)",
-      "source": "https://ngspice.sourceforge.io",
-      "downloads": {},
-      "$comment": "Not pinned yet: needed for the Kit 2 simulator, compiled to WebAssembly (D-014). Where it ships is not decided yet."
     }
   },
   "cores": {
@@ -91,6 +84,15 @@
       ],
       "arduino": "*",
       "builtin": "*"
+    }
+  },
+  "insideApp": {
+    "$comment": "Pinned here (D-025) but shipped inside the app, never downloaded by it (D-026).",
+    "ngspice": {
+      "version": null,
+      "licence": "BSD-3-Clause (verify)",
+      "source": "https://ngspice.sourceforge.io",
+      "$comment": "Compiled to WebAssembly (D-014) and shipped inside the app, not in the compiler pack (D-026). Version not pinned yet."
     }
   }
 }

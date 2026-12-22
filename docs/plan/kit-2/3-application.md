@@ -20,7 +20,7 @@ This step builds on the Kit 1 app.
 
 The simulator is our own visual editor on top of open-source engines (D-012).
 
-- [ ] Electricity: ngspice (BSD-3-Clause) compiled to WebAssembly, and made interactive for knobs and switches.
+- [ ] Electricity: ngspice (BSD-3-Clause) compiled to WebAssembly, and made interactive for knobs and switches. The WebAssembly build ships inside the app, never downloaded (D-026). Version: **Not decided yet**.
 - [ ] Virtual hub: compiles the learner's hub code for the host computer, against a simulated version of our hub library and the Arduino API. It is based on tools like EpoxyDuino (MIT *(verify)*). It runs in the desktop app only; website demos show only the electricity simulator (D-014).
 - [ ] The ATmega engine: avr8js (MIT) runs the hub's real ATmega helper firmware inside the virtual hub.
 - [ ] Live mode's engine drives the virtual hub (D-014 stack 6).

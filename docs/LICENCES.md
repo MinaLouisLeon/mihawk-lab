@@ -24,7 +24,7 @@ These are not in the installer: they are in the compiler pack, published on GitH
 - **esptool** (version set by the ESP32 core): GPL-2.0-or-later. https://github.com/espressif/esptool. Commercial use: yes. Separate program; source must be offered. Status: to check.
 - **avrdude** (version set by the AVR core): GPL-2.0-or-later. https://github.com/avrdudes/avrdude. Commercial use: yes. Separate program; source must be offered. Status: to check.
 - **clangd** 23.1.0: Apache-2.0 WITH LLVM-exception. https://github.com/clangd/clangd. Commercial use: yes. Status: to check.
-- **ngspice** (not pinned yet; where it ships is not decided yet): BSD-3-Clause. https://ngspice.sourceforge.io. Commercial use: yes. Status: to check.
+- **ngspice** (version not pinned yet): BSD-3-Clause. Compiled to WebAssembly and shipped inside the app, not in the compiler pack (D-026). https://ngspice.sourceforge.io. Commercial use: yes. Status: to check.
 
 ## Libraries in use (stage 0)
 
