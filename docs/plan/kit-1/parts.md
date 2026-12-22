@@ -2,11 +2,14 @@
 
 Status: **draft, waiting for the owner to confirm** (D-027).
 
-Every part comes from a store in Egypt, Alexandria first, never a foreign store (D-027). Prices are in EGP and were checked on 2026-12-22, so they may have changed. "In stock" is what the store's site showed that day.
+Every part comes from a store in Egypt, Alexandria first, never a foreign store (D-027). Prices are in EGP and were checked on 2026-12-22 (RAM and FUT added the same day), so they may have changed. "In stock" is what the store's site showed that day.
 
 Stores used:
 - **Makers**: Makers Electronics, 158 El Horreya St., Ibrahimia, Alexandria. https://makerselectronics.com
 - **ElectroHub**: ElectroHub, an online store based in Alexandria. https://electrohub-eg.com
+- **RAM**: RAM Electronics, 32 El Falaky St., Bab El Louk, Cairo. https://www.ram-e-shop.com
+- **FUT**: Future Electronics Egypt, Abbaseya, Cairo. https://store.fut-electronics.com
+- RAM and FUT are in Cairo, so they are used only where the Alexandria stores don't have the part. Where they are cheaper, the price is noted but not chosen; the owner decides.
 - Not checked yet: Adel Elsamman Electronics (Raml, Alexandria, https://www.adel-elsamman.com). Its site blocks automated reading, and the Chrome extension was not connected.
 
 Resistors, capacitors and other small parts are listed after the schematic, because their values come from it.
@@ -14,15 +17,15 @@ Resistors, capacitors and other small parts are listed after the schematic, beca
 Each part is marked:
 - **Found**: the part named in the decisions is in stock.
 - **Choose**: the decisions don't fix the exact model or rating, so the owner picks one of the options.
-- **Not found**: neither store has it in stock.
+- **Not found**: none of the stores checked has it in stock.
 
 ## 1. Hub brain (D-004)
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | ESP32 dev board, 30-pin, CP2102, USB-C | 1 | Makers | 325.00 | In stock | https://makerselectronics.com/product/esp32-development-board-wifi-and-blu/ | Found |
-| ATmega328P-PU, DIP-28 (no bootloader) | 1 | Makers | 250.00 | In stock | https://makerselectronics.com/product/atmega328p-pu-avr-microcontroller-ic/ | Found (ElectroHub: 288.00) |
-| 28-pin socket, narrow (0.3″), for the ATmega | 1 | — | — | — | — | **Not found**: Makers only has the wide (0.6″) 28-pin socket, which doesn't fit the ATmega328P-PU |
+| ATmega328P-PU, DIP-28 (no bootloader) | 1 | Makers | 250.00 | In stock | https://makerselectronics.com/product/atmega328p-pu-avr-microcontroller-ic/ | Found (ElectroHub: 288.00; FUT: 220.00) |
+| 28-pin socket, narrow (0.3″), for the ATmega | 1 | RAM | 3.00 | In stock | https://www.ram-e-shop.com/shop/n14-14-narrow-ic-socket-n14-14-narrow-base-28-pin-5619 | Found (Cairo). Makers only has the wide (0.6″) socket. FUT has a 28-pin socket (3.00) but doesn't say narrow or wide |
 | Crystal 16.000 MHz, HC-49S | 1 | Makers | 4.00 | In stock | https://makerselectronics.com/product/crystal-16-000mhz-49s-20ppm-20pf-40%cf%89/ | Found |
 | Ceramic capacitor 22 pF 50 V (crystal) | 2 | Makers | 0.75 | In stock | https://makerselectronics.com/product/ceramic-capacitor-22pf-50v/ | Found |
 
@@ -38,7 +41,7 @@ Each part is marked:
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| MPU6050 module, GY-521 | 1 | ElectroHub | 110.00 | In stock | https://electrohub-eg.com/product/gy-521-mpu6050-6-axis-gyroscope-accelerometer-module/ | Found (Makers: 115.00, out of stock) |
+| MPU6050 module, GY-521 | 1 | ElectroHub | 110.00 | In stock | https://electrohub-eg.com/product/gy-521-mpu6050-6-axis-gyroscope-accelerometer-module/ | Found (Makers: 115.00, out of stock; RAM: 175.00; FUT: 180.00) |
 | MX1508 dual motor driver module | 1 | Makers | 45.00 | In stock | https://makerselectronics.com/product/mx1508-dual-channel-dc-motor-driver/ | Found |
 | microSD slot | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/micro-sd-card-reader-module/ | Choose: this is a module (slot on a small board). A bare slot soldered on the carrier was not found |
 | Buzzer, option A: magnetic 3 V, 12 mm | 1 | Makers | 6.50 | In stock | https://makerselectronics.com/product/magnetic-buzzer-3v-12mm-2-pin/ | Choose: the decisions don't say which buzzer type |
@@ -50,7 +53,7 @@ Each part is marked:
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| 18650 cells, **protected** | 2 | — | — | — | — | **Not found**: Makers sells 18650 cells (for example 1200 mAh, 45.00), but no listing says the cells are protected, which D-009 requires |
+| 18650 cells, **protected** | 2 | — | — | — | — | **Not found**: no listing in the four stores says the cells are protected, which D-009 requires. RAM's LG MH1 3200 mAh (285.00) says "unprotected". RAM's 2000 mAh (95.00), FUT's 1200 mAh (50.00 and 85.00) and Makers' cells don't say |
 | 18650 holder, 2 cells | 1 | Makers | 12.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-2-slot/ | Choose: it must fit protected cells, which are 2–3 mm longer (D-009). Check the length before choosing |
 | 2-slot USB charger, option A: GENPRO G86C2, USB-C cable, separate slots | 1 | Makers | 99.00 | In stock | https://makerselectronics.com/product/genpro-g86c2-2-slot-smart-18650-li-i/ | Choose (owner's item, D-009). The page says the two slots charge independently |
 | 2-slot USB charger, option B: GENPRO G86U2, built-in USB cable | 1 | Makers | 119.00 | In stock | https://makerselectronics.com/product/genpro-g86u2-2-slot-smart-18650-li-i/ | Choose |
@@ -68,9 +71,9 @@ Each part is marked:
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| Grove 4-pin socket (HY2.0-4P) on the carrier | 7 (5 sensor + 2 I²C) | — | — | — | — | **Not found** in either store |
+| Grove 4-pin socket (HY2.0-4P) on the carrier | 7 (5 sensor + 2 I²C) | — | — | — | — | **Not found** in any of the four stores |
 | Grove 4-pin socket in each sensor housing | 1 per housing | — | — | — | — | **Not found** |
-| Grove 4-pin cable, both ends Grove | 2 | — | — | — | — | **Not found**: Makers only has a Grove-to-jumper-wire cable (WR-GROVE-2561, 25.00) |
+| Grove 4-pin cable, both ends Grove | 2 | — | — | — | — | **Not found**: Makers only has a Grove-to-jumper-wire cable (WR-GROVE-2561, 25.00). RAM and FUT have no Grove parts. They have other 4-pin cables (JST XH 2.54 mm, JST SM 2.54 mm, JST 1.0 mm), which would be a change to D-006 |
 | Motor socket: JST XH 2-pin header | 2 | Makers | 0.40 | In stock | https://makerselectronics.com/product/b2b-xh-a-jst-xh-2-pin-header-2-5mm/ | Found |
 | Wide expansion port: 10-pin polarised box header (FC10-PCB) | 1 | Makers | 2.00 | In stock | https://makerselectronics.com/product/idc-10-pin-mounting-male/ | Found |
 | Servo sockets (3-pin, in a keyed holder) | 2 | — | — | — | — | To be listed with the schematic (plain pin headers) |
@@ -85,23 +88,23 @@ Each part is marked:
 | TT gear motor with 65 mm wheel, option C: 600 RPM, dual shaft | 2 | Makers | 50.00 | In stock | https://makerselectronics.com/product/dc-geared-motor-dual-shaft-312vdc-2/ | Choose: the decisions don't fix the motor speed |
 | Ball caster, option A: metal | 1 | Makers | 30.00 | In stock | https://makerselectronics.com/product/metal-caster-wheel-for-robot/ | Choose |
 | Ball caster, option B: nylon 30 mm | 1 | Makers | 25.00 | In stock | https://makerselectronics.com/product/nylon-caster-wheel-robotic-car-30mm/ | Choose |
-| MG90S micro servo, 180°, metal gears | 2 | ElectroHub | 175.00 | In stock | https://electrohub-eg.com/product/mg90s-micro-servo-motor-180-metal-gear/ | Found (Makers: 135.00, out of stock) |
+| MG90S micro servo, 180°, metal gears | 2 | ElectroHub | 175.00 | In stock | https://electrohub-eg.com/product/mg90s-micro-servo-motor-180-metal-gear/ | Found (Makers: 135.00, out of stock; RAM: 150.00, in stock) |
 | HC-SR04 ultrasonic sensor | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/hc-sr04-ultrasonic-sensor-detector/ | Found |
-| 2-channel TCRT5000 line follower | 1 | — | — | — | — | **Not found**: Makers has a 1-channel module (30.00) and a 4-channel module (80.00), and ElectroHub has a 1-channel module (30.00) |
-| microSD card, 8–16 GB | 1 | — | — | — | — | **Not found** in either store |
+| 2-channel TCRT5000 line follower | 1 | — | — | — | — | **Not found**: Makers has 1-channel (30.00) and 4-channel (80.00) modules, ElectroHub has 1-channel (30.00), RAM has 1-channel (35.00) and 3-channel (150.00), FUT has 3-channel (90.00) |
+| microSD card, 8–16 GB | 1 | — | — | — | — | **Not found**: the smallest is RAM's 32 GB (450.00, https://www.ram-e-shop.com/shop/micro-sd-32gb-micro-sd-card-32gb-hc10-6298). FUT sells no cards |
 | Small flat screwdriver, 3 mm (line follower knob, battery door) | 1 | Makers | 7.50 | In stock | https://makerselectronics.com/product/magnetic-screwdriver-flat-tip/ | Found |
-| Clear acrylic, 2 mm (face window) | — | — | — | — | — | **Not found**: no acrylic sheet in either store |
+| Clear acrylic, 2 mm (face window) | — | — | — | — | — | **Not found**: no acrylic sheet in any of the four stores |
 
 ## Questions for the owner
 
 1. **Not found:**
-   - the narrow 28-pin socket;
    - protected 18650 cells;
    - Grove sockets and cables;
    - the 2-channel line follower;
    - the microSD card;
    - 2 mm acrylic.
 
-   Should I search more Egyptian stores (Alexandria first), or change any of these parts?
+   The narrow 28-pin socket is now found at RAM (Cairo). Should I search more Egyptian stores, or change any of these parts?
 2. **Choose:** for each "Choose" line, which option, or which rating?
-3. Should I also check Adel Elsamman Electronics? That needs the Chrome extension connected.
+3. Should I also check Adel Elsamman Electronics? The Chrome extension is now connected.
+4. Where RAM (Cairo) is cheaper or in stock (MG90S 150.00), should it replace the Alexandria choice?
