@@ -92,7 +92,7 @@
       "version": null,
       "licence": "BSD-3-Clause (verify)",
       "source": "https://ngspice.sourceforge.io",
-      "$comment": "Compiled to WebAssembly (D-014) and shipped inside the app, not in the compiler pack (D-026). Version not pinned yet."
+      "$comment": "Compiled to WebAssembly (D-014) and shipped inside the app, not in the compiler pack (D-026). Version pinned when Kit 2 work starts (D-026)."
     }
   }
 }

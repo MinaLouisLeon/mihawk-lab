@@ -64,6 +64,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
   - a `beforeFiles` rewrite in `next.config.ts` for `/:locale/lab/...`;
   - excluding `/lab/_next/...` from the `proxy.ts` matcher.
 - [ ] Which demos the website offers (D-014).
+- [ ] The ngspice version, checked and pinned when Kit 2 work starts (D-026).
 - [ ] The battery type for the Kit 4 power board, decided when Kit 4 work starts (D-021).
 - [x] The default compiler files folder on macOS and Linux (D-026).
 - [ ] Where an OTA upload is written (SD card slot or second flash partition), decided before Kit 4 work starts (D-021).
