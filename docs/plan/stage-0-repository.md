@@ -61,8 +61,11 @@ mihawk-lab/                       public monorepo (pnpm workspaces + Turborepo, 
   - compile the firmware images (Launcher, ATmega helper, ESP32-CAM);
   - attach the installers and firmware to a GitHub Release;
   - not run Playwright.
+- [x] Add `pnpm firmware:build` (`scripts/build-firmware.mjs`): it compiles the firmware images with the pinned compiler files and our libraries into `firmware/build/images/` (D-025, D-026).
+- [x] Ship our libraries and the firmware images inside the installer; the installer build stops if the images are missing, and the release workflow builds the firmware before the installers (D-026).
 - [x] Add the compiler pack workflow (D-026): run by hand, it builds one pack per platform and puts them in a release named after the pack version (`compiler-v1`, …), never overwriting one.
 - [x] Release notes carry no AI attribution (D-025).
 - [x] Start the licence register (D-002). The first entries are the tools chosen so far: KiCad, and Sculta (GPL-3.0-or-later) (D-025).
 - [x] Check which export formats Sculta supports (STEP, STL, DXF, SVG) before relying on it *(verify)* (D-025). Its README lists all four; a real part has not been exported yet (see `docs/LICENCES.md`).
 - [ ] The owner backs up `courses/` (D-025).
+- [x] Add the working rules for every session in `CLAUDE.md` (owner, 2026-12-22).

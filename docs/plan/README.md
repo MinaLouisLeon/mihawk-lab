@@ -29,9 +29,13 @@ Each folder has four files: `1-hardware.md`, `2-firmware.md`, `3-application.md`
 
 ## How to use the plan in a session
 
-- Open the current kit's folder and work through its files in order, 1 to 4.
-- Tick an item (`- [x]`) when it is done.
-- If something is needed that the decisions don't cover, stop and ask the owner. The answer is recorded in `DECISIONS.md` first, then added here.
+The working rules are in `CLAUDE.md` at the top of the repository. In short:
+
+- Before each implementation phase, read its plan file and the decisions it names, check them for conflicts and gaps, and ask the owner about any you find.
+- Work through the current kit's files in order, 1 to 4.
+- Don't invent anything. Ask the owner about every issue found or met. The answer is recorded in `DECISIONS.md` first, then added here.
+- Every new decision updates the plan files in the same piece of work.
+- When work is finished, tick each finished item (`- [x]`). Leave an item open if any part of it is unfinished, and say what is left.
 
 ## Rules that apply to every kit
 
@@ -61,7 +65,7 @@ Each folder has four files: `1-hardware.md`, `2-firmware.md`, `3-application.md`
   - excluding `/lab/_next/...` from the `proxy.ts` matcher.
 - [ ] Which demos the website offers (D-014).
 - [ ] The battery type for the Kit 4 power board, decided when Kit 4 work starts (D-021).
-- [ ] The default compiler files folder on macOS and Linux (D-026).
+- [x] The default compiler files folder on macOS and Linux (D-026).
 - [ ] Where an OTA upload is written (SD card slot or second flash partition), decided before Kit 4 work starts (D-021).
 - [ ] Whether the touch screen and the RC522 can be used at the same time on the wide port (project 18), decided before Kit 4 work starts (D-021).
 - [ ] Software implementation path and release order for Kit 3 and Kit 4 (D-020, D-021).

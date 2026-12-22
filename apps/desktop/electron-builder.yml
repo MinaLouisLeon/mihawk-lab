@@ -9,6 +9,13 @@ files:
   - package.json
 # The compiler files are not in the installer: the app downloads the compiler pack
 # or installs it from a file on first use (D-026).
+# Our own libraries and compiled firmware images always ship inside the app (D-026).
+# Build the images first: pnpm firmware:build
+extraResources:
+  - from: ../../firmware/libraries
+    to: libraries
+  - from: ../../firmware/build/images
+    to: firmware
 win:
   target: nsis
 mac:

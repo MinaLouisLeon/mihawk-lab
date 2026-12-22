@@ -12,6 +12,7 @@
     "typecheck": "turbo run typecheck",
     "bundle:tools": "node tools/bundle/fetch.mjs",
     "bundle:check": "node tools/bundle/check-updates.mjs",
+    "firmware:build": "node scripts/build-firmware.mjs",
     "courses:upload": "node scripts/upload-courses.mjs"
   },
   "devDependencies": {
