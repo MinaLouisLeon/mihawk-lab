@@ -1,0 +1,63 @@
+# Licence register
+
+Every third-party tool, library, font, image and model we adopt goes here (D-002). Each entry gives the name, the licence, a link, and whether commercial use is allowed. The project itself is for education and is non-commercial (D-002 owner note).
+
+Rules (D-014):
+- A bundled tool's licence must allow redistribution inside our app.
+- GPL tools are shipped as separate programs, with their source offered.
+
+Status: **checked** means the licence was read from the project's own files or package metadata; **to check** means the licence must be confirmed before use.
+
+## Design tools (D-025)
+
+- **KiCad**: GPL-3.0-or-later. https://www.kicad.org. Commercial use: yes. Used for the carrier, face module and breakout PCBs. Not bundled. Status: to check.
+- **Sculta**: GPL-3.0 (GitHub reports `GPL-3.0`; D-025 records GPL-3.0-or-later, so confirm the "or later" wording in its licence file). https://github.com/wrong-nebula/sculta. Commercial use: yes. Used for the mechanical parts. Not bundled. Status: checked (GitHub licence metadata).
+  - Export formats (D-025 *verify*): its README lists STEP (AP214), STL, DXF and SVG among its export formats, plus 3MF. Checked against the README on 2026-12-22, not yet tested by exporting a real part.
+
+## Tools bundled in the desktop app (D-014, D-025)
+
+Pinned versions are in `tools/bundle/versions.json`.
+
+- **arduino-cli** 1.6.1: GPL-3.0. https://github.com/arduino/arduino-cli. Commercial use: yes. Shipped as a separate program; source must be offered. Status: checked (LICENSE.txt in the release archive).
+- **arduino-esp32 core** 4.0.0: LGPL-2.1. https://github.com/espressif/arduino-esp32. Commercial use: yes. Status: to check.
+- **ArduinoCore-avr** 1.8.8: LGPL-2.1. https://github.com/arduino/ArduinoCore-avr. Commercial use: yes. Status: to check.
+- **esptool** (version set by the ESP32 core): GPL-2.0-or-later. https://github.com/espressif/esptool. Commercial use: yes. Separate program; source must be offered. Status: to check.
+- **avrdude** (version set by the AVR core): GPL-2.0-or-later. https://github.com/avrdudes/avrdude. Commercial use: yes. Separate program; source must be offered. Status: to check.
+- **clangd** 23.1.0: Apache-2.0 WITH LLVM-exception. https://github.com/clangd/clangd. Commercial use: yes. Status: to check.
+- **ngspice** (not pinned yet): BSD-3-Clause. https://ngspice.sourceforge.io. Commercial use: yes. Status: to check.
+
+## Libraries in use (stage 0)
+
+Versions are in `pnpm-lock.yaml`.
+
+- **Electron** 45.8.2: MIT. https://github.com/electron/electron. Commercial use: yes. Status: checked (package metadata).
+- **electron-builder** 26.18.0: MIT. https://github.com/electron-userland/electron-builder. Commercial use: yes. Status: checked (package metadata).
+- **React / React DOM** 19.3.1: MIT. https://github.com/facebook/react. Commercial use: yes. Status: checked (package metadata).
+- **Vite** 8.4.5: MIT. https://github.com/vitejs/vite. Commercial use: yes. Status: checked (package metadata).
+- **@vitejs/plugin-react** 6.3.1: MIT. https://github.com/vitejs/vite-plugin-react. Commercial use: yes. Status: checked (package metadata).
+- **Next.js** 16.5.3: MIT. https://github.com/vercel/next.js. Commercial use: yes. Status: checked (package metadata).
+- **TypeScript** 7.1.2: Apache-2.0. https://github.com/microsoft/TypeScript. Commercial use: yes. Status: checked (package metadata).
+- **Turborepo** 2.11.17: MIT. https://github.com/vercel/turborepo. Commercial use: yes. Status: checked (package metadata).
+- **supabase-js** 2.121.0: MIT. https://github.com/supabase/supabase-js. Commercial use: yes. Used by the courses upload script. Status: checked (package metadata).
+
+## Libraries approved but not added yet (D-014, D-025)
+
+Each must have its licence checked before use.
+
+- **Blockly**: Apache-2.0. https://github.com/google/blockly. Status: to check.
+- **dnd-kit**: MIT. https://github.com/clauderic/dnd-kit. Status: to check.
+- **next-intl**: MIT. https://github.com/amannn/next-intl. Status: to check.
+- **Tailwind CSS** 4: MIT. https://github.com/tailwindlabs/tailwindcss. Status: to check.
+- **serialport**: MIT. https://github.com/serialport/node-serialport. Status: to check.
+- **bonjour-service**: MIT. https://github.com/onlxltd/bonjour-service. Status: to check.
+- **Aedes**: MIT. https://github.com/moscajs/aedes. Status: to check.
+- **uPlot**: MIT. https://github.com/leeoniya/uPlot. Status: to check.
+- **Papa Parse**: MIT. https://github.com/mholt/PapaParse. Status: to check.
+- **Zustand**: MIT. https://github.com/pmndrs/zustand. Status: to check.
+- **QRCode** by ricmoo: MIT (*verify*). https://github.com/ricmoo/QRCode. Status: to check.
+- **LovyanGFX**: *verify* (D-014). https://github.com/lovyan03/LovyanGFX. Status: to check.
+- **PicoMQTT**: *verify* (D-014). https://github.com/mlesniew/PicoMQTT. Status: to check.
+
+## Services
+
+- **Supabase**: Apache-2.0 (platform). https://supabase.com. Hosted free tier; limits to verify (D-014). Status: to check.

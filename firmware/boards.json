@@ -1,0 +1,8 @@
+{
+  "$comment": "Board for each firmware image, used by the release workflow. The exact ATmega328P board settings (clock, bootloader) are not decided yet; arduino:avr:uno is a stand-in for the stub.",
+  "images": [
+    { "name": "hub", "sketch": "firmware/hub", "fqbn": "esp32:esp32:esp32" },
+    { "name": "atmega", "sketch": "firmware/atmega", "fqbn": "arduino:avr:uno" },
+    { "name": "camera", "sketch": "firmware/camera", "fqbn": "esp32:esp32:esp32cam" }
+  ]
+}

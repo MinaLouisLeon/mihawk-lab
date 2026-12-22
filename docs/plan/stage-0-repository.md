@@ -52,17 +52,17 @@ mihawk-lab/                       public monorepo (pnpm workspaces + Turborepo, 
 
 ## 2. Tasks
 
-- [ ] Create the monorepo with pnpm workspaces and Turborepo, with the folders above (D-014, D-025).
-- [ ] Add `courses/`, `apps/desktop/resources/` and the build output folders (`dist/`, `out/`) to `.gitignore` (D-025).
-- [ ] Add a `package.json` script that uploads all of `courses/` to the private Supabase Storage bucket (D-025, D-014).
-- [ ] Add the `tools/bundle/` scripts and the version list. They pin exact versions and checksums of arduino-cli, the ESP32 and AVR cores, esptool, avrdude, clangd and ngspice (D-025).
-- [ ] Add the GitHub Actions release workflow (D-025). It must:
+- [x] Create the monorepo with pnpm workspaces and Turborepo, with the folders above (D-014, D-025).
+- [x] Add `courses/`, `apps/desktop/resources/` and the build output folders (`dist/`, `out/`) to `.gitignore` (D-025).
+- [x] Add a `package.json` script that uploads all of `courses/` to the private Supabase Storage bucket (D-025, D-014).
+- [ ] Add the `tools/bundle/` scripts and the version list. They pin exact versions and checksums of arduino-cli, the ESP32 and AVR cores, esptool, avrdude, clangd and ngspice (D-025). Done except ngspice, which is not pinned yet: **Not decided yet** which build to ship on macOS and Linux.
+- [x] Add the GitHub Actions release workflow (D-025). It must:
   - run the `tools/bundle/` scripts and cache the tools;
   - build the desktop installers for Windows, macOS and Linux (.deb and .rpm), unsigned at first;
   - compile the firmware images (Launcher, ATmega helper, ESP32-CAM);
   - attach the installers and firmware to a GitHub Release;
   - not run Playwright.
-- [ ] Release notes carry no AI attribution (D-025).
-- [ ] Start the licence register (D-002). The first entries are the tools chosen so far: KiCad, and Sculta (GPL-3.0-or-later) (D-025).
-- [ ] Check which export formats Sculta supports (STEP, STL, DXF, SVG) before relying on it *(verify)* (D-025).
+- [x] Release notes carry no AI attribution (D-025).
+- [x] Start the licence register (D-002). The first entries are the tools chosen so far: KiCad, and Sculta (GPL-3.0-or-later) (D-025).
+- [x] Check which export formats Sculta supports (STEP, STL, DXF, SVG) before relying on it *(verify)* (D-025). Its README lists all four; a real part has not been exported yet (see `docs/LICENCES.md`).
 - [ ] The owner backs up `courses/` (D-025).

@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output (D-025)
+dist/
+out/
+.next/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# Bundled tools, filled by CI at build time (D-025)
+apps/desktop/resources/*
+!apps/desktop/resources/.gitkeep
+
+# Bundle downloads cache
+tools/bundle/.cache/
+
+# Lessons are never committed (D-025)
+courses/
+
+# Firmware build output
+firmware/**/build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor files
+.DS_Store
+Thumbs.db

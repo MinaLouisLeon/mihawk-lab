@@ -1,0 +1,28 @@
+# Installers for Windows, macOS (Apple Silicon and Intel) and Linux (.deb, .rpm).
+# Unsigned at first (D-025).
+appId: com.mihawksolutions.lab
+productName: Mihawk Lab
+directories:
+  output: out
+files:
+  - dist/**
+  - package.json
+extraResources:
+  # Bundled tools placed here by tools/bundle/fetch.mjs (D-014, D-025)
+  - from: resources
+    to: tools
+    filter:
+      - "**/*"
+      - "!.gitkeep"
+win:
+  target: nsis
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  identity: null
+linux:
+  target: [deb, rpm]
+  category: Education
+  maintainer: Mihawk Solutions
+publish: null
