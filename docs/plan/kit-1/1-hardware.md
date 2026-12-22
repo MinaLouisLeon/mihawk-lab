@@ -2,6 +2,14 @@
 
 Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-003). The hub built here is the same hub used in every later kit. It must already be capable enough for Kit 4, while staying simple enough for Kit 1 (D-017).
 
+## 0. Order of work (D-027)
+
+- [ ] Parts list: check local stores and write `parts.md` in this folder, with each part's name, store, link and price. Only stores in Egypt, Alexandria first (Makers Electronics), never foreign stores. The owner confirms it.
+- [ ] Schematics in KiCad, after the parts list is confirmed. The owner reviews them.
+- [ ] PCB layout: try different versions for the best size and shape, after the schematics are approved. The owner reviews them.
+- [ ] 3D models in Sculta, after the owner approves the PCB layout.
+- **Not decided yet:** who makes the PCB, and how the first prototype is built.
+
 ## 1. Hub brain
 
 - [ ] Main board: a classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), from makerselectronics.com, 325 EGP (D-004).

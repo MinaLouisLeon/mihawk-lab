@@ -626,3 +626,16 @@ Consequences:
 - Custom folders can fail: folders that need admin rights, USB or network drives that are not connected, Arabic letters in the path, Windows' 260-character path limit. The app checks the folder and explains the problem.
 - Antivirus software may flag downloaded compiler programs.
 - The pre-compiled hub core only works with the compiler it was built with, so each app version is built for one compiler pack version.
+
+## D-027: Kit 1 hardware workflow
+Status: LOCKED (2026-12-22).
+Context: the Kit 1 hardware step needed an order of work, and D-025 fixed the tools (KiCad, Sculta) but not who does what.
+Locked (2026-12-22):
+1. Parts list: Claude checks local stores for every component Kit 1 needs and writes `docs/plan/kit-1/parts.md`, with each part's name, store, link and price. The owner confirms the list.
+   - Stores (2026-12-22): only stores in Egypt, preferably in Alexandria rather than Cairo. No stores in other countries, even ones that ship to Egypt. Makers Electronics (makerselectronics.com, 158 El Horreya St., Ibrahimia, Alexandria) is the first store checked; other Egyptian stores, Alexandria first, are checked for parts it does not stock.
+2. Schematics: after the list is confirmed, Claude creates the schematics in KiCad. The owner checks and reviews them.
+3. PCB layout: after the schematics are approved, the owner and Claude discuss the layout and try different versions to find the best size and shape. The owner reviews them.
+4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
+Not decided yet:
+- Who makes the PCB, and how the first prototype is built.
+- Whether the same workflow applies to Kits 2–4.
