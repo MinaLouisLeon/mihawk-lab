@@ -1,0 +1,140 @@
+# Kit 1, Step 1: Hardware
+
+Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-003). The hub built here is the same hub used in every later kit. It must already be capable enough for Kit 4, while staying simple enough for Kit 1 (D-017).
+
+## 1. Hub brain
+
+- [ ] Main board: a classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), from makerselectronics.com, 325 EGP (D-004).
+- [ ] Carrier board: our own open-source carrier, with the ESP32 board plugged into it. The carrier provides the keyed ports, power, buttons and feedback. A fully custom PCB may come later (D-004).
+- [ ] Helper chip: an ATmega328P, DIP version, in a socket on the carrier, so it can be swapped if a wiring mistake damages it. It runs our own fixed firmware, and kids never program it (D-004, D-006).
+- [ ] Job split (D-004):
+  - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons and the battery level use ESP32 input-only analog pins.
+  - **The ATmega runs:** the 5 V sensor ports, the servo sockets and the Kit 3 speed sensors (hardware interrupts). It also protects the ESP32 from kids' wiring mistakes.
+- [ ] The ESP32 must be able to reprogram the ATmega by ISP, over the shared SPI wires plus one reset pin (D-014 stack 9).
+- [ ] Check the approved draft pin maps (D-004) against the real board's pinout image and datasheet, before the carrier is designed. Bring any change back to the owner.
+  - ESP32:
+    - SPI: SCK 18, MOSI 23, MISO 19.
+    - Screen: CS 5, DC 27, backlight 4.
+    - microSD: CS 13.
+    - Wide port: CS 15, DC 14, CS2 16.
+    - ATmega reset: 17.
+    - I²C: SDA 21, SCL 22.
+    - Motors: 25, 26, 32, 33.
+    - Buzzer: 12.
+    - Spare: 2.
+    - Inputs: buttons 34, battery 35, face detect 36, ATmega event 39.
+    - USB: 1, 3.
+  - ATmega328P:
+    - Port signal 1: A0–A3.
+    - Port signal 2: D2 (software PWM), D3, D5, D6.
+    - Port 5: D4, D7.
+    - Servos: D9, D10.
+    - I²C: A4, A5.
+    - Event line: D8.
+    - ISP: D11–D13.
+    - 16 MHz crystal.
+
+## 2. Ports and connectors (D-006)
+
+- [ ] **5 sensor ports** (Grove 4-pin, HY2.0-4P: VCC, GND, signal 1, signal 2), at 5 V, on the ATmega:
+  - Ports 1–4: signal 1 is analog or digital; signal 2 is digital with PWM.
+  - Ports 1 and 2 can also count fast pulses on signal 2 (hardware interrupts).
+  - Port 5 is digital only (no analog), using the ATmega's spare pins.
+- [ ] **2 I²C ports** (Grove 4-pin) on the shared I²C bus, for Kit 3 and Kit 4 I²C devices and the Uno link. They need level shifting (5 V devices vs the 3.3 V ESP32) (D-020).
+- [ ] **1 wide expansion port** (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the MAX7219, the touch screen and the RC522.
+- [ ] **2 servo sockets** (standard 3-pin, in a keyed holder), on the ATmega.
+- [ ] **2 motor sockets** (JST-XH 2-pin), from the MX1508.
+- [ ] **USB-C** (code upload only) and the **microSD slot**, on the ESP32 (D-006, D-009).
+- [ ] Port identification:
+  - colour-coded sockets (sensor ports blue, I²C ports yellow);
+  - matching colour dots on device housings;
+  - icon labels on the case (numbers 1–5, a chain icon for I²C).
+- [ ] Port rules: ports 1–4 take every sensor module; the speed sensors need port 1 or 2; port 5 has no analog.
+
+## 3. Built into the hub
+
+- [ ] 3 buttons: left, OK, right (D-018).
+- [ ] Buzzer (D-018), on the ESP32 (D-004).
+- [ ] MPU6050 (GY-521), read by the ESP32 (D-004, D-018). Wire its AD0 pin high so it uses I²C address 0x69, avoiding a clash with the Kit 4 DS3231 at 0x68 (D-021).
+- [ ] MX1508 motor driver, running from the battery (D-018, D-009).
+- [ ] microSD card slot (D-021, D-006).
+
+## 4. Power (D-009)
+
+- [ ] 2 × protected 18650 cells in series (2S). Use only protected cells, and make the holder fit their extra 2–3 mm length.
+- [ ] Battery door: a coin-screw door, opened by an adult with a coin or the kit screwdriver.
+- [ ] Charging happens outside the hub, in an external 2-slot USB Li-ion charger with separate charging per slot. The charger is included in the Core kit. **Not decided yet:** the charger model (owner).
+- [ ] No USB desk power: the hub always runs from its battery. The dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate it with a diode or a switch).
+- [ ] Built-in safety parts:
+  - reverse-battery protection;
+  - a resettable fuse;
+  - a main on/off switch;
+  - a low-battery warning on screen;
+  - automatic shutdown before the cells are too empty.
+- [ ] Protection must cover over-discharge, short circuit and reverse insertion. No balancing BMS is needed, because each cell is charged on its own.
+- [ ] Battery level reading: an analog pin through a voltage divider.
+- [ ] No hardware cut-off circuit: the automatic shutdown is done by the firmware (D-009).
+- [ ] Voltage supplies:
+  - a 5 V power line (about 5 A buck regulator) for the servos;
+  - a separate small 5 V logic line for the ESP32, ATmega and sensors, so motor and servo surges can't reset the brain;
+  - 3.3 V from the ESP32 board's own regulator, for the screen, microSD and MPU6050 (and later the RC522 and touch screen);
+  - the MX1508 runs straight from the battery, with motor speed limited in software so the TT motors average no more than about 6 V.
+- [ ] Power requirements from later kits, to cover now (the hub is shared):
+  - Kit 3: about 2–3 A peak at 5 V for 6 servos (D-020);
+  - The Kit 4 pump, fan and LED ring do not use the hub's power: they have a separate Kit 4 power supply (D-021).
+- [ ] Battery safety extras: a plastic storage case for spare cells, and a battery safety card for parents.
+
+## 5. Face module (D-022)
+
+- [ ] 1.28″ round colour screen (GC9A01) in its own small housing, with a clear window and grid mounting holes (D-018, D-022).
+- [ ] It docks directly into a socket on the hub's front, or connects through a short keyed extension cable (about 15–20 cm) to the same socket.
+- [ ] Connector: a keyed, shrouded 2×4 pin header with a clip. The 8 wires are the screen's 6 signals, power and ground. A magnetic pogo version may come later.
+- [ ] The 8 wires: SCK, MOSI, CS, DC, backlight, detect, power and ground. The screen resets itself on the module when power arrives, so the old RESET wire becomes the detect wire (D-022).
+- [ ] Face detection on a spare ESP32 input pin. Series protection resistors and power-first contacts make hot-plugging safe.
+- [ ] Test the screen's SPI clock over the cable; it may need to run slower *(verify by testing)*.
+- [ ] A dust cover for the hub's front socket, for when the face is on a cable.
+- [ ] Window: 2 mm clear laser-cut acrylic.
+
+## 6. Hub case (D-022)
+
+- [ ] A laser-cut version (stacked acrylic or plywood layers).
+- [ ] A 3D-printed version: we create the models, and the engineering team reviews them, fixes them and chooses the method and material.
+- [ ] Kid-friendly details: rounded edges and corners, a recessed power switch, and high-contrast colour backgrounds behind the port labels.
+- [ ] Layout, with the hub upright and the face docked on the front:
+  - **Front:** the face module socket (or the dust cover).
+  - **Top:** the 3 buttons and the buzzer opening.
+  - **Left and right sides:** the 5 blue sensor ports and the 2 yellow I²C ports.
+  - **Back:** the wide expansion port, 2 servo sockets and 2 motor sockets.
+  - **Back, lower edge:** USB-C, the microSD slot and the recessed power switch.
+  - **Bottom:** the coin-screw battery door, grid holes and snap pins for mounting.
+
+## 7. Building system (D-005)
+
+- [ ] A hybrid base chassis that holds the hub, battery and motors.
+- [ ] A Technic-compatible hole grid on its top and sides (8 mm pitch, cross axles, snap pins), so no screws are needed for ages 6–8.
+- [ ] Every part is published for laser cutting (flat parts) and 3D printing (joints, brackets, housings).
+- [ ] Printed parts need tight tolerances to fit brick parts. We say "compatible with popular brick systems" and never use the LEGO name.
+- [ ] Wheels: 2 × 65 mm TT wheels with rubber tyres, plus a ball caster. Technic-compatible hub adapters are published as printable files, not kit parts (D-018).
+- [ ] All 10 Kit 1 robots build on the same chassis (D-018).
+
+## 8. Sensor housings and cables (D-006)
+
+- [ ] Each sensor module sits in our own clip-on housing (3D-printed or laser-cut), with a Grove socket built in.
+- [ ] Kids can open the housing to see the real module (this is used in the "what's inside" lesson, D-018).
+- [ ] 2 × Grove-style 4-pin cables, one per Kit 1 sensor (D-018).
+- [ ] No USB-C cable in the kit. The lessons say a data-capable USB-C cable is needed (D-018).
+
+## 9. Kit 1 contents (D-018, D-009)
+
+- [ ] Hub with the face module, 3 buttons, buzzer, MPU6050 and MX1508.
+- [ ] 2 × TT gear motors without encoders (D-007).
+- [ ] 2 × MG90S servos (metal gears).
+- [ ] HC-SR04 ultrasonic distance sensor (classic 5 V version).
+- [ ] 2-channel line follower (TCRT5000-based). It needs 2 signals, so it fits one sensor port, and connects directly at 5 V with no level shifting (D-018).
+- [ ] 2 × Grove cables, with sensors in clip-on housings.
+- [ ] Hybrid base chassis, 2 × 65 mm TT wheels and a ball caster.
+- [ ] 2 × protected 18650 cells, the external 2-slot charger, the storage case and the battery safety card.
+- [ ] An 8–16 GB microSD card, formatted FAT32.
+- [ ] A small screwdriver, for the line follower's sensitivity knob.
+- [ ] Not in Kit 1: an RGB LED module or a touch sensor.
+- [ ] **Not decided yet:** prices and the bill of materials (owner, D-010).

@@ -1,0 +1,599 @@
+# Mihawk Lab: Decision Log
+
+We discuss each decision here, then lock it. A locked decision changes only through a new decision that supersedes it, so the history is kept.
+
+**Statuses**
+- `OPEN`: not discussed yet.
+- `DISCUSSING`: options are on the table.
+- `LOCKED`: agreed; build on it.
+- `DEFERRED`: parked on purpose; revisit at the stated time.
+- `SUPERSEDED by D-xxx`: replaced by a later decision.
+
+**Template**
+```
+## D-xxx: Title
+Status: OPEN | DISCUSSING | LOCKED (YYYY-MM-DD) | SUPERSEDED by D-xxx
+Context: why we need to decide
+Options: A / B / C, with pros and cons
+Decision: what we chose
+Rationale: why
+Consequences: what this commits us to
+```
+
+---
+
+## Summary
+
+| ID | Decision | Status |
+|---|---|---|
+| D-001 | Project vision and scope | LOCKED |
+| D-002 | Licence and usage | DEFERRED |
+| D-003 | Age bands and learning path | LOCKED (contents in D-018 to D-021) |
+| D-004 | Main controller board(s) | LOCKED |
+| D-005 | Mechanical construction system | LOCKED |
+| D-006 | Connector and wiring standard | LOCKED |
+| D-007 | Actuators (motors and servos) | LOCKED (per kit, D-018 to D-021) |
+| D-008 | Sensor set | LOCKED (per kit, D-018 to D-021) |
+| D-009 | Power system | LOCKED (charger model to choose) |
+| D-010 | Kit tiers and bill of materials | DISCUSSING (contents locked; prices open) |
+| D-011 | Programming environments | LOCKED |
+| D-012 | Circuit and board simulator | LOCKED (engines in D-014) |
+| D-013 | ESP32 web/app creator | LOCKED |
+| D-014 | Software platform and tech stack | LOCKED |
+| D-015 | Course structure and format | LOCKED |
+| D-016 | Course languages | LOCKED |
+| D-017 | Kit architecture: common Core plus independent expansions | LOCKED |
+| D-018 | Kit 1 (Core starter) contents | LOCKED |
+| D-019 | Kit 2 (Circuits expansion) contents | LOCKED |
+| D-020 | Kit 3 (Motion and Maker expansion) contents | LOCKED (mechanics deferred) |
+| D-021 | Kit 4 (IoT expansion) contents | LOCKED |
+| D-022 | Hub case design | LOCKED |
+| D-023 | Circuit Basics Pack contents | LOCKED |
+| D-024 | Delivery roadmap: kit by kit | LOCKED |
+| D-025 | Repository structure (stage 0) | LOCKED |
+
+---
+
+## D-001: Project vision and scope
+Status: LOCKED (2026-12-22)
+Context: We need a shared statement of what we are building.
+Decision:
+- An educational robotics and electronics platform that takes the best of Otto DIY (open, cheap, real electronics, Arduino code) and LEGO Mindstorms EV3 and Robot Inventor (reconfigurable building, plug-and-play, encoder motors, structured curriculum).
+- The parts: a physical kit, courses for several age groups, a circuit designer and simulator (wires, Arduino, ESP32, resistors, capacitors and more), Arduino-language coding, a Scratch-like block editor for kids, and an App Inventor-style web page creator for ESP32.
+- Order of work: research, then decisions, then a plan, then implementation. No code until the plan is agreed.
+Rationale: As stated by the project owner.
+Consequences: Every later decision must serve both young beginners and older learners on the same platform.
+
+## D-002: Licence and usage
+Status: DEFERRED (2026-12-22): the project owner will decide the licences before the first public release.
+Context: The project is open source and meant for education. Hardware, software and course content each need a licence.
+Options:
+- Software: A) GPL-3.0, so derivatives stay open. B) MIT or Apache-2.0, for the widest reuse.
+- Hardware: A) CERN-OHL-S, strongly reciprocal. B) CERN-OHL-P, permissive. C) CC-BY-SA.
+- Courses: A) CC-BY-SA 4.0. B) CC-BY-NC-SA 4.0, which forbids commercial use.
+- Open point: "education only". A standard open-source licence cannot forbid commercial use; only NC licences (for content) can. Do we want NC on the courses, or open use plus a trademark on the project name?
+Decision: _pending_
+Owner note (2026-12-22): the project is for education and is non-commercial. If commercial use is considered later, the owner will check whether it is allowed under the licences of the tools, libraries and assets we use.
+Consequence: keep a licence register (name, licence, link, commercial use allowed?) for every third-party tool, library, font, image and model we adopt, starting with the software decisions.
+
+## D-003: Age bands and learning path
+Status: LOCKED (2026-12-22). The contents of each band are locked in D-018 (Kit 1) to D-021 (Kit 4).
+Context: The kit and the software must scale from young kids to teens.
+Decision (locked part): Option A, the full range in four bands:
+- Band 1 (ages 6–8): blocks only, plug-and-play, no wiring.
+- Band 2 (ages 9–11): blocks plus first breadboard circuits.
+- Band 3 (ages 12–14): Arduino C++, real wiring, the circuit simulator.
+- Band 4 (ages 15+): ESP32, IoT, the web page creator, and possibly MicroPython.
+
+## D-004: Main controller board(s)
+Status: LOCKED (2026-12-22). Approach, brain and pin maps all locked below.
+Context: Otto uses an Arduino Nano; LEGO uses a closed, standalone brick.
+Decision (locked part): One hub for all bands: a standard, off-the-shelf ESP32 development board plugged into our own open-source carrier board. The carrier provides the keyed ports, power, buttons and feedback. A fully custom PCB may come later.
+Rationale: Cheaper to start, anyone can source the board, and the design stays open. It also satisfies D-017 (one hub through every band).
+Resolved (2026-12-22): ESP32 variant, second controller and ports are all settled below and in D-006 and D-020.
+Timing (2026-12-22): The hub's brain and contents will be decided after every kit has been reviewed, based on the components shipped in each kit. Inputs: research/02-esp32-pin-budget.md, 03-hub-requirements.md, 04-classic-esp32-30pin-option.md.
+Brain LOCKED (2026-12-22), option 3 of research/04:
+- Main brain: classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), makerselectronics.com, 325 EGP. The ESP32-S3 was dropped because it isn't available locally without a camera module.
+- Helper: an ATmega328P on the carrier, running our own fixed firmware. Kids never program it.
+- Job split: the ESP32 runs the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, and reads the MPU6050. The ATmega runs the sensor ports (5 V), the servo sockets and the Kit 3 speed sensors (hardware interrupts), and protects the ESP32 from kids' wiring mistakes. The MX1508 motors and the buzzer are on the ESP32 (it reads the gyro, so corrected driving runs locally); the buttons and battery level use ESP32 input-only analog pins.
+- Rejected: the ESP32-CAM as the brain (too few free pins for the round screen, a GPIO 12 boot issue, power resets, and a camera in every Core kit). It stays a separate Kit 4 device.
+- Rejected: the ESP32 alone (zero spare pins, uneven 3.3 V ports, the ESP32 exposed to wiring mistakes).
+- Consequence: the PCA9685 stays in Kit 3. The Uno goes in Kit 3 (D-020).
+Draft pin maps APPROVED (2026-12-22). These must be checked against the real board's pinout image and datasheet before the carrier is designed; any change comes back to the owner.
+- ESP32 30-pin:
+  - Shared SPI bus: SCK 18, MOSI 23, MISO 19.
+  - Screen: CS 5, DC 27, backlight 4.
+  - microSD: CS 13.
+  - Wide port: CS 15, DC 14, second CS (touch screen) 16.
+  - ATmega reset: 17.
+  - I²C: SDA 21, SCL 22.
+  - MX1508 motor A: 25, 26. Motor B: 32, 33.
+  - Buzzer: 12.
+  - Spare: 2.
+  - Input-only: buttons (resistor ladder) 34, battery level 35, face detect 36, ATmega "new event" line 39.
+  - USB upload (reserved): 1, 3.
+- ATmega328P DIP:
+  - Ports 1–4, signal 1: A0–A3.
+  - Port 1, signal 2: D2 (pulse counting; software PWM, since D2 has no hardware PWM).
+  - Port 2, signal 2: D3 (pulse counting, PWM).
+  - Port 3, signal 2: D5 (PWM). Port 4, signal 2: D6 (PWM).
+  - Port 5: D4, D7 (digital).
+  - Servo sockets: D9, D10.
+  - I²C to the ESP32: A4, A5.
+  - "New event" line to the ESP32: D8.
+  - ISP on the shared SPI bus: D11, D12, D13.
+  - 16 MHz crystal (same as the Uno).
+
+## D-005: Mechanical construction system
+Status: LOCKED (2026-12-22)
+Options considered: A) LEGO Technic-compatible parts. B) Our own screw-based beam system. C) Fixed chassis (Otto style). D) Hybrid.
+Decision: D, a hybrid. A ready-made base chassis holds the hub, battery and motors. Its top and sides carry a Technic-compatible hole grid (8 mm pitch, cross axles, snap pins) for add-ons, so no screws are needed for ages 6–8.
+Manufacturing: every part is published for both laser cutting (flat parts) and 3D printing (joints, brackets, housings). For 3D-printed parts, the engineering team that prints them reviews and fixes the models and chooses the printing method and material (added 2026-12-22).
+Rationale: A 6-year-old gets a working robot in minutes, and can still build creatively and mix in brick parts they already own.
+Consequences: Printed parts need tight tolerances to fit brick parts. We can't use the LEGO name; we say "compatible with popular brick systems". Later kits (walkers, arms) build on the same grid.
+
+## D-006: Connector and wiring standard
+Status: LOCKED (2026-12-22). Sensor connector and hub port layout locked below.
+Decision (locked part):
+- Sensor ports use the Grove-style 4-pin connector (HY2.0-4P): VCC, GND, signal 1, signal 2. Sensor ports supply 5 V. Corrected (2026-12-22): the sensor ports are run by the 5 V ATmega, so no level shifting is needed on them; level shifting is only on the I²C ports (D-020).
+- Each sensor module sits in our own clip-on housing (3D printed or laser cut) with a Grove socket built in. Kids can open it in later bands to see the real module.
+Hub port layout LOCKED (2026-12-22):
+1. 5 sensor ports (Grove 4-pin, 5 V), on the ATmega:
+   - Ports 1–4: signal 1 is analog or digital; signal 2 is digital with PWM. Ports 1 and 2 can also count fast pulses on signal 2 (hardware interrupts, for the Kit 3 speed sensors).
+   - Port 5: digital only (no analog), using the ATmega's spare pins.
+   - The ATmega firmware offers software PWM on any port pin, for LEDs.
+2. 2 I²C ports (Grove 4-pin) on the shared I²C bus, for Kit 3 and 4 I²C devices and the Uno link.
+3. 1 wide expansion port (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the MAX7219, the touch screen and the RC522.
+4. 2 servo sockets (standard 3-pin, in a keyed holder), on the ATmega.
+5. 2 motor sockets (JST-XH 2-pin) from the MX1508. The MX1508 and the buzzer are on the ESP32.
+6. USB-C (code upload; battery charging is external, see D-009) and the microSD slot, on the ESP32.
+- The ATmega328P is the DIP version in a socket, so it can be swapped if a wiring mistake damages it.
+- Port identification: colour-coded sockets (e.g. sensor ports blue, I²C ports yellow) with matching colour dots on device housings; icon labels on the case (numbers 1–5, a chain icon for I²C); a wrong-port warning on the hub screen when an expected device is missing or the wrong kind of device is plugged in.
+- In code, learners choose the port number (e.g. "distance on port 2"); simple sensors have no ID chip for auto-detection.
+- Port rules: ports 1–4 take every sensor module; the speed sensors need port 1 or 2; port 5 has no analog.
+Dupont and breadboard wiring are covered by Kit 2 (D-019).
+
+## D-007: Actuators
+Status: LOCKED (2026-12-22). The actuators for each kit are listed in D-018 to D-021.
+Options: SG90/MG90S servos (cheap, no feedback), N20 or TT gear motors with encoders (EV3-like precision), continuous-rotation servos, or smart servos (serial bus).
+Core drive (locked with D-018) = 2 TT gear motors without encoders, driven by an MX1508 dual H-bridge. Turns and straight driving are corrected with the MPU6050 gyro; distance is time-based.
+
+## D-008: Sensor set
+Status: LOCKED (2026-12-22). The sensors for each kit are listed in D-018 to D-021.
+Candidates: ultrasonic, IR line follower, colour, touch or button, IMU or gyro, light (LDR), sound, temperature and humidity, potentiometer.
+
+## D-009: Power system
+Status: LOCKED (2026-12-22): 2 × 18650, charged outside the hub. This supersedes the earlier in-hub charger lock below. The charger model will be chosen by the project owner.
+Update (2026-12-22): the owner kept 2 × 18650 cells (2S) but chose external charging. The cells are removed and charged in a separate charger, so the in-hub 2S charger module is dropped. Because each cell is charged on its own, a balancing BMS is not needed; protection must still cover over-discharge, short circuit and reverse insertion.
+Locked (2026-12-22):
+- Battery door: a coin-screw door, opened by an adult (coin or the kit screwdriver).
+- Protected 18650 cells only (built-in protection circuit for short circuit and over-discharge). The holder must fit their extra 2–3 mm length.
+- An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit (model to be chosen).
+- No USB desk power: the hub always runs from its battery. USB-C is for code upload only. Design note: the dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate with a diode or switch).
+- Battery safety extras: a plastic storage case for spare cells and a battery safety card for parents.
+- Built-in safety parts: reverse-battery protection, a resettable fuse, a main on/off switch, a low-battery warning on screen and automatic shutdown before the cells are too empty.
+- Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protected cells' own circuit is the last backstop. Final values are confirmed by bench testing.
+- Voltage supplies:
+  - 5 V power line (about 5 A buck regulator) for servos. (Changed 2026-12-22: the Kit 4 pump, fan and LED ring now use a separate Kit 4 power supply, see D-021.)
+  - A separate, small 5 V logic line for the ESP32, ATmega and sensors, so motor and servo surges can't reset the brain.
+  - 3.3 V from the ESP32 board's own regulator for the screen, microSD, MPU6050, RC522 and touch screen.
+  - The MX1508 runs from the battery, with motor speed limited in software so the TT motors average no more than about 6 V.
+Earlier, superseded:
+Decision (locked part): 2 × 18650 Li-ion cells in series (2S, 8.4 V full), charged by a 2S 8.4 V USB-C charger module (5 V USB-C input, about 1.1 A charge current, CC/CV, overcharge, overcurrent and short-circuit protection). Source: ram-e-shop.com, KIT.LI.2S.CHARGER, 50 EGP. The page showed "Not available for sale" on 2026-12-22.
+Open safety and design points (child safety is a hard requirement):
+- The page does not state over-discharge protection, cell balancing or use-while-charging, so we may need a separate 2S BMS (protection board with balancing).
+- Voltage rails: 8.4 V suits the MX1508 (about 10 V max) but is above the TT motors' 3–6 V rating, so limit motor PWM or add a regulator. The servos and the ESP32 need a 5 V buck converter able to supply the servos' peak current.
+- Battery holder, power switch and fuse; how the cells are protected inside the brick.
+- Battery level reading (an analog pin through a voltage divider).
+- Kit 3 requirement: about 2–3 A peak at 5 V for 6 servos through the PCA9685 (see D-020).
+- Kit 4 requirement: SUPERSEDED (2026-12-22): the pump, fan and 16-LED ring use a separate Kit 4 power supply, not the hub (see D-021).
+
+## D-010: Kit tiers and bill of materials
+Status: DISCUSSING
+Context: Depends on D-003 to D-009 and D-017. Kit contents are locked in D-018 to D-021 and D-023. Prices and the bill of materials will be prepared by the project owner (2026-12-22).
+Draft proposal (not locked; to be reviewed kit by kit):
+- Kit 1, Core starter (Band 1, required by everyone): see D-018.
+- Kit 2, Circuits expansion (Band 2): a breadboard and a breakout adapter from the keyed port to breadboard pins; LEDs, resistors, capacitors, buttons, potentiometer, LDR, buzzer and jumper wires; sound and temperature sensors.
+- Kit 3, Motion and Maker expansion (Band 3): 4 or more servos for an Otto-style walker, a gear set, extra structure, transistors, diodes, a discrete motor driver, more sensors.
+- Kit 4, IoT expansion (Band 4): an OLED display, environment sensors, a low-voltage relay, possibly a camera module; projects use the web creator and phone control.
+Decision: _pending_
+
+## D-011: Programming environments
+Status: LOCKED (2026-12-22). Engine: Blockly; tools in D-014.
+Decision (locked part):
+- One block editor with two modes: Picture mode (large icon blocks, ScratchJr style, almost no text) for ages 6–7, and Block mode (Scratch-style text and icon blocks) for ages 8+. The same robots and lessons work in both. Later bands add a code view showing the generated Arduino C++.
+- Two ways to run code: Live mode (the hub firmware runs blocks instantly over USB, Bluetooth or Wi-Fi; the default for Kit 1) and Upload mode (blocks generate Arduino C++, which is compiled and saved on the robot).
+Engine locked: Blockly (see D-014, 2026-12-22).
+Text editor for Band 3 locked in D-020 (our editor plus the Arduino IDE; two-layer hub library).
+MicroPython: later, as an optional extra (D-021).
+Upload: arduino-cli bundled in the desktop app (D-014, stack 5).
+
+## D-012: Circuit and board simulator
+Status: LOCKED (2026-12-22). Option C (hybrid): our own visual editor on top of open-source engines. Engines are listed in D-014, stack 7.
+
+## D-013: ESP32 web/app creator
+Status: LOCKED (2026-12-22)
+Context: An App Inventor-style tool where kids design a web page that the ESP32 serves, to control or monitor the robot.
+Decision (locked part): The web creator is available in every kit and band as an optional activity, not only in Band 4. It scales by age: for example, simple drag-and-drop remote-control buttons for Band 1, up to full custom pages with sensor data for Band 4.
+Consequences: The Core hub's Wi-Fi must be usable from Band 1, with very simple setup for young kids (a unique hub network name and password, shown as a QR code on the hub screen; see D-021). Every kit's courses can include optional web creator lessons.
+How it works: our own builder (D-014, stack 8, 2026-12-22).
+
+## D-014: Software platform and tech stack
+Status: LOCKED (2026-12-22). The full tech stack, decided up front for all four kits.
+Approach (2026-12-22): the app type (website, desktop or both) is not chosen up front. First, list every feature with candidate tools and libraries and where each can run, then decide what goes in a desktop app and what goes on a website. Inventory: research/05-software-features-and-tools.md.
+Locked (2026-12-22):
+- Desktop app: has every feature. It is self-contained: every tool and program it needs (compilers and board cores, upload tools, MQTT broker, simulator engines, fonts and so on) ships inside the app. It must never depend on tools installed on the user's machine.
+- Website: mainly for marketing the project, demos and lessons. It does not need every app feature; which demos it offers is decided later.
+- Stack 1, desktop shell: Electron (MIT). Bundles its own Chromium, so Web Serial and Web Bluetooth behave the same on Windows, macOS and Linux; Node.js runs the bundled compiler, mDNS discovery and the MQTT broker. Proven by Arduino IDE 2, VS Code and Scratch Desktop. Web parts can be reused on the website.
+- Stack 2, language and UI: TypeScript, React and Vite for the desktop app.
+- Website: Next.js (React), exported as a static site (no server rendering). Nextra SUPERSEDED by D-025 (2026-12-22): plain Next.js, with our own lesson viewer for protected lessons. Lessons are written once in MDX. Browser-only components (block editor, simulator, code editor) load client-side only.
+- Teacher access (2026-12-22): the site stays static. Login and protected lessons use Supabase (Apache-2.0, hosted free tier; limits to verify):
+  - Supabase Auth with email login links; emails sent through Resend (custom SMTP, as on the company site).
+  - A teachers table with an approved column; the Mihawk team approves teachers with a switch in the Supabase dashboard (no admin page at first).
+  - Lessons are built from MDX and stored in a private Supabase Storage bucket; access rules allow only approved teachers. No Vercel server functions.
+  - Search: a small index downloaded after login and searched in the browser with MiniSearch (MIT), replacing Pagefind (its files would be public).
+  - Free projects pause after about a week without activity (verify): upgrade or add a keep-alive before launch.
+  - Firebase was rejected (closed source, lock-in, Cloud Storage needs the pay-as-you-go plan, verify).
+- Lessons repository (SUPERSEDED by D-025, 2026-12-22: lessons now live in a git-ignored courses/ folder in this repository): the lessons live in a separate private repository. The software and hardware stay open source in the public monorepo; the website build pulls the lessons in and uploads them to the private bucket.
+- Website hosting (2026-12-22): a sub-page of the company site via Vercel Multi-Zones, at mihawksolutions.com/en/lab (later /ar/lab). The Lab site is its own Vercel project from apps/website and deploys independently of the company site (github.com/mihawk-solutions/website, Next.js 16, React 19, next-intl en/ar, Tailwind 4).
+  - Company site changes needed before launch (the owner will make them; nothing is changed now): (1) a beforeFiles rewrite in next.config.ts sending /:locale/lab/... to the Lab project, so the [locale]/[...rest] catch-all doesn't capture it; (2) exclude the Lab's asset paths (/lab/_next/...) from the next-intl proxy.ts matcher.
+  - Lab site matches the company site: next-intl (instead of i18next), the same Next.js and React versions, and the company's Tailwind design tokens. Until Arabic exists, /ar/lab redirects to /en/lab.
+- Repository: a pnpm workspaces + Turborepo monorepo: apps/desktop, apps/website, packages/ui, packages/blocks, packages/simulator, packages/i18n. Lessons are in a separate private repository (2026-12-22). Shared packages are plain TypeScript libraries usable by both Vite and Next.js.
+- Stack 3, block editor engine: Blockly (Apache-2.0). Block mode uses the Scratch-like Zelos renderer; Picture mode uses our own horizontal, large-icon renderer. One set of block definitions generates C++ (upload), live-mode commands and later web creator logic. scratch-blocks and the full Scratch 3 app were rejected (scratch-blocks lags and has no generators; Scratch 3 is heavy and its cat, sounds and name are protected).
+- Stack 4, code editor: CodeMirror 6 (MIT), for Kit 2's read-only code view, Kit 3's C++, Kit 4's HTML, CSS and JS, and website demos. C++ autocomplete and diagnostics from clangd (Apache-2.0 with LLVM exception), bundled in the desktop app and connected over the Language Server Protocol. Monaco was rejected (heavy for the website, weak RTL, hard to simplify for kids).
+- Stack 5, compiler and upload: arduino-cli (GPL-3.0, shipped as a separate bundled program with its source offered), pre-installed with the arduino-esp32 and ArduinoCore-avr board files, esptool (ESP32) and avrdude (Uno and ATmega), and all our libraries. Hub core files ship pre-compiled so the first upload compiles in seconds (verify by testing). Matches the Arduino IDE for the Kit 3 handoff. PlatformIO and custom build scripts were rejected.
+- Stack 6, live mode: remote-control (tethered) live mode. Blocks run in the app on JS-Interpreter (Apache-2.0), which allows block highlighting, pause and step; each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi. The hub stops the motors if the link drops. The same engine drives a virtual hub in the simulator (Kit 2+). Untethered, fast robots (e.g. sumo, line race) use Upload mode. An on-hub bytecode engine was rejected.
+  - Hub library "system services" run in the background (FreeRTOS tasks) in every program, including uploaded ones: face, battery and wrong-port warnings, Wi-Fi network and QR code, and the live-mode command listener. Switching back to live mode needs no re-flashing.
+- Stack 7, simulator engines:
+  1. Electricity: ngspice (BSD-3-Clause) compiled to WebAssembly, made interactive for knobs and switches. Handles LEDs, capacitors, diodes, transistors, MOSFETs and the safe-mistake detection. CircuitJS1 was rejected (GPL-2.0 would bind our code).
+  2. Uno and ATmega: avr8js (MIT), running the learner's real compiled code with step-by-step debugging (GDB stub, source mapping). It also runs the hub's real ATmega helper firmware inside the virtual hub.
+  3. Hub (ESP32) code: a virtual hub that compiles the learner's hub code for the host computer against a simulated version of our hub library and the Arduino API (based on tools like EpoxyDuino, MIT, verify). QEMU-ESP32 was rejected (heavy, GPL, missing screen, Wi-Fi and Bluetooth). Step debugging is on the Uno engine. Target (2026-12-22): desktop app only. The learner's code is compiled for the computer by the bundled compiler; website demos show only the electricity simulator, not hub code.
+  4. Parts and graphics: @wokwi/elements (MIT) for animated parts; Fritzing part artwork (CC-BY-SA 3.0, credit required); KiCad symbols for the schematic view; our own simulated network for Kit 4 (several virtual hubs, MQTT, ESP-NOW); Three.js (MIT) for the 3D preview.
+- Stack 8, web creator: our own drag-and-drop builder in React with dnd-kit (MIT) on a phone-shaped canvas, with our own widgets and Blockly for page logic. It exports clean HTML, CSS and JS plus a tiny runtime script that connects widgets to the hub (WebSockets); that output is what Kit 4 learners see and edit in the code view. Pages are compressed and stored on the hub's flash or microSD. The same editor powers the screen designer, exporting LVGL code for the round screen and touch screen. GrapesJS and MIT App Inventor were rejected.
+- Stack 9, hub firmware:
+  - Base: the Arduino framework for ESP32 (arduino-esp32 on ESP-IDF), with ESP-IDF APIs for ESP-NOW, OTA and FreeRTOS tasks.
+  - Graphics: LovyanGFX (screen and touch driver, FreeBSD, verify) plus LVGL (MIT) for UI, animations and the screen designer's output; LVGL draws in partial buffers (no PSRAM).
+  - Networking and storage: ESP-IDF HTTP server with WebSockets, ESP-IDF esp-mqtt client, PicoMQTT broker (verify licence), NimBLE-Arduino, ESP-IDF mDNS and OTA, LittleFS on flash, FAT32 on the microSD card.
+  - ATmega helper: Arduino AVR firmware with our own versioned I²C "port protocol"; the ESP32 reprograms it by ISP over the shared SPI wires plus one reset pin.
+  - Storage layout: web pages, faces, images, sounds and data live on the microSD card (FAT32), which also solves the 4 MB flash risk.
+  - Program slots (like LEGO): each slot is a folder on the card, /slots/NN-name/ holding program.bin, info.json, web/, faces/, sounds/ and data/. A protected /system folder holds settings and default faces.
+  - Launcher: a small permanent program in flash. It shows the slots on the round screen (left and right to scroll, OK to choose), copies the chosen slot's program into the app partition and restarts into it (about 5–15 s, verify). Holding OK returns to the Launcher; the same slot starts instantly if it is already loaded. The Launcher also runs live mode. Without a card, only the Launcher and live mode work ("Insert card").
+  - Safe saving: write a new copy, then replace; warn before low-battery shutdown.
+  - Early test: build a test firmware early to confirm the Launcher and slot programs fit in flash.
+- File tree in the app (over USB or Wi-Fi): view, delete, upload, download and rename files and slots; format the card as FAT32. /system is protected.
+- Stack 10, localization, project files and lessons:
+  - Translation: use-intl (MIT, the core of next-intl) in the app, sharing translation files with the website; Blockly's message files connected to ours; the hub's screen messages come from a language file on the card (/system/lang/en.json), so a new language needs no firmware change. Icons wherever possible.
+  - Project file: one .mihawk file per project (a zip) holding project.json (name, kit, mode, board, format version), blocks (Blockly JSON) and/or C++ code, web pages and screen designs (designer files plus generated HTML), images and sounds, the simulator circuit and snapshots. Its layout matches the card's slot folders, so "Send to hub" writes it straight into a slot. Saved locally in the user's Documents folder. The format version lets later apps open older projects.
+  - Lessons: written once in MDX in the private lessons repository; shown on the website (behind teacher login) with Nextra. Screenshots are captured automatically with Playwright (MIT, which also drives Electron and is already used by the company site), so they can be regenerated after UI changes or for new languages. PDFs via Paged.js if needed. Delivery is locked in D-015: the website behind teacher login (corrected 2026-12-22).
+Consequences:
+- Expect a large installer (the ESP32 and AVR toolchains alone are hundreds of MB) that works fully offline.
+- Every bundled tool's licence must allow redistribution inside our app, e.g. GPL tools need their source offered (licence register, D-002).
+
+## D-015: Course structure and format
+Status: LOCKED (2026-12-22)
+Points: who teaches and where; lesson length and format; the parts of every lesson; teacher materials; assessment, badges and certificates; challenges and competitions; delivery (printed, in-app, video); languages (D-016).
+Locked (2026-12-22):
+- First target: classroom, teacher-led (schools and robotics centres). Lessons are written for a teacher leading a group.
+- How kits are shared among students is left to the teacher; the courses don't prescribe it.
+- Every lesson follows the same structure.
+  - Student part, 10 parts: (1) Goal; (2) Story (a real-life hook); (3) What you need; (4) Build; (5) Connect (ports by colour and number); (6) Code (built up step by step); (7) Test and fix; (8) Understand (the idea behind it); (9) Challenges at 3 levels (easy, medium, hard); (10) Think and tidy up.
+  - Teacher part: learning objectives, preparation, common mistakes and how to help, answers, support for different levels.
+- No mascot character.
+- Kit-level teacher materials: only a curriculum map per kit (which skills each project teaches). Not included: teacher handbook, lesson slides, printable worksheets, setup and inventory guide, teacher training videos, matching to official school standards.
+- Assessment: (1) the 3 challenge levels in each lesson show how far a student got; (3) a simple rubric for each kit's final project (does it work, creativity, code clarity, presentation); (5) a printable kit certificate, filled in by hand by the teacher. Not included: short checks, badges.
+- Competitions: our own formats, each with a one-page rules sheet, arena and track files, and a scoring method (using the final project rubric where it fits). Kit 1: robot sumo, line race. Kit 2: smart add-on show. Kit 3: walker race, sorting speed, mini factory. Kit 4: smart home showcase.
+  - Official competitions (e.g. World Robot Olympiad, RoboCup Junior): later, after checking each competition's hardware rules.
+- Lesson delivery (2026-12-22): on the Lab website only, behind a teacher authentication system, so only approved teachers can access the courses. Later: an option to download courses as PDF, generated with Paged.js. Not chosen: in-app lessons, printed booklets, videos.
+  - How (2026-12-22): the site stays static; login and protected lessons use Supabase with Resend; lessons live in a private repository (see D-014). Teacher accounts follow the teacher-account exception in D-021.
+- Session length and scheduling are left to the teacher. Lessons are organised by project and split into parts, so teachers can spread a project over as many sessions as they need.
+
+## D-016: Course languages
+Status: LOCKED (2026-12-22)
+Decision:
+- English first: all courses and software are written in English.
+- Ready for other languages later, including right-to-left (RTL) languages such as Arabic. Layouts, the block editor and lesson panels must support RTL from the start.
+- A localization library is used across the software and lessons, so adding a language later means translation only (no code or layout changes).
+Consequences:
+- No hard-coded user-facing text: every string goes through the localization files.
+- Code (C++, HTML, JavaScript) stays in English in every language; lesson layouts must handle mixed RTL text with LTR code.
+- Fonts for future languages must have licences that allow our use (licence register, D-002).
+- Hardware labels already use numbers, colours and icons, so the hardware is language-neutral.
+
+## D-017: Kit architecture: common Core plus independent expansions
+Status: LOCKED (2026-12-22)
+Decision:
+- Every learner starts with the same Core (starter) kit.
+- Each later kit is an expansion that adds to the Core; it does not replace it.
+- Nothing in the Core becomes useless in a later band: the same hub, cables and building parts carry through every band.
+- Expansions are independent: each one needs only the Core, not the other expansions (e.g. Core plus Kit 3 is valid). Locked 2026-12-22.
+- The hub is a standard ESP32 board on our open carrier board (see D-004). Locked 2026-12-22.
+Consequences:
+- The Core hub must already be capable enough for Band 4 (Wi-Fi, Arduino C++, web pages), while still being simple enough for Band 1.
+- Courses for an expansion may only assume Core parts plus that expansion's own parts, plus the optional Circuit Basics Pack where stated (added 2026-12-22, see D-020).
+
+## D-018: Kit 1 (Core starter) contents
+Status: LOCKED (2026-12-22), except the items that wait for the brain decision.
+Locked:
+- Buttons on the hub: 3 (left, OK, right).
+- Buzzer on the hub.
+- Battery: 2 × 18650 (2S), charged outside the hub in a separate charger (see D-009; the in-hub charger was dropped on 2026-12-22).
+- Servos: 2 × MG90S (metal gears).
+- Sensors: HC-SR04 ultrasonic distance sensor (classic 5 V version) and a 2-channel line follower (TCRT5000-based).
+  - Corrected (2026-12-22): the HC-SR04 connects directly to a 5 V sensor port on the ATmega, with no voltage divider or level shifter.
+  - Consequence: the 2-channel line follower needs 2 signals, so it fits one 2-signal sensor port. Corrected (2026-12-22): it connects directly to a 5 V sensor port on the ATmega, with no level shifting.
+- No RGB LED module in Kit 1.
+- Ports and cables: Grove-style 4-pin sensor ports, sensors in clip-on housings (see D-006).
+- Building system: hybrid base chassis with a Technic-compatible grid, laser-cut and 3D-printed (see D-005).
+- Robots for Kit 1 (10 builds, all on the same chassis):
+  1. Hello Robot (hub only: faces, sounds, button games)
+  2. Driver car (drive shapes with gyro turns)
+  3. Obstacle avoider (ultrasonic)
+  4. Line follower (2-channel)
+  5. Robot pet (servo head, ultrasonic, MPU6050 pick-up and shake, face reactions)
+  6. Radar scanner (servo sweeps the ultrasonic, radar on the screen)
+  7. Gripper bot (2 servos: claw and lift)
+  8. Dancing robot (servos, motors, buzzer and screen synced to music)
+  9. Phone remote car (web creator mode)
+  10. Final challenge: robot sumo or rescue
+- Software: two-mode block editor (Picture and Block) with Live and Upload run modes (see D-011).
+- Skills for Kit 1:
+  - Coding: sequences, loops, events, conditions, simple variables, debugging, parallel actions.
+  - Robotics: sense, think, act; motors and two-wheel steering; servo angles; distance, line and motion sensors; sensor calibration; gyro feedback.
+  - Maths and science: cm and angles, shapes, speed, time and distance; how echoes and light reflection work.
+  - Engineering: building on the grid, test and improve, grippers and levers.
+  - Digital creativity: screen faces, phone controller design, buzzer melodies.
+  - Life skills: teamwork, planning, battery and handling safety.
+  - Includes a "what's inside" lesson: kids open a sensor housing to see the real module, as a teaser for the circuits kit.
+- Tools: a small screwdriver for the line follower's sensitivity knob (added 2026-12-22).
+- Memory card: an 8–16 GB microSD card, FAT32, in the Core kit, so every hub has program slots from Kit 1 (moved from Kit 4, 2026-12-22).
+- Wheels: 2 × 65 mm TT wheels with rubber tyres, plus a ball caster. Technic-compatible hub adapters published as printable files, not kit parts.
+- No touch sensor in Kit 1: the hub buttons and the MPU6050's bump detection cover those lessons. A touch or limit switch may come in a later kit.
+Also locked with Kit 1 (2026-12-22): 1.28″ round colour screen (GC9A01) in the face module (D-022), MPU6050 (GY-521), MX1508 motor driver, 2 TT motors without encoders, web creator remote-control mode.
+Ports and connectors: locked in D-006 (2026-12-22).
+Faces and melodies in the app (2026-12-22):
+- Faces: for ages 6–8 (Kit 1), built-in faces only, with no face editor. The round screen can also show sensor readings and the battery level.
+- Melodies: melody (note) blocks in the block editor, plus a small on-screen piano that records the notes you tap into a melody block.
+Cables (2026-12-22): 2 × Grove 4-pin cables (one per Kit 1 sensor, no spares). No USB-C cable in the kit: schools use their own, and the lessons say a data-capable USB-C cable is needed.
+
+## D-019: Kit 2 (Circuits expansion) contents
+Status: LOCKED (2026-12-22)
+Context: Band 2 (ages 9–11). An independent expansion: it needs only the Core (D-017).
+Locked (2026-12-22):
+- Scope, in three stages: (1) electricity without code, on a breadboard with its own battery; (2) circuits controlled by the hub through a Grove-to-breadboard adapter, designed first in the simulator; (3) robot upgrades on a mini breadboard mounted on the chassis grid.
+- Stage 1 power: a 9 V battery holder (snap clip with switch).
+  - Risk: 9 V on the same breadboard as hub signals can damage a 3.3 V or 5 V brain. Lessons and the hardware must keep the 9 V supply away from hub pins (see the breadboard point).
+  - LEDs at 9 V need larger resistors (about 470 Ω–1 kΩ) than at 3–5 V.
+- Breadboards: 1 × 400-point (desk) and 1 × 170-point (mounts on the robot's chassis grid).
+- Power on the breadboard: an MB102 power module fed by the 9 V battery holder, giving 5 V or 3.3 V per rail. This keeps raw 9 V off the breadboard and away from hub pins.
+- Wires: a pre-cut solid-core jumper kit (about 140 pieces, colour-coded by length), plus about 20 male–male and 10 male–female Dupont jumpers.
+- Connection to the hub: 2 × our own Grove breakout boards per kit. Each has a Grove socket, a labelled 4-pin breadboard header (5V, GND, S1, S2), series resistors on the signal lines and a resettable fuse on 5 V, so wiring mistakes can't damage the hub.
+  - Corrected (2026-12-22): the ports are on the 5 V ATmega, so analog signals (0–5 V) are read directly, with no voltage divider or level shifter.
+- Resistors: 220 Ω ×10, 330 Ω ×10, 1 kΩ ×10, 10 kΩ ×10, 100 kΩ ×5.
+- Capacitors (all rated 25 V or more): 100 nF ceramic ×5, 10 µF electrolytic ×2, 100 µF electrolytic ×2, 1000 µF electrolytic ×1.
+- Diodes: 2 × 1N4007.
+- Inputs: 4 × 12 mm tactile push buttons with coloured caps, 2 × SPDT slide switches, 2 × 10 kΩ breadboard potentiometers with knobs, 2 × LDRs, 1 × ball tilt switch, 1 × reed switch with a small magnet. No joystick in Kit 2.
+- Outputs: 21 × 5 mm LEDs (red 5, yellow 5, green 5, blue 3, white 3), 2 × 5 mm common-cathode RGB LEDs, 1 × passive buzzer, 1 × active buzzer, 1 × small 130-size DC motor with a fan blade.
+  - Safety rule: the DC motor runs only from the MB102 or the battery (Stage 1), never from hub pins. Driving it from the hub needs a transistor (Kit 3).
+  - The 7-segment display moves to Kit 3, with a 74HC595 shift register.
+- Sensors: 1 × 10 kΩ NTC thermistor (bare), 1 × DHT11 module, 1 × sound sensor module (KY-038 type, digital and analog outputs), 1 × HC-SR501 PIR motion sensor.
+  - Modules ship bare, with male–female Dupont jumpers. Clip-on housing files are published as printables for mounting on the robot in Stage 3.
+- Measuring (option C): a basic digital multimeter (DT830B class) plus a "hub voltmeter" app that shows the voltage on a breakout pin on the hub screen (0–5 V, through the protected breakout).
+  - Lesson rule: never measure household sockets.
+- Other tools: a storage box with labelled compartments, a small screwdriver, and reference cards (resistor colour code, breadboard layout, LED and capacitor polarity).
+- Projects (18, about one school term):
+  - Stage 1, no code: 1 My first circuit (with multimeter); 2 Series and parallel lights; 3 Desk fan; 4 The fading light (1000 µF); 5 One-way street (diode); 6 Door and tilt alarm.
+  - Stage 2, hub-controlled, simulated first: 7 Traffic light; 8 Reaction game; 9 Dimmer and hub voltmeter; 10 Automatic night lamp; 11 Colour mixer; 12 Mini piano; 13 Clap switch; 14 Weather station with a web creator page; 15 Burglar alarm with a phone alert page.
+  - Stage 3, robot upgrades: 16 Automatic headlights; 17 Clap-controlled robot; 18 Final challenge, "My smart robot add-on".
+- Software for Kit 2:
+  - Block mode by default, with a read-only "Peek at the code" panel showing the generated Arduino C++ and highlighting the line for the selected block. Code editing starts in Kit 3. Live mode by default, upload to keep a program.
+  - Simulator: breadboard view matching the real parts, an optional schematic view, a virtual hub and breakouts, interactive sensors (temperature and humidity sliders, wave-hand and clap buttons, a light knob), "safe mistakes" (a burnt LED without a resistor, short-circuit and reversed-capacitor warnings), and every Kit 2 part.
+  - Web creator widgets: gauge, live value, chart over time, alert or notification.
+- Skills for Kit 2:
+  - Electricity and electronics: closed, open and short circuits; voltage, current, resistance and Ohm's law; series and parallel; polarity; capacitors storing energy; voltage dividers; switches as sensors; electricity into motion, light and sound.
+  - Real tools: resistor colour code, neat breadboarding, multimeter use and safety, reading schematics.
+  - Coding: digital I/O and pull-ups, analog input and PWM, variables, thresholds and maths, frequencies and notes, reading the generated C++.
+  - Science: sensing light, temperature, humidity, sound and motion; comparing sensors; RGB colour mixing.
+  - Engineering: simulate then build, debugging, designing and presenting an add-on.
+  - Digital creativity: web creator dashboards and alert pages.
+  - Safety: battery safety, never touch household mains, motor handling.
+Second controller: none. Kit 2 stays hub-only (decided 2026-12-22; the Uno goes in Kit 3).
+
+## D-020: Kit 3 (Motion and Maker expansion) contents
+Status: LOCKED (2026-12-22), except the deferred mechanics point.
+Context: Band 3 (ages 12–14). An independent expansion: it needs only the Core (D-017), so it cannot assume Kit 2's parts.
+Locked (2026-12-22):
+- Theme: from blocks to real code, and from simple robots to real mechanisms. Three parts run together: (1) text coding in Arduino C++; (2) mechanisms: servos, gears, levers and linkages, with an Otto-style walking robot, a robot arm and a sorting machine; (3) electronics for motion: transistors, motor drivers and shift registers, designed in the simulator.
+- Basic circuit parts come from a separate "Circuit Basics Pack" add-on, not from inside Kit 3. Kit 2 owners skip it; Core + Kit 3 buyers add it. The same pack can serve Kit 4. Its contents are locked in D-023.
+- Kit 3 lessons include a short "electronics basics" catch-up module for learners who skipped Kit 2.
+- Text coding:
+  - Editors: our own platform editor (plain-language errors for kids, Serial Monitor and Plotter, linked to blocks and the simulator), and the official Arduino IDE in the final lessons.
+  - Path from blocks to code: (1) edit the code behind your blocks, one-way, with a warning; (2) pure code with a block-to-C++ reference card; (3) move a project into the Arduino IDE and install libraries.
+  - Hub library in two layers: a friendly layer (e.g. robot.forward(30), face.show(HAPPY), sonar.distance()) and the raw Arduino layer (digitalWrite, analogRead, Servo). Lessons start friendly, then open it up.
+  - Text code always runs by upload; live mode is for blocks only.
+- Servos and the walking robot:
+  - 4 × MG90S in Kit 3 (6 in total with the Core's 2): a walker with arms, or an arm with a gripper.
+  - A PCA9685 16-channel I²C servo driver (no extra brain pins).
+  - Walker base parts (hip brackets, legs, feet) for 3D printing and laser cutting; the hub mounts on top. Servo extension cables and spare horns included.
+  - Power requirement (for D-009): about 2–3 A peak at 5 V for 6 servos, so a roughly 3 A 5 V regulator or a separate servo supply.
+- Mechanics and structure: DEFERRED (2026-12-22). The owner will get advice from the 3D printing and mechanical team before this is decided. A ready-made multi-axis (DOF) robot arm chassis is one option. Check its servo type (MG90S-class vs MG996R-class) and how it mounts to the hub. Gears, axles, linkages and fasteners to be decided then.
+- Electronics for motion: 5 × NPN transistors (2N2222 or BC547), 2 × logic-level MOSFETs (e.g. IRLZ44N; verify full switching at 3.3 V), 2 × 1N4007 diodes (flyback), 1 × L293D motor driver (DIP), 2 × 74HC595 shift registers.
+  - No extra motor: experiments reuse a TT motor from the Core.
+  - Breadboard, wires, resistors and breakout come from Kit 2 or the Circuit Basics Pack.
+- Displays: 1 × 1-digit 7-segment (common cathode, driven by the 74HC595), 1 × TM1637 4-digit 7-segment module, 1 × 16×2 I²C character LCD (1602 + PCF8574), 1 × MAX7219 8×8 LED matrix module (SPI, 3 signals, uses both breakouts). No OLED.
+- Sensors: 1 × TCS34725 I²C colour sensor, 2 × micro limit switches with lever, 2 × LM393 speed sensors with slotted encoder discs for the TT motors, 1 × KY-040 rotary encoder with push button, 1 × joystick module.
+  - Corrected (2026-12-22): the joystick is wired to the Uno on the breadboard (project 5), so the hub needs no port with 2 analog signals. The speed sensors use the ATmega's pulse counting on sensor ports 1 and 2 (D-006).
+- Tools: a storage box with labelled compartments, a precision screwdriver set (Phillips and flat), cable ties and velcro straps, reference cards (transistor, L293D and 74HC595 pinouts, I²C address list, block-to-C++ card). M3 fasteners wait for the deferred mechanics point.
+  - The multimeter goes in the Circuit Basics Pack, not in Kit 3.
+  - No soldering iron. Every module is ordered pre-soldered. Soldering may be an optional, supervised lesson using a school's or parent's equipment.
+- Projects (18):
+  - Part A, real code and displays: 1 Hello C++; 2 Electronic dice (7-segment, 74HC595); 3 Stopwatch and timer (TM1637); 4 I²C dashboard (LCD); 5 Pixel art and Snake (MAX7219, joystick).
+  - Part B, electronics for motion: 6 Transistor motor switch; 7 NPN versus MOSFET; 8 Build your own motor driver (L293D); 9 Knob-controlled motor (KY-040, LCD).
+  - Part C, motion and mechanisms: 10 Precise driving (speed sensors, gyro, P control); 11 Walking robot; 12 Walker with arms; 13 Homing machine (limit switches); 14 Robot arm control with a web creator slider page; 15 Record and replay arm; 16 Colour sorting machine; 17 Delivery robot; 18 Final challenge, "Mini factory".
+  - Dependency: projects 14, 15, 16 and 18 depend on the deferred mechanics point (arm chassis, conveyor parts) and may change with it.
+- Software for Kit 3 (all six groups required; implementation path and release order to be discussed later):
+  1. Editor additions: code templates and autocomplete for the two-layer library, Serial Plotter, snapshots.
+  2. Simulator parts: transistors, MOSFETs, L293D, 74HC595, 7-segment, TM1637, I²C LCD, MAX7219, animated servos, PCA9685, TT motors with speed sensors, and interactive TCS34725, KY-040, joystick and limit switches.
+  3. Safe mistakes: missing flyback diode, motor wired to a hub pin, I²C address conflict, servo overload on the hub's 5 V.
+  4. Step-by-step C++ debugging in the simulator, with a variable watch (corrected 2026-12-22: runs on the Uno engine, avr8js, with a GDB stub and source mapping, D-014 stack 7).
+  5. 3D robot preview of the walker's gait and the arm's moves.
+  6. Web creator widgets: slider, on-screen joystick, toggle switch, angle dial.
+- Skills for Kit 3:
+  - C++: setup and loop, functions, variables, types and arrays, millis() timing, libraries and objects, debugging (Serial Monitor, Plotter, step-by-step), moving to the Arduino IDE.
+  - Electronics: transistors, MOSFETs and flyback diodes; H-bridges and PWM; shift registers; I²C; SPI displays; encoders and pulse counting; power budgets.
+  - Control and robotics: closed-loop P control, servo calibration and gaits, homing, multi-axis motion and replay, colour sorting, sensor fusion for navigation.
+  - Mechanics (details wait for the deferred mechanics point): gears, ratios, levers, linkages, grippers, stable structures.
+  - Maths and science: angles and coordinates, speed, distance and wheel circumference, heat and efficiency.
+  - Engineering: system design, teamwork, planning, presenting.
+  - Digital creativity: web creator control panels, games and animations.
+Arduino Uno LOCKED (2026-12-22): Kit 3 includes an Arduino Uno (or clone), programmed over a USB cable, for the breadboard projects and for combined projects with the hub. It goes inside Kit 3, not in the Circuit Basics Pack and not in Kit 2.
+  - Project split (approved 2026-12-22): Uno on the breadboard for projects 1–9 and 13; hub for 10–12 and 17; Uno and hub together (UART or I²C over a Grove port) for 14–16 and 18.
+  - Lesson: the hub's socketed helper chip is the same ATmega328P as the Uno's.
+  - Link CLARIFIED (2026-12-22): I²C only. The Uno plugs into a yellow I²C port and acts as an I²C device, with the hub in charge. This replaces "UART or I²C" in the project split above.
+  - The Uno connects to the hub through a yellow I²C port. Carrier requirement: level shifting on the I²C ports (5 V devices vs the 3.3 V ESP32).
+  - Note (corrected 2026-12-22): every kit can upload code over a USB cable, through the 30-pin board's own USB-to-serial chip; live mode over Bluetooth or Wi-Fi is extra.
+
+## D-021: Kit 4 (IoT expansion) contents
+Status: LOCKED (2026-12-22)
+Context: Band 4 (ages 15+). An independent expansion: it needs only the Core (D-017), plus the optional Circuit Basics Pack where stated.
+Locked (2026-12-22):
+- Theme: robots and devices that talk to each other, to phones and to the internet. Three parts: (1) connected devices (hub web pages, Bluetooth LE to phones, ESP-NOW robot-to-robot, MQTT); (2) data (logging, dashboards, alerts); (3) smart systems and automation (smart home model, plant watering, weather network).
+- No AI in Kit 4 (no on-device machine learning, no image recognition).
+- Principle, low voltage only: relays and pumps switch 5–12 V loads, never household mains. Mains topics are taught with safe models.
+- Principle, local first: by default everything runs on the local network (the hub's own web server, a local message server). Cloud services are optional, never required, and never collect learners' personal data. (Narrowed on 2026-12-22 by the no-server decision below.)
+- Connectivity (all 8): Wi-Fi hotspot (AP) mode; Wi-Fi station mode; web server on the hub (HTTP and WebSockets); Bluetooth LE (Chrome on Android; iPhone browsers fall back to Wi-Fi); ESP-NOW hub-to-hub; MQTT; web APIs (HTTP requests for public data); over-the-air (OTA) code updates (cable upload stays the default).
+  - Where an OTA upload is written: DEFERRED (2026-12-22), to be decided before Kit 4 work starts. Options discussed: into a slot on the SD card (no extra flash), or a second program partition in flash (about 1.7 MB more flash). Note: the Kit 1 flash layout is set before this is decided; if the second-partition option is chosen later, hubs need a USB firmware update to change their flash layout.
+  - One hub can act as the MQTT broker, so a classroom needs no laptop or Raspberry Pi. A laptop broker is also supported.
+  - LoRa is out of scope.
+- Data storage, in three places: on the hub (flash, small logs and settings), on a microSD card (long logs; slot and card decided in the displays and storage point), and on the learner's computer in our software (charts and analysis). None of these sends data to the internet.
+- Data export: a "download as spreadsheet" button saves readings as a CSV file (opens in Excel, Google Sheets or LibreOffice) for charts and analysis lessons.
+- No server (option A): the platform supports no cloud or online data storage, neither school-run servers nor online IoT services. Data stays on the hub, the memory card and the learner's computer. Still allowed: the local MQTT broker (a hub or a laptop on the same network) and reading public data from web APIs (e.g. a weather forecast), since neither stores learners' data elsewhere.
+- Security defaults: every hub has a unique Wi-Fi name and password from the factory (e.g. "Mihawk-4F2A"), shown on the hub screen with a QR code to connect. This applies to the hub in every kit, starting with Kit 1.
+- Security lessons: changing the default password and why; what a password protects; HTTP vs HTTPS; what others on the network can see; why devices need updates.
+- Personal data rules (apply to the whole platform):
+  1. The robot never collects personal data by default (no names, photos, voice, location or school names); only sensor readings.
+  2. No accounts or sign-up for learners.
+  3. A camera, if included, shows a live picture on the local network only; it records nothing unless the learner chooses, and sends nothing to the internet.
+  4. One button wipes all saved data from the hub; projects can be deleted from the computer.
+  5. The rules are published on one simple page for parents and teachers.
+- Teacher-account exception (2026-12-22): the only data stored on a server is teacher accounts for lesson access (Supabase, D-014):
+  1. Only name, email, school and approval status.
+  2. Learners' data never touches the server; projects, logs and the camera stay local as above.
+  3. A privacy page for teachers, following local data protection law (Egypt's Personal Data Protection Law; verify requirements).
+  4. Teachers can delete their account and all its data.
+- Programming languages: Arduino C++ as the main language; HTML, CSS and JavaScript for web pages through a code view in the web creator. MicroPython later, as an optional extra (needs separate hub firmware and a Python version of the hub library).
+- Sensors (10): BME280 (temperature, humidity, pressure; I²C), BH1750 light sensor (lux; I²C), rain sensor, capacitive soil moisture sensor, water level sensor, HC-SR501 PIR, 2 × reed switches with magnets, RC522 RFID reader with 2 cards, INA219 current and power sensor (I²C), ENS160 air quality sensor (I²C). No MQ-series gas sensors (they run hot).
+  - Carrier requirement (for D-004): the RC522 needs SPI (4–5 signals).
+  - Using the touch screen and the RC522 at the same time (project 18): DEFERRED (2026-12-22), to be decided before Kit 4 work starts. Options discussed: a Y-adapter using the spare ESP32 pin (GPIO 2) as a third chip-select; one device at a time; an I²C RC522.
+- Actuators and outputs: 1 × 2-channel 5 V relay module with optocouplers (switches 5–12 V loads only), 1 × mini submersible pump (3–6 V) with silicone tube, 1 × small 5 V fan, 1 × WS2812B RGB LED ring with 16 LEDs. Door and window movement reuses the Core's 2 MG90S servos (no solenoid locks).
+  - Safety rule: electronics stay above and away from water, with a tray under the plant setup.
+  - Power (changed 2026-12-22, supersedes "draw from the hub's 5 V supply"): the pump, fan, relay and LED ring use a separate Kit 4 power supply, not the hub. No hub port carries the 5 V power line, so the hub is unchanged.
+    - A Kit 4 power board (our own, like the Kit 2 breakout): battery input, fuse, switch, 5 V outputs for the pump, fan, relay and LED ring, and a Grove socket that joins its ground to the hub's and passes the control signals from a sensor port.
+    - The battery type is decided when Kit 4 work starts (options discussed: a 9 V battery holder with brightness-limited LED ring, a USB power bank, or a protected 18650). Kit 4 can't assume Kit 2's 9 V battery or MB102 (D-017, D-023).
+- Displays and storage:
+  - A microSD card slot built into the hub (carrier requirement for D-004; benefits every kit, e.g. sounds and faces in Kit 1). The card itself moved to the Core kit on 2026-12-22 (D-018), so Kit 4 no longer includes one.
+  - A DS3231 real-time clock module (I²C, coin-cell backup) so data logs have the correct time without internet.
+  - A 2.8″ ILI9341 colour touch screen (SPI) for a smart home control panel.
+- Camera: 1 × ESP32-CAM board (separate device with its own ESP32 and camera, streaming over Wi-Fi; uses no hub pins) with an ESP32-CAM-MB USB adapter for uploading code. No image recognition (no AI). The personal data rules apply: local live view only, nothing recorded unless the learner chooses, nothing sent to the internet.
+- Tools and extras: a storage box; a smart home model house (walls, roof, hinged door and window), published for laser cutting and 3D printing and also included as pre-cut sheets in the kit; a plant watering set (small water tank and drip tray; the learner brings the plant); a micro-USB cable for the ESP32-CAM-MB adapter (verify connector); reference cards (ESP32-CAM pinout, Kit 4 I²C address list, network cheat sheet). The multimeter comes from the Circuit Basics Pack.
+  - Carrier requirement (for D-004): wire the hub MPU6050's AD0 pin high so it uses I²C address 0x69, avoiding a clash with the DS3231 RTC at 0x68.
+- Projects (18):
+  - Part A, connected devices: 1 My robot's own website (HTML code view); 2 Weather forecast on the robot's face (station mode, web API); 3 Bluetooth phone controller; 4 Robot talk (ESP-NOW); 5 Class message board (MQTT, hub as broker); 6 Robot's-eye view car (ESP32-CAM); 7 Update by air (OTA); 8 Hacker lesson (passwords, HTTP vs HTTPS).
+  - Part B, data: 9 Weather station logger (spreadsheet download); 10 Forecast vs my station; 11 Classroom air monitor; 12 Energy detective (INA219).
+  - Part C, smart systems: 13 Smart plant (with tank-empty interlock); 14 Smart lights; 15 RFID door lock; 16 Home security with camera; 17 Touch screen control panel; 18 Final project, "My smart home".
+  - Note: projects 4 and 5 need 2 or more hubs (pairs in class). At home, a phone or computer can act as the second device.
+- Software for Kit 4 (all seven groups; implementation path and release order to be discussed later):
+  1. Web creator, advanced: editable HTML/CSS/JS code view, starter templates (dashboard, remote control, smart home panel), camera view widget.
+  2. Screen designer: drag-and-drop layouts for the hub's round screen and the 2.8″ touch screen, generating the code.
+  3. Network tools: device finder, live MQTT message viewer, ESP-NOW pairing helper.
+  4. Data tools: logging wizard (what to record and how often, no code), built-in chart viewer, spreadsheet download.
+  5. Security tools: change the hub password, wipe all data.
+  6. Over-the-air upload from inside the platform.
+  7. Simulator: virtual Kit 4 parts (weather, soil and air sliders, virtual RFID card, clicking relay) and several virtual hubs exchanging ESP-NOW and MQTT messages, so projects 4 and 5 work with one real hub.
+- Skills for Kit 4:
+  - Networking: AP vs station mode, web servers, Bluetooth LE, ESP-NOW, MQTT (topics, brokers, messages), web APIs, video streaming, OTA updates.
+  - Web development: HTML, CSS, JavaScript; phone and touch screen interfaces.
+  - Data: timestamped logging, spreadsheets (charts, min, max, average), comparing sources, measuring energy.
+  - Automation: sense, decide, act; safety interlocks; RFID access control; alarm systems; whole-system design.
+  - Cybersecurity and privacy: passwords and defaults, HTTP vs HTTPS, what others can see, personal data.
+  - Science: weather, air quality and health, plants and water, energy use.
+  - Safety: low voltage only, water kept away from electronics.
+  - Engineering: planning, building and presenting a complete project.
+
+## D-022: Hub case design
+Status: LOCKED (2026-12-22)
+Context: The case protects the hub electronics. Constraints so far: a clear window over the round screen; the coin-screw battery door (D-009); colour-coded, labelled ports (D-006); clips onto the chassis grid (D-005); published for 3D printing and laser cutting.
+Locked (2026-12-22):
+- Face module: the round screen sits in its own small housing (clear window, grid mounting holes). It docks directly into a socket on the hub's front, or connects through a short keyed extension cable (about 15–20 cm) to the same socket, so it can be mounted anywhere on the robot.
+  - Connector: a keyed, shrouded 2×4 pin header with a clip (8 wires: the screen's 6 signals, power, ground). A magnetic pogo version may come later.
+  - Wires (2026-12-22): SCK, MOSI, CS, DC, backlight, detect, power, ground. The screen resets itself on the module when power arrives (plus a software reset command), so the RESET wire is freed to be the "face plugged in" detect wire.
+  - Face detection on a spare ESP32 input pin; the hub reinitialises the screen when the module is plugged back in. Series protection resistors and power-first contacts make hot-plugging safe.
+  - The screen may run at a lower SPI clock over the cable (verify by testing).
+  - A dust cover for the hub's front socket when the face is on a cable.
+- Case materials (2026-12-22):
+  - Laser-cut version: approved (stacked acrylic or plywood layers).
+  - 3D-printed version: we create the models. The engineering team that prints them reviews, checks and fixes them, and chooses the printing method and material (e.g. PLA vs PETG).
+- Face module window: 2 mm clear laser-cut acrylic.
+- Kid-friendly details: rounded edges and corners, a recessed power switch, high-contrast colour backgrounds behind the port labels.
+- Layout (hub upright, face docked on the front):
+  - Front: face module socket (or a dust cover).
+  - Top: the 3 buttons and the buzzer opening.
+  - Left and right sides: 5 sensor ports (blue) and 2 I²C ports (yellow).
+  - Back: the wide expansion port, 2 servo sockets, 2 motor sockets.
+  - Back, lower edge: USB-C, the microSD slot, the recessed power switch.
+  - Bottom: the coin-screw battery door, grid holes and snap pins for mounting.
+
+## D-023: Circuit Basics Pack contents
+Status: LOCKED (2026-12-22)
+Context: A separate add-on for owners of Kit 3 or Kit 4 who don't own Kit 2 (D-020). Kit 2 owners skip it. All parts are a subset of Kit 2.
+Decision:
+- 1 × 400-point breadboard.
+- Pre-cut jumper kit, plus 20 male–male and 10 male–female Dupont jumpers.
+- 2 × our protected Grove breakout boards.
+- Resistors: 220 Ω, 1 kΩ, 10 kΩ (10 each).
+- 11 × 5 mm LEDs: red, yellow and green (3 each), white (2).
+- 4 × push buttons with caps (needed because Kit 3 projects 2 and 3 run on the Uno, which has no hub buttons).
+- 1 × 10 kΩ potentiometer.
+- Capacitors: 2 × 100 nF, 1 × 100 µF.
+- 1 × multimeter.
+- Resistor colour-code and breadboard reference cards.
+Not included: MB102 and 9 V battery (the Uno supplies 5 V), diodes and transistors (in Kit 3), sensors (each kit has its own).
+
+## D-024: Delivery roadmap: kit by kit
+Status: LOCKED (2026-12-22)
+Decision: The project is delivered one kit at a time, in order (Kit 1, then 2, 3, 4). For each kit:
+1. Finish the kit (hardware).
+2. Make the software features that support it ready in the desktop app.
+3. Create that kit's lessons, with screenshots from the software.
+Then start the next kit with the same approach.
+Consequences:
+- The software is built in modules that can ship kit by kit; features for later kits must not block earlier releases.
+- Lessons use real screenshots, so the UI for a kit should be stable before its lessons are written. Later UI changes can make old screenshots outdated, so automated screenshot capture is worth planning (also for future languages).
+- The software roadmap (D-014) follows the kit order.
+- Clarification (2026-12-22): only delivery is kit by kit. The tech stack is decided once, up front, for all four kits' features, because it can't be changed later. Features are then built and released kit by kit on that stack.
+
+## D-025: Repository structure (stage 0)
+Status: LOCKED (2026-12-22).
+Context: D-014 fixes apps/desktop, apps/website, packages/ui, packages/blocks, packages/simulator and packages/i18n, plus a private lessons repository. Firmware, hardware files, generated files and the lessons repository layout still need a place. This becomes stage 0 of the plan, before Kit 1.
+Locked (2026-12-22):
+- Firmware lives in one top-level firmware/ folder in the public monorepo: firmware/hub (Launcher and system services), firmware/atmega (helper firmware), firmware/camera (ESP32-CAM, Kit 4) and firmware/libraries/Mihawk (the two-layer hub library). It is built with the same arduino-cli that the desktop app bundles.
+- Hardware design files live in one top-level hardware/ folder in the public monorepo, one subfolder per part: hardware/carrier, hardware/face-module, hardware/breakout, hardware/case, hardware/chassis, hardware/housings, hardware/kit3-walker, hardware/kit4-house. Each part has laser/ and print/ subfolders.
+- PCB design tool: KiCad (carrier, face module and breakout boards).
+- Mechanical design tool: Sculta (open-source, script-based 3D modelling engine for AI agents; GPL-3.0-or-later; GitHub: wrong-nebula). Models are written as scripts and exported for 3D printing and laser cutting; the engineering team reviews the exports (D-005, D-022). Add it to the licence register (D-002). Verify which export formats it supports (STEP, STL, DXF, SVG) before relying on it.
+- Generated and bundled files (2026-12-22):
+  - Bundled tools are not committed. A tools/bundle/ folder holds only the scripts and a version list that pins exact versions and checksums of arduino-cli, the ESP32 and AVR cores, esptool, avrdude, clangd and ngspice.
+  - Releases are built on GitHub with a GitHub Actions workflow. It runs the tools/bundle/ scripts, puts the pinned tools in apps/desktop/resources/ (cached between builds), builds the installers and attaches them to a GitHub Release. Build output (dist/, out/) is never committed.
+  - The same workflow compiles the firmware images (Launcher, ATmega helper, ESP32-CAM) and attaches them to the same release, so app and firmware versions match.
+  - CI does not run Playwright. Lesson screenshots are generated only on the owner's machine, from the Windows build of the app, and stored in the private lessons repository.
+  - Exported web pages live inside each .mihawk project on the learner's computer, not in the repository.
+  - Small libraries APPROVED (2026-12-22), each added to the licence register with its licence checked before use: electron-builder (MIT, installers), serialport (MIT, USB serial), bonjour-service (MIT, mDNS), Aedes (MIT, laptop MQTT broker), Electron's built-in Web Bluetooth (no extra library), uPlot (MIT, charts), Papa Parse (MIT, CSV), Zustand (MIT, app state), QRCode by ricmoo (MIT, verify licence; QR code on the hub screen).
+  - Installers (2026-12-22): Windows, macOS (Apple Silicon and Intel) and Linux (.deb and .rpm). No code signing at first; the lessons explain how to allow the app past the Windows and macOS warnings. Updates by manual download: the app or the website shows that a new version exists, and the teacher downloads and installs it by hand.
+  - Release notes carry no AI attribution.
+- Lessons (2026-12-22, supersedes the separate private lessons repository in D-014 and D-015): there is no separate lessons repository. Lessons live in this repository in a courses/ folder, with one folder per kit (courses/kit-1/ …) and one folder per lesson inside each kit folder. The whole courses/ folder is listed in .gitignore, so no lesson content is ever committed to the public repository. A script in package.json uploads all the courses to Supabase (the private Storage bucket, D-014). Screenshots are generated on the owner's machine (see above) and stored with the lessons.
+  - Backup of courses/ is handled by the owner; the project does nothing for it.
+- Nextra is dropped (2026-12-22, supersedes "Nextra for lesson pages" in D-014): the website uses plain Next.js for all public pages; lessons are downloaded from Supabase after login and shown by our own lesson viewer.
+- Lesson folder contents (2026-12-22), e.g. courses/kit-1/01-hello-robot/:
+  - index.mdx: one file with the 10 class sections and the teacher notes (D-015). Only approved teachers can read lessons.
+  - starter.mihawk and solution.mihawk project files.
+  - media/: photos and build-step images.
+  - screenshots/: made on the owner's machine from the Windows build.
+  - Each kit folder also holds curriculum-map.mdx, rubric.mdx, the certificate, and competitions/ (rules sheets, arena and track files).

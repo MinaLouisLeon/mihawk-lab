@@ -1,0 +1,92 @@
+# Kit 1, Step 2: Firmware
+
+There are two firmwares: the hub firmware on the ESP32 and the helper firmware on the ATmega328P (D-004, D-014 stack 9).
+
+## 1. Early test (do this first)
+
+- [ ] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9).
+
+## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
+
+- [ ] Arduino AVR firmware, with our own versioned I²C "port protocol" to the ESP32.
+- [ ] It runs the 5 sensor ports (5 V) and the 2 servo sockets.
+- [ ] It offers software PWM on any port pin, for LEDs (D-006).
+- [ ] It protects the ESP32 from kids' wiring mistakes (D-004).
+- [ ] Kids never program it (D-004).
+- [ ] Kit 1 devices it must support:
+  - the HC-SR04;
+  - the 2-channel line follower;
+  - the 2 MG90S servos (D-018).
+
+## 3. Hub firmware base (D-014 stack 9)
+
+- [ ] The Arduino framework for ESP32 (arduino-esp32 on ESP-IDF), with ESP-IDF APIs for FreeRTOS tasks.
+- [ ] Graphics:
+  - LovyanGFX as the screen driver (FreeBSD licence *(verify)*);
+  - LVGL (MIT) for the UI and animations;
+  - LVGL draws in partial buffers, because there is no PSRAM.
+- [ ] Networking: the ESP-IDF HTTP server with WebSockets, NimBLE-Arduino for Bluetooth LE, and ESP-IDF mDNS.
+- [ ] Storage: LittleFS on flash, and FAT32 on the microSD card.
+- [ ] The ESP32 reprograms the ATmega by ISP, over the shared SPI wires plus one reset pin.
+
+## 4. Storage, slots and Launcher (D-014 stack 9)
+
+- [ ] Web pages, faces, images, sounds and data live on the microSD card.
+- [ ] Program slots: each slot is a folder `/slots/NN-name/` holding `program.bin`, `info.json`, `web/`, `faces/`, `sounds/` and `data/`.
+- [ ] A protected `/system` folder holds the settings and the default faces.
+- [ ] Launcher: a small permanent program in flash.
+  - It shows the slots on the round screen. Left and right scroll, OK chooses.
+  - It copies the chosen slot's program into the app partition and restarts into it. Measure the time; about 5–15 s is expected *(verify)*.
+  - The same slot starts instantly if it is already loaded.
+  - Holding OK returns to the Launcher.
+  - The Launcher also runs live mode.
+  - Without a card, only the Launcher and live mode work, and the screen shows "Insert card".
+- [ ] Safe saving: write a new copy, then replace the old one. Warn before a low-battery shutdown.
+
+## 5. System services (D-014 stack 6)
+
+These run in the background (FreeRTOS tasks) in every program, including uploaded ones:
+
+- [ ] face;
+- [ ] battery warnings;
+- [ ] wrong-port warnings;
+- [ ] Wi-Fi network and QR code;
+- [ ] the live-mode command listener.
+
+Switching back to live mode needs no re-flashing.
+
+## 6. Live mode on the hub (D-011, D-014 stack 6)
+
+- [ ] The hub receives each action as a command from the app, over USB, Bluetooth LE or Wi-Fi.
+- [ ] The hub stops the motors if the link drops.
+
+## 7. Wi-Fi and identity (D-013, D-021)
+
+- [ ] Every hub has a unique Wi-Fi name and password from the factory (for example "Mihawk-4F2A").
+- [ ] The name and password are shown on the hub screen, with a QR code to connect. The QR code uses the QRCode library by ricmoo (MIT, *verify licence*) (D-025).
+- [ ] Setup must be very simple for young kids.
+- [ ] The hub serves the web creator pages (D-013). Pages are compressed and stored on the microSD card (D-014 stack 8).
+
+## 8. Hub features for Kit 1
+
+- [ ] Built-in round screen faces and reactions, and showing sensor readings and the battery level on the screen (D-018).
+- [ ] The radar view on the screen, for robot 6 (D-018).
+- [ ] Re-initialise the screen when the face module is plugged back in, using the detect wire and the screen's software reset command (D-022).
+- [ ] Buzzer sounds and melodies (D-018).
+- [ ] The 3 buttons (left, OK, right) (D-018).
+- [ ] A wrong-port warning on the hub screen, when an expected device is missing or the wrong kind of device is plugged in (D-006). Simple sensors have no ID chip, and learners choose the port number in code (D-006).
+- [ ] TT motors through the MX1508 (D-007):
+  - turns and straight driving corrected with the MPU6050 gyro;
+  - distance based on time;
+  - motor speed limited so the motors average no more than about 6 V (D-009).
+- [ ] MPU6050 events: pick-up and shake (robot 5), and bump detection (D-018).
+- [ ] Battery level and low-battery behaviour (D-009):
+  - at 6.8 V, show a warning on the screen;
+  - at 6.4 V, stop the motors and servos, save open files and put the hub into deep sleep;
+  - confirm the final values by bench testing.
+- [ ] Hub screen messages come from a language file on the card (`/system/lang/en.json`), so a new language needs no firmware change. Use icons wherever possible (D-014 stack 10).
+
+## 9. Hub library
+
+- [ ] The hub library that the blocks' generated C++ uses (D-011, D-014 stack 6).
+- [ ] Its friendly layer and raw Arduino layer are locked in D-020. Lessons start with the friendly layer, for example `robot.forward(30)`, `face.show(HAPPY)` and `sonar.distance()`.
