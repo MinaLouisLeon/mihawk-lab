@@ -753,6 +753,9 @@ Locked (2026-12-22):
 3. PCB layout: after the schematics are approved, the owner and Claude discuss the layout and try different versions to find the best size and shape. The owner reviews them.
    - First draft drawn (2026-12-23), **not approved yet**: three two-sided boards, in the approved link pin order. Boards 1 and 2 are 60 × 95 mm, board 3 is 60 × 50 mm. Files: the `.kicad_pcb` in each board folder, picture `hardware/carrier/preview/pcb-draft.png`. The part sizes it uses are in `hardware/part-sizes.md`; several come from store photos and must be checked on the samples before any board is made.
    - Pins for links X and Y (2026-12-23): approved, the same 21 mm strip as link Z (D-022). The three links need 50 pins, so two 40-pin strips per hub instead of one.
+   - Two-layer draft kept for now (2026-12-23): the owner checks it later in KiCad. Meanwhile a single-layer version is explored, and it may use more than three boards.
+   - Single-layer draft drawn (2026-12-23), **not approved yet**: four boards, 60 × 95 mm each, copper on one side, no wire bridges. Files and details: `hardware/carrier/single-layer/`.
+   - Not decided yet: which version is built (two-layer or single-layer), and whether the new ESP32 and Nano pin map, the single-row strips between boards and the new port order that the single-layer version needs are accepted.
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
 Not decided yet:
 - Who makes the PCB, and how the first prototype is built.
