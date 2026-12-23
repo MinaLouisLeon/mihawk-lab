@@ -121,7 +121,9 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 | Ball caster, option B: nylon 30 mm | 1 | Makers | 25.00 | In stock | https://makerselectronics.com/product/nylon-caster-wheel-robotic-car-30mm/ | Choose |
 | MG90S micro servo, 180°, metal gears | 2 | ElectroHub | 175.00 | In stock | https://electrohub-eg.com/product/mg90s-micro-servo-motor-180-metal-gear/ | Found (Makers: 135.00, out of stock; RAM: 150.00, in stock) |
 | HC-SR04 ultrasonic sensor | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/hc-sr04-ultrasonic-sensor-detector/ | Found |
-| 2-channel TCRT5000 line follower | 1 | — | — | — | — | **Not found**: Makers has 1-channel (30.00) and 4-channel (80.00) modules, ElectroHub has 1-channel (30.00), RAM has 1-channel (35.00) and 3-channel (150.00), FUT has 3-channel (90.00), Free Electronic has 3-channel (100.00) and 5-channel (120.00), Flux Electronix has 5-channel (170.00). No store has a 2-channel module |
+| Line sensor, 1-channel TCRT5000, option A | 1 | Makers | 30.00 | In stock | https://makerselectronics.com/product/tcrt5000-ir-line-follower-sensor/ | Choose (D-018, 2026-12-23: one line sensor, edge following) |
+| Line sensor, 1-channel TCRT5000, option B: HW-511, 3-pin | 1 | Makers | 30.00 | In stock | https://makerselectronics.com/product/tcrt5000-tracking-line-follower-3-pin/ | Choose |
+| Line sensor, 1-channel TCRT5000, option C: FC-123 | 1 | Ampere | 35.00 | In stock | https://ampere-electronics.com/product/tcrt5000-ir-line-follower-sensor-module-fc-123/ | Choose. Also ElectroHub (30.00), RAM (35.00), Flux Electronix (35.00), Free Electronic (35.00) |
 | microSD card, 8–16 GB | 1 | — | — | — | — | **Not found**: the smallest is RAM's 32 GB (450.00, https://www.ram-e-shop.com/shop/micro-sd-32gb-micro-sd-card-32gb-hc10-6298). Spark lists a Kingston 16 GB card (80.00) but it is out of stock. FUT sells no cards |
 | Small flat screwdriver, 3 mm (line follower knob, battery door) | 1 | Makers | 7.50 | In stock | https://makerselectronics.com/product/magnetic-screwdriver-flat-tip/ | Found |
 | Clear acrylic, 2 mm (face window) | — | Owner's shop | — | — | — | The owner sources it from a shop they know (D-027, 2026-12-23) |
@@ -129,7 +131,6 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 ## Questions for the owner
 
 1. **Not found:**
-   - the 2-channel line follower;
    - the microSD card.
 
    Ten stores have been checked. For each part still missing: change the part, or get it another way?

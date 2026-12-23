@@ -15,7 +15,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 - [ ] Kids never program it (D-004).
 - [ ] Kit 1 devices it must support:
   - the HC-SR04;
-  - the 2-channel line follower;
+  - the line sensor (one channel, edge following, D-018);
   - the 2 MG90S servos (D-018).
 
 ## 3. Hub firmware base (D-014 stack 9)

@@ -330,9 +330,10 @@ Locked:
 - Buzzer on the hub.
 - Battery: 2 × 18650 (2S), charged outside the hub in a separate charger (see D-009; the in-hub charger was dropped on 2026-12-22).
 - Servos: 2 × MG90S (metal gears).
-- Sensors: HC-SR04 ultrasonic distance sensor (classic 5 V version) and a 2-channel line follower (TCRT5000-based).
+- Sensors: HC-SR04 ultrasonic distance sensor (classic 5 V version) and a line sensor.
+  - Line sensor (2026-12-23): one 1-channel TCRT5000 line sensor, replacing the 2-channel line follower (no Egyptian store sells a 2-channel module). The robot follows the edge of the line (edge following). It uses one signal of its sensor port. Which listing: Not decided yet. Later kits may add a 2- or 3-sensor line follower; which kit: Not decided yet.
   - Corrected (2026-12-22): the HC-SR04 connects directly to a 5 V sensor port on the ATmega, with no voltage divider or level shifter.
-  - Consequence: the 2-channel line follower needs 2 signals, so it fits one 2-signal sensor port. Corrected (2026-12-22): it connects directly to a 5 V sensor port on the ATmega, with no level shifting.
+  - ~~Consequence: the 2-channel line follower needs 2 signals, so it fits one 2-signal sensor port.~~ (2-channel dropped 2026-12-23.) Corrected (2026-12-22): it connects directly to a 5 V sensor port on the ATmega, with no level shifting.
 - No RGB LED module in Kit 1.
 - Ports and cables: JST XH 4-pin sensor ports (was Grove-style, changed 2026-12-23), sensors in clip-on housings (see D-006).
 - Building system: hybrid base chassis with a Technic-compatible grid, laser-cut and 3D-printed (see D-005).
@@ -340,7 +341,7 @@ Locked:
   1. Hello Robot (hub only: faces, sounds, button games)
   2. Driver car (drive shapes with gyro turns)
   3. Obstacle avoider (ultrasonic)
-  4. Line follower (2-channel)
+  4. Line follower (one line sensor, edge following; was 2-channel, changed 2026-12-23)
   5. Robot pet (servo head, ultrasonic, MPU6050 pick-up and shake, face reactions)
   6. Radar scanner (servo sweeps the ultrasonic, radar on the screen)
   7. Gripper bot (2 servos: claw and lift)

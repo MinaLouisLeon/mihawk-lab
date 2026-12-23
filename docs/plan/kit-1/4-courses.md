@@ -7,7 +7,7 @@ All 10 robots are built on the same chassis. Each works in Picture mode (ages 6â
 1. **Hello Robot:** hub only; faces, sounds, button games.
 2. **Driver car:** drive shapes with gyro turns.
 3. **Obstacle avoider:** ultrasonic sensor.
-4. **Line follower:** 2-channel line follower.
+4. **Line follower:** one line sensor; the robot follows the edge of the line (D-018, 2026-12-23).
 5. **Robot pet:** servo head, ultrasonic sensor, MPU6050 pick-up and shake, face reactions.
 6. **Radar scanner:** a servo sweeps the ultrasonic sensor, with a radar on the screen.
 7. **Gripper bot:** 2 servos, for the claw and the lift.
