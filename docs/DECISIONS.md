@@ -633,6 +633,8 @@ Context: the Kit 1 hardware step needed an order of work, and D-025 fixed the to
 Locked (2026-12-22):
 1. Parts list: Claude checks local stores for every component Kit 1 needs and writes `docs/plan/kit-1/parts.md`, with each part's name, store, link and price. The owner confirms the list.
    - Stores (2026-12-22): only stores in Egypt, preferably in Alexandria rather than Cairo. No stores in other countries, even ones that ship to Egypt. Makers Electronics (makerselectronics.com, 158 El Horreya St., Ibrahimia, Alexandria) is the first store checked; other Egyptian stores, Alexandria first, are checked for parts it does not stock.
+   - Stores, updated (2026-12-23): for now, a store in Alexandria or in Cairo is equally fine. When a needed part is found in an Egyptian store, it can be used. Stores in other countries are still not used.
+   - Face window acrylic (2026-12-23): the owner sources the 2 mm clear acrylic for the face window from a shop they know, so it is not searched in the stores.
 2. Schematics: after the list is confirmed, Claude creates the schematics in KiCad. The owner checks and reviews them.
 3. PCB layout: after the schematics are approved, the owner and Claude discuss the layout and try different versions to find the best size and shape. The owner reviews them.
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).

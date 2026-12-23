@@ -101,7 +101,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Face detection on a spare ESP32 input pin. Series protection resistors and power-first contacts make hot-plugging safe.
 - [ ] Test the screen's SPI clock over the cable; it may need to run slower *(verify by testing)*.
 - [ ] A dust cover for the hub's front socket, for when the face is on a cable.
-- [ ] Window: 2 mm clear laser-cut acrylic.
+- [ ] Window: 2 mm clear laser-cut acrylic. The owner sources the acrylic from a shop they know (D-027).
 
 ## 6. Hub case (D-022)
 

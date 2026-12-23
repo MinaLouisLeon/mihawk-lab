@@ -2,14 +2,14 @@
 
 Status: **draft, waiting for the owner to confirm** (D-027).
 
-Every part comes from a store in Egypt, Alexandria first, never a foreign store (D-027). Prices are in EGP and were checked on 2026-12-22 (RAM and FUT added the same day), so they may have changed. "In stock" is what the store's site showed that day.
+Every part comes from a store in Egypt, never a foreign store. For now a store in Alexandria or in Cairo is equally fine (D-027, 2026-12-23). Prices are in EGP and were checked on 2026-12-22 (RAM and FUT added the same day), so they may have changed. "In stock" is what the store's site showed that day.
 
 Stores used:
 - **Makers**: Makers Electronics, 158 El Horreya St., Ibrahimia, Alexandria. https://makerselectronics.com
 - **ElectroHub**: ElectroHub, an online store based in Alexandria. https://electrohub-eg.com
 - **RAM**: RAM Electronics, 32 El Falaky St., Bab El Louk, Cairo. https://www.ram-e-shop.com
 - **FUT**: Future Electronics Egypt, Abbaseya, Cairo. https://store.fut-electronics.com
-- RAM, FUT and Free Electronic are in Cairo, so they are used only where the Alexandria stores don't have the part. Where they are cheaper, the price is noted but not chosen; the owner decides.
+- Where another store is cheaper, its price is noted next to the current pick.
 - **Free Electronic**: 21 Youssef El-Gendy St., Bab El Louk, Cairo. https://free-electronic.com
 - Also checked, with none of the missing parts found: Adel Elsamman Electronics (Raml, Alexandria, https://www.adel-elsamman.com, 409 products, mostly programmers and car-computer parts), Spark (https://spark-e-shop.com), Ampere Electronics (Cairo, https://ampere-electronics.com), Baymax (https://www.baymax-estore.com), Flux Electronix (Cairo, https://fluxelectronix.com).
 - Not checked: Lampatronics (Cairo, https://lampatronics.com) blocks automated reading. Foreign marketplaces that ship to Egypt (for example Fruugo, Ubuy) are not used (D-027).
@@ -28,7 +28,7 @@ Each part is marked:
 |---|---|---|---|---|---|---|
 | ESP32 dev board, 30-pin, CP2102, USB-C | 1 | Makers | 325.00 | In stock | https://makerselectronics.com/product/esp32-development-board-wifi-and-blu/ | Found |
 | ATmega328P-PU, DIP-28 (no bootloader) | 1 | Makers | 250.00 | In stock | https://makerselectronics.com/product/atmega328p-pu-avr-microcontroller-ic/ | Found (ElectroHub: 288.00; FUT: 220.00) |
-| 28-pin socket, narrow (0.3″), for the ATmega | 1 | RAM | 3.00 | In stock | https://www.ram-e-shop.com/shop/n14-14-narrow-ic-socket-n14-14-narrow-base-28-pin-5619 | Found (Cairo). Makers only has the wide (0.6″) socket. FUT has a 28-pin socket (3.00) but doesn't say narrow or wide |
+| 28-pin socket, narrow (0.3″), for the ATmega | 1 | RAM | 3.00 | In stock | https://www.ram-e-shop.com/shop/n14-14-narrow-ic-socket-n14-14-narrow-base-28-pin-5619 | Found. Makers only has the wide (0.6″) socket. FUT has a 28-pin socket (3.00) but doesn't say narrow or wide |
 | Crystal 16.000 MHz, HC-49S | 1 | Makers | 4.00 | In stock | https://makerselectronics.com/product/crystal-16-000mhz-49s-20ppm-20pf-40%cf%89/ | Found |
 | Ceramic capacitor 22 pF 50 V (crystal) | 2 | Makers | 0.75 | In stock | https://makerselectronics.com/product/ceramic-capacitor-22pf-50v/ | Found |
 
@@ -96,7 +96,7 @@ Each part is marked:
 | 2-channel TCRT5000 line follower | 1 | — | — | — | — | **Not found**: Makers has 1-channel (30.00) and 4-channel (80.00) modules, ElectroHub has 1-channel (30.00), RAM has 1-channel (35.00) and 3-channel (150.00), FUT has 3-channel (90.00), Free Electronic has 3-channel (100.00) and 5-channel (120.00), Flux Electronix has 5-channel (170.00). No store has a 2-channel module |
 | microSD card, 8–16 GB | 1 | — | — | — | — | **Not found**: the smallest is RAM's 32 GB (450.00, https://www.ram-e-shop.com/shop/micro-sd-32gb-micro-sd-card-32gb-hc10-6298). Spark lists a Kingston 16 GB card (80.00) but it is out of stock. FUT sells no cards |
 | Small flat screwdriver, 3 mm (line follower knob, battery door) | 1 | Makers | 7.50 | In stock | https://makerselectronics.com/product/magnetic-screwdriver-flat-tip/ | Found |
-| Clear acrylic, 2 mm (face window) | — | — | — | — | — | **Not found**: no plain acrylic sheet in any store checked (only cases and robot chassis plates) |
+| Clear acrylic, 2 mm (face window) | — | Owner's shop | — | — | — | The owner sources it from a shop they know (D-027, 2026-12-23) |
 
 ## Questions for the owner
 
@@ -104,9 +104,7 @@ Each part is marked:
    - protected 18650 cells;
    - Grove sockets and cables;
    - the 2-channel line follower;
-   - the microSD card;
-   - 2 mm acrylic.
+   - the microSD card.
 
-   The narrow 28-pin socket is now found at RAM (Cairo). Ten stores have been checked. For each part still missing: change the part, or look elsewhere (for example a local acrylic cutting shop for the window)?
+   Ten stores have been checked. For each part still missing: change the part, or get it another way?
 2. **Choose:** for each "Choose" line, which option, or which rating?
-3. Where RAM (Cairo) is cheaper or in stock (MG90S 150.00), should it replace the Alexandria choice?
