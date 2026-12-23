@@ -55,8 +55,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | MPU6050 module, GY-521 | 1 | ElectroHub | 110.00 | In stock | https://electrohub-eg.com/product/gy-521-mpu6050-6-axis-gyroscope-accelerometer-module/ | Found (Makers: 115.00, out of stock; RAM: 175.00; FUT: 180.00) |
 | MX1508 dual motor driver module | 1 | Makers | 45.00 | In stock | https://makerselectronics.com/product/mx1508-dual-channel-dc-motor-driver/ | Found |
 | microSD slot | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/micro-sd-card-reader-module/ | Choose: this is a module (slot on a small board). A bare slot would be surface-mount, so the module is used (D-027) |
-| Buzzer, option A: magnetic 3 V, 12 mm | 1 | Makers | 6.50 | In stock | https://makerselectronics.com/product/magnetic-buzzer-3v-12mm-2-pin/ | Choose: the decisions don't say which buzzer type |
-| Buzzer, option B: mini electromagnetic 3 V | 1 | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/mini-electromagnetic-alarm-buzzer-3v-black/ | Choose |
+| Buzzer: passive, 5 V, 12 mm, on a short wire with a 4-pin plug | 1 | Makers | 15.00 | In stock | https://makerselectronics.com/product/passive-buzzer-for-pc-motherboard-5v/ | Found (owner's choice, D-018 2026-12-23). Its driver transistor and small parts are listed with the schematic |
 | Buttons, option A: tactile 12×12 mm | 3 | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/tactile-push-button-switch-12x12mm-4-pin-tht/ | Choose: the decisions don't say the button size |
 | Buttons, option B: tactile 6×6 mm | 3 | Makers | 0.75 | In stock | https://makerselectronics.com/product/mini-push-button-4-pin-6x6x4-3mm/ | Choose |
 

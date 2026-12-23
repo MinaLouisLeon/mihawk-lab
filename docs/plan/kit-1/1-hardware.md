@@ -63,7 +63,9 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 ## 3. Built into the hub
 
 - [ ] 3 buttons: left, OK, right (D-018).
-- [ ] Buzzer (D-018), on the ESP32 (D-004).
+- [ ] Buzzer (D-018), on the ESP32 (D-004): passive, 5 V, 12 mm, on a short wire that plugs onto pins on the hub board (D-018, 2026-12-23).
+- [ ] Buzzer driver: a transistor between the ESP32 pin and the buzzer; parts chosen in the schematic (D-018).
+- [ ] Test that the buzzer plays clear notes and is loud enough through the case opening *(verify by testing)* (D-018).
 - [ ] MPU6050 (GY-521), read by the ESP32 (D-004, D-018). Wire its AD0 pin high so it uses I²C address 0x69, avoiding a clash with the Kit 4 DS3231 at 0x68 (D-021).
 - [ ] MX1508 motor driver, running from the battery (D-018, D-009).
 - [ ] microSD card slot (D-021, D-006).

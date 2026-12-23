@@ -329,6 +329,9 @@ Status: LOCKED (2026-12-22), except the items that wait for the brain decision.
 Locked:
 - Buttons on the hub: 3 (left, OK, right).
 - Buzzer on the hub.
+  - Type (2026-12-23): passive, because the melody blocks and the piano need different notes; an active buzzer makes only one fixed beep. Part: the Makers passive buzzer, 5 V, 12 mm, on a short wire with a plug (15.00 EGP). It plugs onto pins on the hub board and sits under the buzzer opening.
+  - The ESP32 pin drives it through a transistor, not directly. The driver parts are chosen in the schematic.
+  - Verify by testing: it plays clear notes and is loud enough through the case opening.
 - Battery: 2 × 18650 (2S), charged outside the hub in a separate charger (see D-009; the in-hub charger was dropped on 2026-12-22).
 - Servos: 2 × MG90S (metal gears).
 - Sensors: HC-SR04 ultrasonic distance sensor (classic 5 V version) and a line sensor.
