@@ -773,7 +773,7 @@ Locked (2026-12-22):
        - Arrangement approved (owner, 2026-12-23), as in `hardware/carrier/single-layer-v2/sketch/`: flat parts on the lower board, ESP32 sideways at the back with its antenna in an empty back-left corner, USB-C on the right side near the back, height about 56 mm (estimate).
        - Battery (owner, 2026-12-23): the two 18650 cells stay (D-009). Rejected: flat 3000 mAh cells (Makers, out of stock) and flat 1200 mAh cells (Makers, 0.5 A maximum, too weak for the hub).
        - Dropped for now (owner, 2026-12-23): any board or module beside the batteries.
-       - Not decided yet: whether the plastic battery holders are removed (about 2 mm lower, estimate). The layout starts only when the owner says so.
+       - The two plastic 1-cell battery holders stay (owner, 2026-12-23; D-009). Height stays about 56 mm (estimate). The layout starts only when the owner says so.
        - Version 2 uses single-layer boards (owner, 2026-12-23): the first batch is only 2 or 3 kits, and two-layer fabrication costs much more at that quantity.
        - Pins between the carrier and the lower board (owner, 2026-12-23): grouped in neat strips, not spread out. To check in the layout: whether every pin can be in a strip, and whether all the tracks fit in the EV3 size.
      - Not decided yet: the carrier size and the single jumper board (both proposed in the draft), the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
