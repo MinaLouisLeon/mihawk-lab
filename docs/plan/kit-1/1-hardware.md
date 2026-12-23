@@ -144,10 +144,12 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - **Back:** the wide expansion port, 2 servo sockets and 2 motor sockets.
   - **Back, lower edge:** USB-C, the microSD slot and the recessed power switch.
   - **Bottom:** the coin-screw battery door, grid holes and snap pins for mounting.
+  - **Batteries:** the two cells sit under the hub board, next to the bottom battery door (D-022, 2026-12-23).
 
 ## 7. Building system (D-005)
 
 - [ ] A hybrid base chassis that holds the hub, battery and motors.
+- [ ] An opening in the chassis under the hub's battery door, so the cells can be changed without taking the hub off (D-022, 2026-12-23). Its size: **Not decided yet**.
 - [ ] A Technic-compatible hole grid on its top and sides (8 mm pitch, cross axles, snap pins), so no screws are needed for ages 6–8.
 - [ ] Every part is published for laser cutting (flat parts) and 3D printing (joints, brackets, housings).
 - [ ] Printed parts need tight tolerances to fit brick parts. We say "compatible with popular brick systems" and never use the LEGO name.

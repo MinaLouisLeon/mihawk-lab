@@ -620,6 +620,9 @@ Locked (2026-12-22):
   - Back: the wide expansion port, 2 servo sockets, 2 motor sockets.
   - Back, lower edge: USB-C, the microSD slot, the recessed power switch.
   - Bottom: the coin-screw battery door, grid holes and snap pins for mounting.
+  - Batteries (2026-12-23): the two cells sit under the hub board, next to the bottom battery door. The chassis has an opening under that door, so an adult can change the cells without taking the hub off the robot.
+    - Rejected: batteries beside the board (a thinner but wider hub).
+    - Not decided yet: the size of the chassis opening (set with the 3D models).
 
 ## D-023: Circuit Basics Pack contents
 Status: LOCKED (2026-12-22)
