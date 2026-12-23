@@ -767,6 +767,9 @@ Locked (2026-12-22):
      - Draft drawn (2026-12-23), **not approved yet**: carrier 116 × 101 mm, one jumper board of the same size with 89 pins, top board 50 × 40 mm. Approved pin map unchanged. Estimated hub size 122 × 107 × 52 mm without the face. Files and pictures: `hardware/carrier/single-layer/`.
      - The number of jumper links is not a concern, because the jumper board carries them (owner, 2026-12-23).
      - Version 1 kept (owner, 2026-12-23): this 116 × 101 mm draft is saved as a working version and must not be lost or overwritten. Git tag `hub-wide-v1`. A new, smaller version is made separately, because 116 × 101 mm is too big. In it, the 2 I²C ports move to the right side, after the wide port.
+     - Version 2 target (owner, 2026-12-23): about the size of the LEGO EV3 brick, 120 × 76 × 50 mm, with the ESP32 antenna at an edge of the hub. A simple sketch comes before any layout work.
+       - Rejected: a MINI560 module under the ESP32 (it would weaken the antenna signal).
+       - Not decided yet: the arrangement in the sketch (`hardware/carrier/single-layer-v2/sketch/`), including flat parts on the lower board, USB-C on the right side near the back, and a height of about 56 mm.
      - Not decided yet: the carrier size and the single jumper board (both proposed in the draft), the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
    - Not decided yet: which version is built (two-layer or single-layer).
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
