@@ -169,6 +169,8 @@ Locked (2026-12-22):
 - Battery door: a coin-screw door, opened by an adult (coin or the kit screwdriver).
 - ~~Protected 18650 cells only (built-in protection circuit for short circuit and over-discharge). The holder must fit their extra 2–3 mm length.~~ Superseded 2026-12-23: no Egyptian store sells loose protected cells.
 - Cells and protection (2026-12-23): ordinary (unprotected) 18650 cells, with the protection built into the hub board. Each cell has its own 1-cell protection chip and MOSFET switch, covering over-discharge and short circuit, as inside a protected cell. The holder must give a connection to the point between the two cells. Exact parts (cell model, protection chip, MOSFET, holder): Not decided yet, the owner chooses from the table in docs/plan/kit-1/parts.md. Whether one or two MOSFETs per cell are needed for the servo and motor current is checked with the schematic.
+  - Holder (2026-12-23): one 2-cell holder (owner's choice, not two 1-slot holders). How the connection between the two cells is taken from it: Not decided yet.
+  - Cell model (2026-12-23): chosen by the owner later, before kit assembly.
   - Consequence: a cell outside the hub has no protection of its own, so the storage case and the battery safety card carry that job.
 - An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit (model to be chosen).
 - No USB desk power: the hub always runs from its battery. USB-C is for code upload only. Design note: the dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate with a diode or switch).

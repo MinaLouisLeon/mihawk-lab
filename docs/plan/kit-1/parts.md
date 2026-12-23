@@ -57,7 +57,7 @@ Each part is marked:
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | 18650 cells and their protection | — | — | — | — | — | Choose: see **4a. Cells and battery protection** below (D-009, 2026-12-23) |
-| 18650 holder | — | — | — | — | — | Choose: see 4a. It must give a connection between the two cells, so the 2-slot holder is replaced by two 1-slot holders |
+| 18650 holder, 2 cells | 1 | Makers | 12.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-2-slot/ | Choose: a 2-cell holder (D-009, 2026-12-23). It must give a connection between the two cells; how is **Not decided yet**. ElectroHub has one with wire leads (12.00) |
 | 2-slot USB charger, option A: GENPRO G86C2, USB-C cable, separate slots | 1 | Makers | 99.00 | In stock | https://makerselectronics.com/product/genpro-g86c2-2-slot-smart-18650-li-i/ | Choose (owner's item, D-009). The page says the two slots charge independently |
 | 2-slot USB charger, option B: GENPRO G86U2, built-in USB cable | 1 | Makers | 119.00 | In stock | https://makerselectronics.com/product/genpro-g86u2-2-slot-smart-18650-li-i/ | Choose |
 | 5 V servo line, about 5 A, option A: XL4016 buck module 8 A | 1 | Makers | 145.00 | In stock | https://makerselectronics.com/product/xl4016-dc-dc-buck-converter-8a-step/ | Choose: D-009 says "about 5 A buck" but not the model |
@@ -73,9 +73,9 @@ Each part is marked:
 
 ## 4a. Cells and battery protection (D-009, 2026-12-23)
 
-Ordinary (unprotected) 18650 cells, with the protection on the hub board: one 1-cell protection chip and one or two MOSFET switches per cell. Choose one line from each group. Prices checked 2026-12-23.
+Ordinary (unprotected) 18650 cells, with the protection on the hub board: one 1-cell protection circuit per cell. Prices checked 2026-12-23.
 
-**Cells** (2 per kit)
+**Cells** (2 per kit): the owner chooses the model later, before kit assembly (D-009, 2026-12-23). The options found so far:
 
 | Cell | Store | Price | Stock | Link | Notes |
 |---|---|---|---|---|---|
@@ -86,29 +86,20 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board: one 1-
 | Samsung INR18650-30Q, 3000 mAh, 15 A | Makers | 160.00 | In stock | https://makerselectronics.com/product/samsung-inr18650-30q-3-6v-3000mah/ | Page says unprotected, flat top. ElectroHub and Flux: 200.00 |
 | Sony/Murata US18650VTC6, 3000 mAh, 30 A | Makers | 165.00 | In stock | https://makerselectronics.com/product/sony-murata-us18650vtc6-3-6v-3000mah/ | Page says unprotected, flat top |
 
-**Protection chip** (1 per cell, 2 per kit)
+**Protection circuit** (one per cell, so two per hub board). Choose one option.
 
-| Chip | Store | Price | Stock | Link | Notes |
+Trip current: the current at which the circuit cuts the power. The hub's peak draw (2 servos and 2 TT motors starting together) is roughly 3–4 A from the battery. This is an estimate, checked with the schematic and on the bench. All options cut at about 2.4 V per cell, below the firmware's 3.2 V shutdown (D-009), so they only act as the last backstop. Prices are for one hub board (two cells), small resistors and capacitors not included.
+
+| Option | Parts per cell | Price per board | Trip current per cell (approx.) | Pros | Cons |
 |---|---|---|---|---|---|
-| DW01A, SOT-23-6 | Makers | 6.00 | In stock | https://makerselectronics.com/product/dw01a-sot-23-6-battery-management-smd-ic/ | The most common 1-cell protection chip; made to pair with the 8205A |
-| FM5088A, SOP-8 | Makers | 7.50 | In stock | https://makerselectronics.com/product/fm5088a-sop-8-lithium-battery-protection-smd-ic/ | Thresholds to check in the datasheet |
-| HY2111-GB, SOT-23-6 | Makers | 20.00 | In stock | https://makerselectronics.com/product/sot-23-6-battery-management-ics-hy2111-gb/ | Thresholds to check in the datasheet |
+| A | DW01A + 1 × FS8205A (18 mΩ, SOT-23-6) | 24.00 | about 3.5–4 A | Cheap, common, small | Close to the hub's peak draw, so it may cut the power when servos and motors start together |
+| B | DW01A + 2 × FS8205A (18 mΩ, SOT-23-6) in parallel | 36.00 | about 7–7.5 A | Comfortable margin over the peak draw; runs cooler | 2 more small chips on the board |
+| C | DW01A + 2 × XBLW 8205A (25–31 mΩ, SOT-23-6) in parallel | 26.00 | about 5–5.5 A | Cheapest with two switches | Higher resistance, so more heat and voltage loss; less known brand |
+| D | DW01A + 2 × FS8205A (25 mΩ, TSSOP-8) in parallel | 58.00 | about 6 A | Larger package, easier to solder by hand | Most expensive; more board space |
+| E | FM5088A alone (protection and switches in one SOP-8 chip) | 15.00 | about 4.5–9 A: the page gives "16 mΩ" without saying whether that is one switch or both, so the datasheet must be checked | Fewest parts; one chip per cell; easy to solder | Less common brand; all the heat in one chip; maximum continuous current not stated on the page |
+| F | HY2111-GB + 1 or 2 × FS8205A | 52.00–64.00 | depends on the variant's threshold | Well-known maker (HYCON) | The store page gives no thresholds; most expensive chip |
 
-**MOSFET switch** (1 or 2 per cell, 2–4 per kit)
-
-| MOSFET | Store | Price | Stock | Link | Notes |
-|---|---|---|---|---|---|
-| XBLW 8205A, dual N-channel, 20 V 6 A, SOT-23-6 | Makers | 3.50 | In stock | https://makerselectronics.com/product/xblw-8205a-smd-mosfet-transistor-n-ch-arr-20v-6a-sot-23-6l/ | Cheapest |
-| FS8205A, dual N-channel, 20 V 6 A, 18 mΩ, SOT-23-6 | Makers | 6.00 | In stock | https://makerselectronics.com/product/fs8205a-20v-6a-18m%cf%894-5v6a-1-5w-2-n-channel-sot-23-6-mosfet-smd/ | Lowest resistance, so less heat and a higher trip current |
-| FS8205A, dual N-channel, 20 V 6 A, 25 mΩ, TSSOP-8 | Makers | 11.50 | In stock | https://makerselectronics.com/product/fs8205a-20v-6a-25m%cf%894-5v4a-1w-2-n-channel-tssop-8-mosfet-smd/ | Larger package, easier to hand-solder |
-
-**Holder** (2 per kit)
-
-| Holder | Store | Price | Stock | Link | Notes |
-|---|---|---|---|---|---|
-| 18650 holder, 1 slot | Makers | 8.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-1-slot/ | |
-| 18650 holder, 1 slot, with wire leads | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/18650-battery-holder-single-cell-1-slot-with-wire-leads/ | |
-| Battery Holder 1x18650 | RAM | 8.00 | In stock | https://www.ram-e-shop.com/shop/battery-holder-18650x1-battery-holder-1x18650-7380 | |
+Parts used above (Makers, in stock, 2026-12-23): DW01A 6.00 (https://makerselectronics.com/product/dw01a-sot-23-6-battery-management-smd-ic/); FS8205A SOT-23-6 6.00 (https://makerselectronics.com/product/fs8205a-20v-6a-18m%cf%894-5v6a-1-5w-2-n-channel-sot-23-6-mosfet-smd/); XBLW 8205A 3.50 (https://makerselectronics.com/product/xblw-8205a-smd-mosfet-transistor-n-ch-arr-20v-6a-sot-23-6l/); FS8205A TSSOP-8 11.50 (https://makerselectronics.com/product/fs8205a-20v-6a-25m%cf%894-5v4a-1w-2-n-channel-tssop-8-mosfet-smd/); FM5088A 7.50 (https://makerselectronics.com/product/fm5088a-sop-8-lithium-battery-protection-smd-ic/); HY2111-GB 20.00 (https://makerselectronics.com/product/sot-23-6-battery-management-ics-hy2111-gb/).
 
 Small resistors and capacitors for the protection circuit come from the schematic.
 
