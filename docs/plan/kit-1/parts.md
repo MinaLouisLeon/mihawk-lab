@@ -29,9 +29,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | ESP32 dev board, 30-pin, CP2102, USB-C | 1 | Makers | 325.00 | In stock | https://makerselectronics.com/product/esp32-development-board-wifi-and-blu/ | Found |
-| Arduino Nano, option A: CH340, USB-C | 1 | ElectroHub | 195.00 | In stock | https://electrohub-eg.com/product/arduino-nano-with-ch340-uploader-usb-type-c/ | Choose (D-006, 2026-12-23: the Nano replaces the DIP chip). The page does not name the chip, so it must be checked to be an ATmega328P with A6 and A7 |
-| Arduino Nano, option B: ATmega328P, CH340G, Micro USB | 1 | Makers | 215.00 | In stock | https://makerselectronics.com/product/arduino-nano-atmega328pu-th-with-ch340g-uploader-micro-usb/ | Choose |
-| Arduino Nano, option C: ATmega328P, CH340G, USB-C | 1 | Makers | 235.00 | In stock | https://makerselectronics.com/product/arduino-nano-atmega328pu-th-ch340g/ | Choose. Also Ampere (235.00) and Free Electronic (235.00) |
+| Arduino Nano, CH340, USB-C | 1 | ElectroHub | 195.00 | In stock | https://electrohub-eg.com/product/arduino-nano-with-ch340-uploader-usb-type-c/ | Found (owner's choice, D-006 2026-12-23). The page does not name the chip: confirm it is an ATmega328P with A6 and A7 before buying in bulk |
 | Female header sockets for the Nano (2 × 15-pin) | 2 | — | — | — | — | To be listed with the schematic |
 
 ## 2. Face module (D-022)
