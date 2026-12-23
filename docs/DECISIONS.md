@@ -203,6 +203,10 @@ Locked (2026-12-22):
 - Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protection circuit on the hub board is the last backstop (was: the protected cells' own circuit; changed 2026-12-23). Final values are confirmed by bench testing.
 - Voltage supplies:
   - 5 V power line (about 5 A buck regulator) for servos. (Changed 2026-12-22: the Kit 4 pump, fan and LED ring now use a separate Kit 4 power supply, see D-021.)
+    - Part (2026-12-23): a second MINI560 module, fixed 5 V, up to 5 A (RAM, 55.00 EGP, https://www.ram-e-shop.com/shop/dc-dc-110-5v-dc-dc-5v-5a-step-down-voltage-converter-5a-mini560-5v-20vdc-to-fixed-output-5v-5a-sku-dc110-9206), only for the servos. The hub has two MINI560 modules: one for the servos, one for the logic line.
+    - Rejected: XL4015 (RAM, 95.00) and XL4016 (Makers, 145.00) modules. Their chips are rated for 8 V input or more, above most of our battery range, and we would have to set the output on every board.
+    - Risk, for both MINI560 modules: RAM says 5 V minimum input, but other sellers say about 6.7–7 V, and the hub shuts down at 6.4 V.
+    - Verify by testing: a steady 5 V at 3 A with 6.4 V input, and the module's heat. If it fails, raise the shutdown voltage or choose another module (the owner decides).
   - A separate, small 5 V logic line for the ESP32, ATmega and sensors, so motor and servo surges can't reset the brain.
     - Part (2026-12-23): the MINI560 module from RAM, fixed 5 V, up to 5 A, 30 × 18 mm (55.00 EGP). A fixed output means nobody can set the wrong voltage.
     - Rejected: RAM mini 3 A module, 40.00 (output set by us on every board); LM2596 module and LM2596T-5.0 chip (weak when the battery is low; the chip also needs a coil, a diode and capacitors).
