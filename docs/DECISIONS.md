@@ -359,6 +359,7 @@ Locked:
   - Includes a "what's inside" lesson: kids open a sensor housing to see the real module, as a teaser for the circuits kit.
 - Tools: a small screwdriver for the line follower's sensitivity knob (added 2026-12-22).
 - Memory card: an 8–16 GB microSD card, FAT32, in the Core kit, so every hub has program slots from Kit 1 (moved from Kit 4, 2026-12-22).
+  - Sourcing (2026-12-23): the owner buys the cards later, in bulk, from a cheaper source; they may be small cards (1 or 2 GB). Nothing else in the plan changes. The cards are formatted FAT32, and the hub's files must fit on the card chosen.
 - Wheels: 2 × 65 mm TT wheels with rubber tyres, plus a ball caster. Technic-compatible hub adapters published as printable files, not kit parts.
 - No touch sensor in Kit 1: the hub buttons and the MPU6050's bump detection cover those lessons. A touch or limit switch may come in a later kit.
 Also locked with Kit 1 (2026-12-22): 1.28″ round colour screen (GC9A01) in the face module (D-022), MPU6050 (GY-521), MX1508 motor driver, 2 TT motors without encoders, web creator remote-control mode.

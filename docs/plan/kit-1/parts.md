@@ -122,14 +122,11 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 | MG90S micro servo, 180°, metal gears | 2 | ElectroHub | 175.00 | In stock | https://electrohub-eg.com/product/mg90s-micro-servo-motor-180-metal-gear/ | Found (Makers: 135.00, out of stock; RAM: 150.00, in stock) |
 | HC-SR04 ultrasonic sensor | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/hc-sr04-ultrasonic-sensor-detector/ | Found |
 | Line sensor, 1-channel TCRT5000 (digital output, sensitivity knob, 3.2 × 1.4 cm) | 1 | Makers | 30.00 | In stock | https://makerselectronics.com/product/tcrt5000-ir-line-follower-sensor/ | Found (owner's choice, D-018 2026-12-23) |
-| microSD card, 8–16 GB | 1 | — | — | — | — | **Not found**: the smallest is RAM's 32 GB (450.00, https://www.ram-e-shop.com/shop/micro-sd-32gb-micro-sd-card-32gb-hc10-6298). Spark lists a Kingston 16 GB card (80.00) but it is out of stock. FUT sells no cards |
+| microSD card | 1 | Owner's source | — | — | — | The owner buys the cards later, in bulk, from a cheaper source; they may be 1–2 GB (D-018, 2026-12-23). Formatted FAT32 |
 | Small flat screwdriver, 3 mm (line follower knob, battery door) | 1 | Makers | 7.50 | In stock | https://makerselectronics.com/product/magnetic-screwdriver-flat-tip/ | Found |
 | Clear acrylic, 2 mm (face window) | — | Owner's shop | — | — | — | The owner sources it from a shop they know (D-027, 2026-12-23) |
 
 ## Questions for the owner
 
-1. **Not found:**
-   - the microSD card.
-
-   Ten stores have been checked. For each part still missing: change the part, or get it another way?
+1. **Not found:** none left. The acrylic and the microSD cards come from the owner's own sources (D-027, D-018).
 2. **Choose:** for each "Choose" line, which option, or which rating?

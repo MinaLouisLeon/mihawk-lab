@@ -145,7 +145,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] 2 × JST XH 4-pin cables, with sensors in clip-on housings.
 - [ ] Hybrid base chassis, 2 × 65 mm TT wheels and a ball caster.
 - [ ] 2 × 18650 cells, the external 2-slot charger, the storage case and the battery safety card.
-- [ ] An 8–16 GB microSD card, formatted FAT32.
+- [ ] A microSD card, formatted FAT32. The owner buys the cards later, in bulk; they may be 1–2 GB (D-018, 2026-12-23).
 - [ ] A small screwdriver, for the line follower's sensitivity knob.
 - [ ] Not in Kit 1: an RGB LED module or a touch sensor.
 - [ ] **Not decided yet:** prices and the bill of materials (owner, D-010).
