@@ -19,6 +19,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons and the battery level use ESP32 input-only analog pins.
   - **The ATmega runs:** the 5 V sensor ports, the servo sockets and the Kit 3 speed sensors (hardware interrupts). It also protects the ESP32 from kids' wiring mistakes.
 - [ ] The ESP32 must be able to reprogram the ATmega by ISP, over the shared SPI wires plus one reset pin (D-014 stack 9).
+- [ ] Two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V for ESP32 pin 19; values from the schematic (D-006, 2026-12-23).
+- [ ] Test the Nano update: the ESP32 updates it reliably, and the voltage on ESP32 pin 19 stays at or below 3.3 V *(verify by testing)* (D-006).
 - [ ] Check the approved draft pin maps (D-004) against the real board's pinout image and datasheet, before the carrier is designed. Bring any change back to the owner.
   - ESP32:
     - SPI: SCK 18, MOSI 23, MISO 19.
