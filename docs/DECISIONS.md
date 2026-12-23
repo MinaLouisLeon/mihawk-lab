@@ -167,12 +167,14 @@ Status: LOCKED (2026-12-22): 2 × 18650, charged outside the hub. This supersede
 Update (2026-12-22): the owner kept 2 × 18650 cells (2S) but chose external charging. The cells are removed and charged in a separate charger, so the in-hub 2S charger module is dropped. Because each cell is charged on its own, a balancing BMS is not needed; protection must still cover over-discharge, short circuit and reverse insertion.
 Locked (2026-12-22):
 - Battery door: a coin-screw door, opened by an adult (coin or the kit screwdriver).
-- Protected 18650 cells only (built-in protection circuit for short circuit and over-discharge). The holder must fit their extra 2–3 mm length.
+- ~~Protected 18650 cells only (built-in protection circuit for short circuit and over-discharge). The holder must fit their extra 2–3 mm length.~~ Superseded 2026-12-23: no Egyptian store sells loose protected cells.
+- Cells and protection (2026-12-23): ordinary (unprotected) 18650 cells, with the protection built into the hub board. Each cell has its own 1-cell protection chip and MOSFET switch, covering over-discharge and short circuit, as inside a protected cell. The holder must give a connection to the point between the two cells. Exact parts (cell model, protection chip, MOSFET, holder): Not decided yet, the owner chooses from the table in docs/plan/kit-1/parts.md. Whether one or two MOSFETs per cell are needed for the servo and motor current is checked with the schematic.
+  - Consequence: a cell outside the hub has no protection of its own, so the storage case and the battery safety card carry that job.
 - An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit (model to be chosen).
 - No USB desk power: the hub always runs from its battery. USB-C is for code upload only. Design note: the dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate with a diode or switch).
 - Battery safety extras: a plastic storage case for spare cells and a battery safety card for parents.
 - Built-in safety parts: reverse-battery protection, a resettable fuse, a main on/off switch, a low-battery warning on screen and automatic shutdown before the cells are too empty.
-- Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protected cells' own circuit is the last backstop. Final values are confirmed by bench testing.
+- Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protection circuit on the hub board is the last backstop (was: the protected cells' own circuit; changed 2026-12-23). Final values are confirmed by bench testing.
 - Voltage supplies:
   - 5 V power line (about 5 A buck regulator) for servos. (Changed 2026-12-22: the Kit 4 pump, fan and LED ring now use a separate Kit 4 power supply, see D-021.)
   - A separate, small 5 V logic line for the ESP32, ATmega and sensors, so motor and servo surges can't reset the brain.

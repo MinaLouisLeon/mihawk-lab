@@ -69,7 +69,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 ## 4. Power (D-009)
 
-- [ ] 2 × protected 18650 cells in series (2S). Use only protected cells, and make the holder fit their extra 2–3 mm length.
+- [ ] 2 × ordinary (unprotected) 18650 cells in series (2S) (D-009, 2026-12-23).
+- [ ] Battery protection on the hub board: one 1-cell protection chip and MOSFET switch per cell (over-discharge, short circuit). The holder gives a connection between the two cells. Parts: **Not decided yet** (owner chooses from `parts.md`). One or two MOSFETs per cell: checked with the schematic.
 - [ ] Battery door: a coin-screw door, opened by an adult with a coin or the kit screwdriver.
 - [ ] Charging happens outside the hub, in an external 2-slot USB Li-ion charger with separate charging per slot. The charger is included in the Core kit. **Not decided yet:** the charger model (owner).
 - [ ] No USB desk power: the hub always runs from its battery. The dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate it with a diode or a switch).
@@ -141,7 +142,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] 2-channel line follower (TCRT5000-based). It needs 2 signals, so it fits one sensor port, and connects directly at 5 V with no level shifting (D-018).
 - [ ] 2 × Grove cables, with sensors in clip-on housings.
 - [ ] Hybrid base chassis, 2 × 65 mm TT wheels and a ball caster.
-- [ ] 2 × protected 18650 cells, the external 2-slot charger, the storage case and the battery safety card.
+- [ ] 2 × 18650 cells, the external 2-slot charger, the storage case and the battery safety card.
 - [ ] An 8–16 GB microSD card, formatted FAT32.
 - [ ] A small screwdriver, for the line follower's sensitivity knob.
 - [ ] Not in Kit 1: an RGB LED module or a touch sensor.

@@ -56,8 +56,8 @@ Each part is marked:
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| 18650 cells, **protected** | 2 | — | — | — | — | **Not found**: no listing in the stores checked says the cells are protected, which D-009 requires. RAM's LG MH1 3200 mAh (285.00) says "unprotected". RAM's 2000 mAh (95.00), FUT's 1200 mAh (50.00 and 85.00), Makers', Ampere's and Flux Electronix's cells don't say |
-| 18650 holder, 2 cells | 1 | Makers | 12.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-2-slot/ | Choose: it must fit protected cells, which are 2–3 mm longer (D-009). Check the length before choosing |
+| 18650 cells and their protection | — | — | — | — | — | Choose: see **4a. Cells and battery protection** below (D-009, 2026-12-23) |
+| 18650 holder | — | — | — | — | — | Choose: see 4a. It must give a connection between the two cells, so the 2-slot holder is replaced by two 1-slot holders |
 | 2-slot USB charger, option A: GENPRO G86C2, USB-C cable, separate slots | 1 | Makers | 99.00 | In stock | https://makerselectronics.com/product/genpro-g86c2-2-slot-smart-18650-li-i/ | Choose (owner's item, D-009). The page says the two slots charge independently |
 | 2-slot USB charger, option B: GENPRO G86U2, built-in USB cable | 1 | Makers | 119.00 | In stock | https://makerselectronics.com/product/genpro-g86u2-2-slot-smart-18650-li-i/ | Choose |
 | 5 V servo line, about 5 A, option A: XL4016 buck module 8 A | 1 | Makers | 145.00 | In stock | https://makerselectronics.com/product/xl4016-dc-dc-buck-converter-8a-step/ | Choose: D-009 says "about 5 A buck" but not the model |
@@ -69,6 +69,48 @@ Each part is marked:
 | Main on/off switch, option A: slide switch SPDT | 1 | Makers | 2.50 | In stock | https://makerselectronics.com/product/slide-switch-3-pin-on-off-spdt/ | Choose: must be recessed in the case (D-022). The current rating isn't decided |
 | Main on/off switch, option B: rocker switch 6 A | 1 | Makers | 3.75 | In stock | https://makerselectronics.com/product/rocker-switch-spdt-2-position-on-off/ | Choose |
 | Spare cell storage case, transparent | 1 | Makers | 10.00 | In stock | https://makerselectronics.com/product/protective-storage-box-case-for-18650-battery-transparent/ | Found |
+
+
+## 4a. Cells and battery protection (D-009, 2026-12-23)
+
+Ordinary (unprotected) 18650 cells, with the protection on the hub board: one 1-cell protection chip and one or two MOSFET switches per cell. Choose one line from each group. Prices checked 2026-12-23.
+
+**Cells** (2 per kit)
+
+| Cell | Store | Price | Stock | Link | Notes |
+|---|---|---|---|---|---|
+| LG INR18650 M29, 2850 mAh, 10 A | Flux Electronix | 85.00 | In stock | https://fluxelectronix.com/shop/inr18650m29-rechargeable-18650-li-ion-battery-high-drain-10a-2850mah-lg/ | Cheapest; lowest current of the list |
+| EVE ICR18650, 2550 mAh, 14.3 A | Makers | 95.00 | In stock | https://makerselectronics.com/product/eve-icr18650-li-ion-rechargeable-186/ | |
+| Samsung INR18650-25R, 2500 mAh, 20 A | Makers | 110.00 | In stock | https://makerselectronics.com/product/samsung-inr18650-25r-li-ion-recharge/ | |
+| Panasonic NCR18650B, 3350 mAh, 15 A pulse | Makers | 150.00 | In stock | https://makerselectronics.com/product/panasonic-ncr18650b-3-6v-15a-3350mah/ | Most capacity. ElectroHub: 180.00 |
+| Samsung INR18650-30Q, 3000 mAh, 15 A | Makers | 160.00 | In stock | https://makerselectronics.com/product/samsung-inr18650-30q-3-6v-3000mah/ | Page says unprotected, flat top. ElectroHub and Flux: 200.00 |
+| Sony/Murata US18650VTC6, 3000 mAh, 30 A | Makers | 165.00 | In stock | https://makerselectronics.com/product/sony-murata-us18650vtc6-3-6v-3000mah/ | Page says unprotected, flat top |
+
+**Protection chip** (1 per cell, 2 per kit)
+
+| Chip | Store | Price | Stock | Link | Notes |
+|---|---|---|---|---|---|
+| DW01A, SOT-23-6 | Makers | 6.00 | In stock | https://makerselectronics.com/product/dw01a-sot-23-6-battery-management-smd-ic/ | The most common 1-cell protection chip; made to pair with the 8205A |
+| FM5088A, SOP-8 | Makers | 7.50 | In stock | https://makerselectronics.com/product/fm5088a-sop-8-lithium-battery-protection-smd-ic/ | Thresholds to check in the datasheet |
+| HY2111-GB, SOT-23-6 | Makers | 20.00 | In stock | https://makerselectronics.com/product/sot-23-6-battery-management-ics-hy2111-gb/ | Thresholds to check in the datasheet |
+
+**MOSFET switch** (1 or 2 per cell, 2–4 per kit)
+
+| MOSFET | Store | Price | Stock | Link | Notes |
+|---|---|---|---|---|---|
+| XBLW 8205A, dual N-channel, 20 V 6 A, SOT-23-6 | Makers | 3.50 | In stock | https://makerselectronics.com/product/xblw-8205a-smd-mosfet-transistor-n-ch-arr-20v-6a-sot-23-6l/ | Cheapest |
+| FS8205A, dual N-channel, 20 V 6 A, 18 mΩ, SOT-23-6 | Makers | 6.00 | In stock | https://makerselectronics.com/product/fs8205a-20v-6a-18m%cf%894-5v6a-1-5w-2-n-channel-sot-23-6-mosfet-smd/ | Lowest resistance, so less heat and a higher trip current |
+| FS8205A, dual N-channel, 20 V 6 A, 25 mΩ, TSSOP-8 | Makers | 11.50 | In stock | https://makerselectronics.com/product/fs8205a-20v-6a-25m%cf%894-5v4a-1w-2-n-channel-tssop-8-mosfet-smd/ | Larger package, easier to hand-solder |
+
+**Holder** (2 per kit)
+
+| Holder | Store | Price | Stock | Link | Notes |
+|---|---|---|---|---|---|
+| 18650 holder, 1 slot | Makers | 8.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-1-slot/ | |
+| 18650 holder, 1 slot, with wire leads | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/18650-battery-holder-single-cell-1-slot-with-wire-leads/ | |
+| Battery Holder 1x18650 | RAM | 8.00 | In stock | https://www.ram-e-shop.com/shop/battery-holder-18650x1-battery-holder-1x18650-7380 | |
+
+Small resistors and capacitors for the protection circuit come from the schematic.
 
 ## 5. Ports and connectors (D-006)
 
@@ -101,7 +143,6 @@ Each part is marked:
 ## Questions for the owner
 
 1. **Not found:**
-   - protected 18650 cells;
    - Grove sockets and cables;
    - the 2-channel line follower;
    - the microSD card.
