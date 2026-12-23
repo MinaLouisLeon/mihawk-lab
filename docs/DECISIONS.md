@@ -544,10 +544,16 @@ Locked (2026-12-22):
     - One port on the hub serves both docking and the cable. The hub has the female header (holes); the face module has the male header (pins) and plugs straight into the hub with no cable.
     - The extension cable has pins at the hub end and holes at the face end: 8 male-to-female ribbon jumper wires, 20 cm, with a 2×4 plug housing at each end.
     - The printed shell makes it keyed (one cut-off corner, matching the hub's opening), puts a rim around the pins, and forms the grip of each cable plug.
-    - Not decided yet: the exact shell shape; what holds the face and the cable in place (clips or magnets); straight or angled headers; how power connects first, since all the pins of a plain header are the same length (see the hot-plugging line below).
+    - Not decided yet: the exact shell shape; what holds the face and the cable in place (clips or magnets); straight or angled headers.
     - Rejected: D-sub 9 (too bulky for the face), RJ45 and JST XH (can't dock without a cable), two separate ports (the owner wants one).
   - Wires (2026-12-22): SCK, MOSI, CS, DC, backlight, detect, power, ground. The screen resets itself on the module when power arrives (plus a software reset command), so the RESET wire is freed to be the "face plugged in" detect wire.
-  - Face detection on a spare ESP32 input pin; the hub reinitialises the screen when the module is plugged back in. Series protection resistors and power-first contacts make hot-plugging safe.
+  - Face detection on a spare ESP32 input pin; the hub reinitialises the screen when the module is plugged back in. Series protection resistors and the automatic power switch below make hot-plugging safe (was power-first contacts, changed 2026-12-23: all the pins of a plain header are the same length).
+  - Automatic power switch for the face port (2026-12-23): the hub powers the port only while a face is plugged in.
+    - The face joins the detect wire to ground. On the hub, that turns on an S8550 PNP transistor (through-hole), which feeds 3.3 V to the port after a short delay, and tells the ESP32 (pin 36) that a face is there. No extra ESP32 pin is used.
+    - Parts on the hub board: 1 × S8550, 2 × 330 Ω (detect wire to the switch), 1 × 10 kΩ (keeps the switch off with no face), 1 × 100 µF (delay), and 5 × 100 Ω (one in series with each of SCK, MOSI, CS, DC and backlight).
+    - The firmware sends nothing to the screen until the face is detected.
+    - The values are starting values, confirmed in the schematic. Verify by testing: the screen's current, the voltage lost in the switch, and the length of the delay.
+    - Rejected: longer power pins (fitted by hand, the difference may be too small) and switching the hub off first (children will forget).
   - The screen may run at a lower SPI clock over the cable (verify by testing).
   - A dust cover for the hub's front socket when the face is on a cable.
 - Case materials (2026-12-22):

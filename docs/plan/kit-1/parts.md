@@ -15,7 +15,7 @@ Stores used:
 - Not checked: Lampatronics (Cairo, https://lampatronics.com) blocks automated reading. Foreign marketplaces that ship to Egypt (for example Fruugo, Ubuy) are not used (D-027).
 - No other Alexandria store with an online shop was found.
 
-Resistors, capacitors and other small parts are listed after the schematic, because their values come from it.
+Except for the face port (section 2), resistors, capacitors and other small parts are listed after the schematic, because their values come from it.
 
 Each part is marked:
 - **Found**: the part named in the decisions is in stock.
@@ -42,6 +42,11 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | Face cable plug housing, 2×4, 2.54 mm | 2 | Makers | 1.00 | In stock | https://makerselectronics.com/product/2-54mm-crimp-connector-housing-2x4pin/ | Found (owner's choice, D-022 2026-12-23). Test one with both male and female wire ends before buying in bulk. RAM: 2.00 |
 | Face cable wires: male-to-female ribbon jumpers, 20 cm | 8 of a 40-wire set | ElectroHub | 30.00 per set | In stock | https://electrohub-eg.com/product/40-pin-female-to-male-dupont-jumper-wire-ribbon-cable-20cm/ | Found (owner's choice, D-022 2026-12-23). One set makes 5 cables. RAM: 35.00 |
 | Printed shell for the hub port, the face module and both cable plugs | 1 set | Our own 3D print | — | — | — | Shape: **Not decided yet** (D-022) |
+| Face power switch: S8550 PNP transistor, TO-92 | 1 | Makers | 1.50 | In stock | https://makerselectronics.com/product/s8550-pnp-transistor/ | Found (owner's choice, D-022 2026-12-23). On the hub board |
+| Face power switch: 330 Ω resistor, 0.5 W | 2 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-330%cf%89-0-5w-through-hol/ | Found (owner's choice, D-022 2026-12-23). Starting value, confirmed in the schematic |
+| Face power switch: 10 kΩ resistor, 0.5 W | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-10k%cf%89-0-5w-through-hol/ | Found (owner's choice, D-022 2026-12-23). Starting value, confirmed in the schematic |
+| Face power switch: 100 µF 10 V capacitor | 1 | Makers | 0.50 | In stock | https://makerselectronics.com/product/capacitor-100uf-10v/ | Found (owner's choice, D-022 2026-12-23). Sets the delay. Starting value, confirmed in the schematic |
+| Face signal protection: 100 Ω resistor, 0.5 W | 5 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-100%cf%89-0-5w-through/ | Found (owner's choice, D-022 2026-12-23). Starting value, confirmed in the schematic |
 
 ## 3. Built into the hub (D-018, D-004)
 

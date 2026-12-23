@@ -104,7 +104,10 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Extension cable: 8 male-to-female ribbon jumper wires, 20 cm, with a 2×4 plug housing at each end (pins at the hub end, holes at the face end).
 - [ ] What holds the face and the cable in place (clips or magnets): **Not decided yet**. Straight or angled headers: **Not decided yet**.
 - [ ] The 8 wires: SCK, MOSI, CS, DC, backlight, detect, power and ground. The screen resets itself on the module when power arrives, so the old RESET wire becomes the detect wire (D-022).
-- [ ] Face detection on a spare ESP32 input pin. Series protection resistors and power-first contacts make hot-plugging safe. How power connects first with a plain pin header (all pins are the same length): **Not decided yet**.
+- [ ] Face detection on ESP32 input pin 36. The face module joins the detect wire to ground (D-022).
+- [ ] Automatic power switch on the hub board: the face port gets 3.3 V only while a face is plugged in, after a short delay. Parts: S8550, 2 × 330 Ω, 10 kΩ, 100 µF (D-022, 2026-12-23).
+- [ ] A 100 Ω series protection resistor on each of SCK, MOSI, CS, DC and backlight (D-022).
+- [ ] Test the switch on a breadboard: the screen's current, the voltage lost in the switch, and the length of the delay. Then confirm the part values in the schematic *(verify by testing)*.
 - [ ] Test the screen's SPI clock over the cable; it may need to run slower *(verify by testing)*.
 - [ ] A dust cover for the hub's front socket, for when the face is on a cable.
 - [ ] Window: 2 mm clear laser-cut acrylic. The owner sources the acrylic from a shop they know (D-027).
