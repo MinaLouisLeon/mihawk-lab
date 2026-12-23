@@ -58,7 +58,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| 18650 cells and their protection | — | — | — | — | — | Choose: see **4a. Cells and battery protection** below (D-009, 2026-12-23) |
+| 18650 cells | 2 | — | — | — | — | The owner chooses the model before kit assembly; protection: the BMS 2S 8 A module in 4a (D-009) |
 | 18650 holder, 1 cell, option A | 2 | Makers | 8.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-1-slot/ | Choose (D-009, 2026-12-23: two 1-cell holders) |
 | 18650 holder, 1 cell, option B | 2 | RAM | 8.00 | In stock | https://www.ram-e-shop.com/shop/battery-holder-18650x1-battery-holder-1x18650-7380 | Choose |
 | 18650 holder, 1 cell, with wire leads, option C | 2 | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/18650-battery-holder-single-cell-1-slot-with-wire-leads/ | Choose |
@@ -91,7 +91,11 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 | Samsung INR18650-30Q, 3000 mAh, 15 A | Makers | 160.00 | In stock | https://makerselectronics.com/product/samsung-inr18650-30q-3-6v-3000mah/ | Page says unprotected, flat top. ElectroHub and Flux: 200.00 |
 | Sony/Murata US18650VTC6, 3000 mAh, 30 A | Makers | 165.00 | In stock | https://makerselectronics.com/product/sony-murata-us18650vtc6-3-6v-3000mah/ | Page says unprotected, flat top |
 
-**Protection circuit**: the surface-mount chip options (DW01A, FM5088A, HY2111-GB with 8205A MOSFETs) were dropped on 2026-12-23, because the owner wants no surface-mount parts (D-027). The options left are **Not decided yet** and are being discussed with the owner.
+**Protection circuit** (D-009, 2026-12-23): the surface-mount chip options were dropped (D-027); a ready-made module is used.
+
+| Part | Qty | Store | Price | Stock | Link | Status |
+|---|---|---|---|---|---|---|
+| BMS 2S 8 A, 7.4 V, with nickel strip (47 × 8 × 2 mm) | 1 | Makers | 30.00 | In stock | https://makerselectronics.com/product/lithium-bat-bms-2s-8a-nickel-strip/ | Found (owner's choice). B− battery negative, BM point between the cells, B+ battery positive, P+ / P− to the hub. Over-discharge voltage not stated: check on the bench |
 
 
 ## 5. Ports and connectors (D-006)
