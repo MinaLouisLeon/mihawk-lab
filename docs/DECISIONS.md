@@ -95,11 +95,12 @@ Timing (2026-12-22): The hub's brain and contents will be decided after every ki
 Brain LOCKED (2026-12-22), option 3 of research/04:
 - Main brain: classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), makerselectronics.com, 325 EGP. The ESP32-S3 was dropped because it isn't available locally without a camera module.
 - Helper: an ATmega328P on the carrier, running our own fixed firmware. Kids never program it.
-- Job split: the ESP32 runs the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, and reads the MPU6050. The ATmega runs the sensor ports (5 V), the servo sockets and the Kit 3 speed sensors (hardware interrupts), and protects the ESP32 from kids' wiring mistakes. The MX1508 motors and the buzzer are on the ESP32 (it reads the gyro, so corrected driving runs locally); the buttons and battery level use ESP32 input-only analog pins.
+- Job split: the ESP32 runs the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, and reads the MPU6050. The ATmega runs the sensor ports (5 V), the servo sockets and the Kit 3 speed sensors (hardware interrupts), and protects the ESP32 from kids' wiring mistakes. The MX1508 motors and the buzzer are on the ESP32 (it reads the gyro, so corrected driving runs locally); the buttons use an ESP32 input-only analog pin (the battery level moved to the Nano, 2026-12-23).
 - Rejected: the ESP32-CAM as the brain (too few free pins for the round screen, a GPIO 12 boot issue, power resets, and a camera in every Core kit). It stays a separate Kit 4 device.
 - Rejected: the ESP32 alone (zero spare pins, uneven 3.3 V ports, the ESP32 exposed to wiring mistakes).
 - Consequence: the PCA9685 stays in Kit 3. The Uno goes in Kit 3 (D-020).
 Draft pin maps APPROVED (2026-12-22). These must be checked against the real board's pinout image and datasheet before the carrier is designed; any change comes back to the owner.
+Checked (2026-12-23): every ESP32 pin below is printed on the board in the Makers product photo. Still to check on a real board.
 - ESP32 30-pin:
   - Shared SPI bus: SCK 18, MOSI 23, MISO 19.
   - Screen: CS 5, DC 27, backlight 4.
@@ -108,9 +109,9 @@ Draft pin maps APPROVED (2026-12-22). These must be checked against the real boa
   - ATmega reset: 17.
   - I²C: SDA 21, SCL 22.
   - MX1508 motor A: 25, 26. Motor B: 32, 33.
-  - Buzzer: 12.
-  - Spare: 2.
-  - Input-only: buttons (resistor ladder) 34, battery level 35, face detect 36, ATmega "new event" line 39.
+  - Buzzer: 12. A resistor on the hub board holds this pin low while the ESP32 starts (2026-12-23), because the ESP32 may not start if pin 12 is high. Its value comes from the schematic.
+  - Spare: 2, and 35 (input-only; was battery level, changed 2026-12-23).
+  - Input-only: buttons (resistor ladder) 34, face detect 36, ATmega "new event" line 39.
   - USB upload (reserved): 1, 3.
 - ATmega328P (DIP; on the Arduino Nano from 2026-12-23, see D-006 list):
   - Ports 1–4, signal 1: A0–A3.
@@ -144,7 +145,7 @@ Decision (locked part):
   - Level shifting (2026-12-23): one 4-channel I²C level converter module from FUT (45.00 EGP) between the 3.3 V ESP32 and the 5 V side. Its 4 channels carry I²C SDA, I²C SCL, the "new event" line (Nano D8 to ESP32 39) and the Nano reset (ESP32 17). The Nano and the 2 I²C ports are on the 5 V side; the MPU6050 is on the 3.3 V side. Its pins come loose and are soldered by us (through-hole).
     - Rejected: RAM level converter, 30.00 (older type, only 2 two-way channels); TXS0108E (can be unreliable on I²C with cables); 2N7000 transistors (some don't switch fully from 3.3 V).
     - Verify on a sample: it has 4 two-way channels. The store text describes the older type, but the photo shows 4.
-    - Not decided yet: the MAX7219 on the wide port runs at 5 V and officially needs a stronger signal than 3.3 V. This module does not cover it.
+    - MAX7219 light matrix (2026-12-23): it connects through the sensor ports, not the wide port, because it needs a signal of at least 3.5 V and the sensor ports already work at 5 V. The hub needs no extra part. It uses 3 signals, so it takes two sensor ports through both breakouts (D-020). Not decided yet: how it is controlled and used; discussed when Kit 2 starts.
 - Each sensor module sits in our own clip-on housing (3D printed or laser cut) with a JST XH 4-pin socket built in (was Grove, changed 2026-12-23). Kids can open it in later bands to see the real module.
 Hub port layout LOCKED (2026-12-22):
 1. 5 sensor ports (JST XH 4-pin, 5 V; was Grove), on the ATmega:
@@ -152,7 +153,7 @@ Hub port layout LOCKED (2026-12-22):
    - Port 5: digital only (no analog), using the ATmega's spare pins.
    - The ATmega firmware offers software PWM on any port pin, for LEDs.
 2. 2 I²C ports (JST XH 4-pin; was Grove) on the shared I²C bus, for Kit 3 and 4 I²C devices and the Uno link.
-3. 1 wide expansion port (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the MAX7219, the touch screen and the RC522.
+3. 1 wide expansion port (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the touch screen and the RC522 (the MAX7219 moved to the sensor ports, 2026-12-23).
 4. 2 servo sockets (standard 3-pin, in a keyed holder), on the ATmega.
 5. 2 motor sockets (JST-XH 2-pin) from the MX1508. The MX1508 and the buzzer are on the ESP32.
 6. USB-C (code upload; battery charging is external, see D-009) and the microSD slot, on the ESP32.
@@ -190,7 +191,7 @@ Locked (2026-12-22):
     - From its photos, this holder does not stop a cell going in backwards. Proposed, Not decided yet: a 3D-printed ring in front of the + contact, which works only with button-top cells (raised + tip).
     - The page doesn't say how much current the wires can carry. Proposed, Not decided yet: test it on a sample with the motors and servos running.
   - Cell model (2026-12-23): chosen by the owner later, before kit assembly.
-  - Per-cell reading (2026-12-23): the firmware reads each cell's voltage separately, through the ATmega328P (it reads the point between the cells and the total), so the warning and the shutdown act on the weakest cell. The protection circuit stays as the last backstop. Pins (2026-12-23): A6 and A7 of the Arduino Nano (D-006). Whether the ESP32's battery pin 35 is still used: Not decided yet.
+  - Per-cell reading (2026-12-23): the firmware reads each cell's voltage separately, through the ATmega328P (it reads the point between the cells and the total), so the warning and the shutdown act on the weakest cell. The protection circuit stays as the last backstop. Pins (2026-12-23): A6 and A7 of the Arduino Nano (D-006). The ESP32's pin 35 is not used for the battery (2026-12-23): only the two Nano pins read it, so the ESP32 can't see the battery level while the Nano isn't answering.
   - Consequence: a cell outside the hub has no protection of its own, so the storage case and the battery safety card carry that job.
 - An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit (model to be chosen).
 - No USB desk power: the hub always runs from its battery. USB-C is for code upload only. Design note: the dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate with a diode or switch).

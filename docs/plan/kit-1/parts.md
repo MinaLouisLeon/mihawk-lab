@@ -57,6 +57,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | MX1508 dual motor driver module | 1 | Makers | 45.00 | In stock | https://makerselectronics.com/product/mx1508-dual-channel-dc-motor-driver/ | Found |
 | microSD slot: small 3.3 V SPI module, 6-pin header included (not soldered) | 1 | FUT | 65.00 | In stock | https://store.fut-electronics.com/products/micro-sd-card-module-3-3v-spi-interface | Found (owner's choice, D-021 2026-12-23) |
 | Buzzer: passive, 5 V, 12 mm, on a short wire with a 4-pin plug | 1 | Makers | 15.00 | In stock | https://makerselectronics.com/product/passive-buzzer-for-pc-motherboard-5v/ | Found (owner's choice, D-018 2026-12-23). Its driver transistor and small parts are listed with the schematic |
+| Buzzer pin: resistor that holds ESP32 pin 12 low at start-up | 1 | — | — | — | — | To be listed with the schematic (D-004, 2026-12-23) |
 | Hub button: OMRON tactile, 12 × 12 × 7.3 mm, 4-pin, through-hole, square top | 3 | Makers | 3.50 | In stock | https://makerselectronics.com/product/omron-tact-button-switch-12x12x7-3mm/ | Found (owner's choice, D-018 2026-12-23). |
 | Hub button cap: round, 13 mm, snap-on, for a square top | 3 of a 5-pack | Makers | 5.00 per pack | In stock | https://makerselectronics.com/product/push-button-cap-for-square-top-5-pcs/ | Found (owner's choice, D-018 2026-12-23). 3 packs cover 5 kits. Colours: **Not decided yet** |
 
@@ -110,7 +111,6 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 | Wide expansion port: 10-pin polarised box header (FC10-PCB) | 1 | Makers | 2.00 | In stock | https://makerselectronics.com/product/idc-10-pin-mounting-male/ | Found |
 | Servo sockets (3-pin, in a keyed holder) | 2 | — | — | — | — | To be listed with the schematic (plain pin headers) |
 | Level converter module, 4-channel, 3.3 V / 5 V, two-way | 1 | FUT | 45.00 | In stock | https://store.fut-electronics.com/products/logic-level-converter-1 | Found (owner's choice, D-006 2026-12-23). For SDA, SCL, the event line and the Nano reset. Confirm the 4 two-way channels on a sample before buying in bulk |
-| Signal level for the MAX7219 on the wide port | — | — | — | — | — | **Not decided yet** (D-006) |
 
 ## 6. Kit contents (D-018)
 

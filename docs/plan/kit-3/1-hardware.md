@@ -41,7 +41,7 @@ Theme: from blocks to real code, and from simple robots to real mechanisms (D-02
   - [ ] 1 × 1-digit 7-segment display (common cathode, driven by the 74HC595);
   - [ ] 1 × TM1637 4-digit 7-segment module;
   - [ ] 1 × 16×2 I²C character LCD (1602 + PCF8574);
-  - [ ] 1 × MAX7219 8×8 LED matrix module (SPI, 3 signals, uses both breakouts).
+  - [ ] 1 × MAX7219 8×8 LED matrix module (SPI, 3 signals, uses both breakouts), through the sensor ports (D-006, 2026-12-23). How it is controlled and used: **Not decided yet**; discussed when Kit 2 starts.
   - No OLED.
 - **Sensors:**
   - [ ] 1 × TCS34725 I²C colour sensor;

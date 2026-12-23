@@ -16,7 +16,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Carrier board: our own open-source carrier, with the ESP32 board plugged into it. The carrier provides the keyed ports, power, buttons and feedback. A fully custom PCB may come later (D-004).
 - [ ] Helper board: an Arduino Nano (ATmega328P, 5 V, 16 MHz), plugged into header sockets on the carrier, so it can be swapped if a wiring mistake damages it (D-006, 2026-12-23; was a DIP chip in a socket). Listing: ElectroHub Nano, CH340, USB-C, 195.00 EGP; confirm the chip is an ATmega328P before buying in bulk. The case covers its USB port; take the Nano out of its socket before using that port (D-006, 2026-12-23). **Not decided yet:** the firmware board setting and the bootloader. It runs our own fixed firmware, and kids never program it (D-004, D-006).
 - [ ] Job split (D-004):
-  - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons and the battery level use ESP32 input-only analog pins.
+  - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons use an ESP32 input-only analog pin.
   - **The ATmega runs:** the 5 V sensor ports, the servo sockets and the Kit 3 speed sensors (hardware interrupts). It also protects the ESP32 from kids' wiring mistakes.
 - [ ] The ESP32 must be able to reprogram the ATmega by ISP, over the shared SPI wires plus one reset pin (D-014 stack 9).
 - [ ] Two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V for ESP32 pin 19; values from the schematic (D-006, 2026-12-23).
@@ -31,8 +31,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
     - I²C: SDA 21, SCL 22.
     - Motors: 25, 26, 32, 33.
     - Buzzer: 12.
-    - Spare: 2.
-    - Inputs: buttons 34, battery 35, face detect 36, ATmega event 39.
+    - Spare: 2, 35 (input-only).
+    - Inputs: buttons 34, face detect 36, ATmega event 39.
     - USB: 1, 3.
   - ATmega328P:
     - Port signal 1: A0–A3.
@@ -54,7 +54,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] **2 I²C ports** (JST XH 4-pin, side-entry S4B-XH-A-1) on the shared I²C bus, for Kit 3 and Kit 4 I²C devices and the Uno link. They need level shifting (5 V devices vs the 3.3 V ESP32) (D-020).
 - [ ] Level shifting between the ESP32 (3.3 V) and the 5 V side: one 4-channel converter module from FUT for SDA, SCL, the event line and the Nano reset (D-006, 2026-12-23).
 - [ ] Check on a sample that the converter has 4 two-way channels *(verify by testing)* (D-006).
-- [ ] **1 wide expansion port** (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the MAX7219, the touch screen and the RC522. How the 5 V MAX7219 gets a strong enough signal: **Not decided yet** (D-006).
+- [ ] **1 wide expansion port** (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the touch screen and the RC522. The MAX7219 uses the sensor ports instead (D-006, 2026-12-23).
 - [ ] **2 servo sockets** (standard 3-pin, in a keyed holder), on the ATmega.
 - [ ] **2 motor sockets** (JST-XH 2-pin), from the MX1508.
 - [ ] **USB-C** (code upload only) and the **microSD slot**, on the ESP32 (D-006, D-009).
@@ -69,7 +69,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] 3 buttons: left, OK, right (D-018). OMRON 12 × 12 × 7.3 mm through-hole buttons with 13 mm snap-on colour caps (2026-12-23). Cap colours: **Not decided yet**.
 - [ ] Test that the button caps stay on when children pull at them *(verify by testing)* (D-018).
 - [ ] Buzzer (D-018), on the ESP32 (D-004): passive, 5 V, 12 mm, on a short wire that plugs onto pins on the hub board (D-018, 2026-12-23).
-- [ ] Buzzer driver: a transistor between the ESP32 pin and the buzzer; parts chosen in the schematic (D-018).
+- [ ] Buzzer driver: a transistor between the ESP32 pin and the buzzer; parts chosen in the schematic (D-018). A resistor holds pin 12 low while the ESP32 starts (D-004, 2026-12-23).
 - [ ] Test that the buzzer plays clear notes and is loud enough through the case opening *(verify by testing)* (D-018).
 - [ ] MPU6050 (GY-521), read by the ESP32 (D-004, D-018). Wire its AD0 pin high so it uses I²C address 0x69, avoiding a clash with the Kit 4 DS3231 at 0x68 (D-021).
 - [ ] MX1508 motor driver, running from the battery (D-018, D-009).
@@ -94,8 +94,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] The battery holders physically stop a cell going in backwards, because the MOSFET doesn't protect the protection module or the wires that read each cell (D-009, 2026-12-23). The chosen holder doesn't do this by itself. How it is done: **Not decided yet** (proposed: a 3D-printed ring at the + contact, with button-top cells only).
 - [ ] Test the fuse and the switch: run the hub at full load for a while and measure the battery current; the fuse doesn't cut off and the switch stays cool *(verify by testing)* (D-009).
 - [ ] Test reversed cells: one cell reversed, then both, using a current-limited supply instead of real batteries *(verify by testing)* (D-009).
-- [ ] Battery level reading: an analog pin through a voltage divider.
-- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). Whether the ESP32's battery pin 35 is still used: **Not decided yet**.
+- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). These two pins are the only battery reading; ESP32 pin 35 is not used (D-009, 2026-12-23).
 - [ ] No hardware cut-off circuit: the automatic shutdown is done by the firmware (D-009).
 - [ ] Voltage supplies:
   - a 5 V power line for the servos: its own MINI560 fixed 5 V, 5 A module from RAM (D-009, 2026-12-23);
