@@ -56,8 +56,8 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | MX1508 dual motor driver module | 1 | Makers | 45.00 | In stock | https://makerselectronics.com/product/mx1508-dual-channel-dc-motor-driver/ | Found |
 | microSD slot | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/micro-sd-card-reader-module/ | Choose: this is a module (slot on a small board). A bare slot would be surface-mount, so the module is used (D-027) |
 | Buzzer: passive, 5 V, 12 mm, on a short wire with a 4-pin plug | 1 | Makers | 15.00 | In stock | https://makerselectronics.com/product/passive-buzzer-for-pc-motherboard-5v/ | Found (owner's choice, D-018 2026-12-23). Its driver transistor and small parts are listed with the schematic |
-| Buttons, option A: tactile 12×12 mm | 3 | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/tactile-push-button-switch-12x12mm-4-pin-tht/ | Choose: the decisions don't say the button size |
-| Buttons, option B: tactile 6×6 mm | 3 | Makers | 0.75 | In stock | https://makerselectronics.com/product/mini-push-button-4-pin-6x6x4-3mm/ | Choose |
+| Hub button: OMRON tactile, 12 × 12 × 7.3 mm, 4-pin, through-hole, square top | 3 | Makers | 3.50 | In stock | https://makerselectronics.com/product/omron-tact-button-switch-12x12x7-3mm/ | Found (owner's choice, D-018 2026-12-23). |
+| Hub button cap: round, 13 mm, snap-on, for a square top | 3 of a 5-pack | Makers | 5.00 per pack | In stock | https://makerselectronics.com/product/push-button-cap-for-square-top-5-pcs/ | Found (owner's choice, D-018 2026-12-23). 3 packs cover 5 kits. Colours: **Not decided yet** |
 
 ## 4. Power (D-009)
 

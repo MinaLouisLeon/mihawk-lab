@@ -62,7 +62,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 ## 3. Built into the hub
 
-- [ ] 3 buttons: left, OK, right (D-018).
+- [ ] 3 buttons: left, OK, right (D-018). OMRON 12 × 12 × 7.3 mm through-hole buttons with 13 mm snap-on colour caps (2026-12-23). Cap colours: **Not decided yet**.
+- [ ] Test that the button caps stay on when children pull at them *(verify by testing)* (D-018).
 - [ ] Buzzer (D-018), on the ESP32 (D-004): passive, 5 V, 12 mm, on a short wire that plugs onto pins on the hub board (D-018, 2026-12-23).
 - [ ] Buzzer driver: a transistor between the ESP32 pin and the buzzer; parts chosen in the schematic (D-018).
 - [ ] Test that the buzzer plays clear notes and is loud enough through the case opening *(verify by testing)* (D-018).

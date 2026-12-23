@@ -328,6 +328,9 @@ Consequences:
 Status: LOCKED (2026-12-22), except the items that wait for the brain decision.
 Locked:
 - Buttons on the hub: 3 (left, OK, right).
+  - Parts (2026-12-23): OMRON through-hole tactile button, 12 × 12 × 7.3 mm, square top (Makers, 3.50 EGP each), with a snap-on round colour cap, 13 mm (Makers, 5.00 EGP for a pack of 5). The buttons solder onto the hub board.
+  - Not decided yet: the cap colours.
+  - Verify by testing: the caps stay on when children pull at them (a loose cap is a small part).
 - Buzzer on the hub.
   - Type (2026-12-23): passive, because the melody blocks and the piano need different notes; an active buzzer makes only one fixed beep. Part: the Makers passive buzzer, 5 V, 12 mm, on a short wire with a plug (15.00 EGP). It plugs onto pins on the hub board and sits under the buzzer opening.
   - The ESP32 pin drives it through a transistor, not directly. The driver parts are chosen in the schematic.
