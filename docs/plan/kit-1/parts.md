@@ -48,7 +48,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 |---|---|---|---|---|---|---|
 | MPU6050 module, GY-521 | 1 | ElectroHub | 110.00 | In stock | https://electrohub-eg.com/product/gy-521-mpu6050-6-axis-gyroscope-accelerometer-module/ | Found (Makers: 115.00, out of stock; RAM: 175.00; FUT: 180.00) |
 | MX1508 dual motor driver module | 1 | Makers | 45.00 | In stock | https://makerselectronics.com/product/mx1508-dual-channel-dc-motor-driver/ | Found |
-| microSD slot | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/micro-sd-card-reader-module/ | Choose: this is a module (slot on a small board). Free Electronic sells a "Micro SD Card Slot" (25.00, in stock, https://free-electronic.com/product/micro-sd-card-slot/), which may be a bare slot, but its page has no details or photo text to confirm |
+| microSD slot | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/micro-sd-card-reader-module/ | Choose: this is a module (slot on a small board). A bare slot would be surface-mount, so the module is used (D-027) |
 | Buzzer, option A: magnetic 3 V, 12 mm | 1 | Makers | 6.50 | In stock | https://makerselectronics.com/product/magnetic-buzzer-3v-12mm-2-pin/ | Choose: the decisions don't say which buzzer type |
 | Buzzer, option B: mini electromagnetic 3 V | 1 | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/mini-electromagnetic-alarm-buzzer-3v-black/ | Choose |
 | Buttons, option A: tactile 12×12 mm | 3 | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/tactile-push-button-switch-12x12mm-4-pin-tht/ | Choose: the decisions don't say the button size |
@@ -69,7 +69,8 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | 5 V logic line (small): LM2596T-5.0, 5 V 3 A, TO-220 | 1 | Makers | 40.00 | In stock | https://makerselectronics.com/product/lm2596t-5-0-step-down-voltage-regula/ | Choose: D-009 says "a separate small 5 V logic line" but not the part |
 | Resettable fuse (PTC), for example RUEF185 30 V 1.85 A | 1 | Makers | 3.00 | In stock | https://makerselectronics.com/product/ruef185-ptc-resettable-fuse-30v-1-85a/ | Choose: the fuse rating isn't decided. Makers has a range from 0.1 A to 1.85 A |
 | Reverse-battery protection | 1 | — | — | — | — | Choose: the method (diode or MOSFET) isn't decided, so the part comes after that choice |
-| USB back-feed diode: SS24 Schottky 40 V 2 A | 1 | Makers | 2.00 | In stock | https://makerselectronics.com/product/ss24-sma-schottky-barrier-diodes-sbd-smd-40v-0-55v2a-2a/ | Choose: D-009 allows "a diode or a switch" |
+| USB back-feed diode, option A: 1N5819 Schottky 40 V 1 A, DO-41 (through-hole) | 1 | Ampere | 1.50 | In stock | https://ampere-electronics.com/product/1n5819-schottky-barrier-plastic-rectifier-1a-40v/ | Choose: D-009 allows "a diode or a switch". Also Flux Electronix (1.50). Replaces the SS24, which is surface-mount (D-027) |
+| USB back-feed diode, option B: SR360 Schottky 60 V 3 A (through-hole) | 1 | RAM | 3.00 | In stock | https://www.ram-e-shop.com/shop/sr360-sr360-schottky-barrier-rectifier-diode-3a-60v-5983 | Choose |
 | Main on/off switch, option A: slide switch SPDT | 1 | Makers | 2.50 | In stock | https://makerselectronics.com/product/slide-switch-3-pin-on-off-spdt/ | Choose: must be recessed in the case (D-022). The current rating isn't decided |
 | Main on/off switch, option B: rocker switch 6 A | 1 | Makers | 3.75 | In stock | https://makerselectronics.com/product/rocker-switch-spdt-2-position-on-off/ | Choose |
 | Spare cell storage case, transparent | 1 | Makers | 10.00 | In stock | https://makerselectronics.com/product/protective-storage-box-case-for-18650-battery-transparent/ | Found |
@@ -77,7 +78,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 
 ## 4a. Cells and battery protection (D-009, 2026-12-23)
 
-Ordinary (unprotected) 18650 cells, with the protection on the hub board: one 1-cell protection circuit per cell. Prices checked 2026-12-23.
+Ordinary (unprotected) 18650 cells, with the protection on the hub board, each cell watched on its own. Prices checked 2026-12-23.
 
 **Cells** (2 per kit): the owner chooses the model later, before kit assembly (D-009, 2026-12-23). The options found so far:
 
@@ -90,22 +91,8 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board: one 1-
 | Samsung INR18650-30Q, 3000 mAh, 15 A | Makers | 160.00 | In stock | https://makerselectronics.com/product/samsung-inr18650-30q-3-6v-3000mah/ | Page says unprotected, flat top. ElectroHub and Flux: 200.00 |
 | Sony/Murata US18650VTC6, 3000 mAh, 30 A | Makers | 165.00 | In stock | https://makerselectronics.com/product/sony-murata-us18650vtc6-3-6v-3000mah/ | Page says unprotected, flat top |
 
-**Protection circuit** (one per cell, so two per hub board). Choose one option.
+**Protection circuit**: the surface-mount chip options (DW01A, FM5088A, HY2111-GB with 8205A MOSFETs) were dropped on 2026-12-23, because the owner wants no surface-mount parts (D-027). The options left are **Not decided yet** and are being discussed with the owner.
 
-Trip current: the current at which the circuit cuts the power. The hub's peak draw (2 servos and 2 TT motors starting together) is roughly 3–4 A from the battery. This is an estimate, checked with the schematic and on the bench. All options cut at about 2.4 V per cell, below the firmware's 3.2 V shutdown (D-009), so they only act as the last backstop. Prices are for one hub board (two cells), small resistors and capacitors not included.
-
-| Option | Parts per cell | Price per board | Trip current per cell (approx.) | Pros | Cons |
-|---|---|---|---|---|---|
-| A | DW01A + 1 × FS8205A (18 mΩ, SOT-23-6) | 24.00 | about 3.5–4 A | Cheap, common, small | Close to the hub's peak draw, so it may cut the power when servos and motors start together |
-| B | DW01A + 2 × FS8205A (18 mΩ, SOT-23-6) in parallel | 36.00 | about 7–7.5 A | Comfortable margin over the peak draw; runs cooler | 2 more small chips on the board |
-| C | DW01A + 2 × XBLW 8205A (25–31 mΩ, SOT-23-6) in parallel | 26.00 | about 5–5.5 A | Cheapest with two switches | Higher resistance, so more heat and voltage loss; less known brand |
-| D | DW01A + 2 × FS8205A (25 mΩ, TSSOP-8) in parallel | 58.00 | about 6 A | Larger package, easier to solder by hand | Most expensive; more board space |
-| E | FM5088A alone (protection and switches in one SOP-8 chip) | 15.00 | about 4.5–9 A: the page gives "16 mΩ" without saying whether that is one switch or both, so the datasheet must be checked | Fewest parts; one chip per cell; easy to solder | Less common brand; all the heat in one chip; maximum continuous current not stated on the page |
-| F | HY2111-GB + 1 or 2 × FS8205A | 52.00–64.00 | depends on the variant's threshold | Well-known maker (HYCON) | The store page gives no thresholds; most expensive chip |
-
-Parts used above (Makers, in stock, 2026-12-23): DW01A 6.00 (https://makerselectronics.com/product/dw01a-sot-23-6-battery-management-smd-ic/); FS8205A SOT-23-6 6.00 (https://makerselectronics.com/product/fs8205a-20v-6a-18m%cf%894-5v6a-1-5w-2-n-channel-sot-23-6-mosfet-smd/); XBLW 8205A 3.50 (https://makerselectronics.com/product/xblw-8205a-smd-mosfet-transistor-n-ch-arr-20v-6a-sot-23-6l/); FS8205A TSSOP-8 11.50 (https://makerselectronics.com/product/fs8205a-20v-6a-25m%cf%894-5v4a-1w-2-n-channel-tssop-8-mosfet-smd/); FM5088A 7.50 (https://makerselectronics.com/product/fm5088a-sop-8-lithium-battery-protection-smd-ic/); HY2111-GB 20.00 (https://makerselectronics.com/product/sot-23-6-battery-management-ics-hy2111-gb/).
-
-Small resistors and capacitors for the protection circuit come from the schematic.
 
 ## 5. Ports and connectors (D-006)
 
