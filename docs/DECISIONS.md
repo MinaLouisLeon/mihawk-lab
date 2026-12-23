@@ -193,6 +193,9 @@ Locked (2026-12-22):
 - Voltage supplies:
   - 5 V power line (about 5 A buck regulator) for servos. (Changed 2026-12-22: the Kit 4 pump, fan and LED ring now use a separate Kit 4 power supply, see D-021.)
   - A separate, small 5 V logic line for the ESP32, ATmega and sensors, so motor and servo surges can't reset the brain.
+    - Part (2026-12-23): the MINI560 module from RAM, fixed 5 V, up to 5 A, 30 × 18 mm (55.00 EGP). A fixed output means nobody can set the wrong voltage.
+    - Rejected: RAM mini 3 A module, 40.00 (output set by us on every board); LM2596 module and LM2596T-5.0 chip (weak when the battery is low; the chip also needs a coil, a diode and capacitors).
+    - Verify by testing: a steady 5 V at 6.4 V input with Wi-Fi, the screen and the sensors running, and the total current (estimated at about 1 A).
   - 3.3 V from the ESP32 board's own regulator for the screen, microSD, MPU6050, RC522 and touch screen.
   - The MX1508 runs from the battery, with motor speed limited in software so the TT motors average no more than about 6 V.
 Earlier, superseded:

@@ -93,9 +93,10 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] No hardware cut-off circuit: the automatic shutdown is done by the firmware (D-009).
 - [ ] Voltage supplies:
   - a 5 V power line (about 5 A buck regulator) for the servos;
-  - a separate small 5 V logic line for the ESP32, ATmega and sensors, so motor and servo surges can't reset the brain;
+  - a separate small 5 V logic line for the ESP32, ATmega and sensors, so motor and servo surges can't reset the brain: the MINI560 fixed 5 V module from RAM (D-009, 2026-12-23);
   - 3.3 V from the ESP32 board's own regulator, for the screen, microSD and MPU6050 (and later the RC522 and touch screen);
   - the MX1508 runs straight from the battery, with motor speed limited in software so the TT motors average no more than about 6 V.
+- [ ] Test the 5 V logic supply: a steady 5 V at 6.4 V input with Wi-Fi, the screen and the sensors running, and measure the total current *(verify by testing)* (D-009).
 - [ ] Power requirements from later kits, to cover now (the hub is shared):
   - Kit 3: about 2–3 A peak at 5 V for 6 servos (D-020);
   - The Kit 4 pump, fan and LED ring do not use the hub's power: they have a separate Kit 4 power supply (D-021).

@@ -89,6 +89,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 | Button caps stay on when pulled | D-018 | `kit-1/1-hardware.md` |
 | microSD card and screen together on the shared SPI bus; card reachable | D-021 | `kit-1/1-hardware.md` |
 | Level converter has 4 two-way channels | D-006 | `kit-1/1-hardware.md` |
+| 5 V logic supply: steady at 6.4 V input, and total current | D-009 | `kit-1/1-hardware.md` |
 | Slot load time (about 5–15 s) | D-014 | `kit-1/2-firmware.md` |
 | LovyanGFX licence | D-014 | `kit-1/2-firmware.md` |
 | Pre-compiled hub core: first upload compiles in seconds | D-014 | `kit-1/3-application.md` |
