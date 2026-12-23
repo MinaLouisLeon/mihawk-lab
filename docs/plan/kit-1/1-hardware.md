@@ -148,7 +148,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Side connectors: S2B-XH-A-1 for the motors, angled 1-row pins for the servos, angled 2 × 5 pins for the wide port (D-022, 2026-12-23).
 - [ ] The case opening for the wide port stops the plug going in backwards (D-022, D-006). Its shape: **Not decided yet**.
 - [ ] Test the 21 mm pins between boards 2 and 3: they reach far enough into the female header across the gap of about 16 mm *(verify by testing)* (D-022).
-- [ ] Split the approved schematic over the three boards and add the board-to-board pin headers. The owner reviews it (D-022, D-027).
+- [ ] Split the approved schematic over the three boards and add the board-to-board pin headers. The owner reviews it (D-022, D-027). Drawn (2026-12-23) in `hardware/carrier/board-1-power-ports/`, `board-2-brains/` and `board-3-face-buttons/`, each with a PDF. Left: the owner's review, including the pin order of the three links (X and Y, 18 pins each, between boards 1 and 2; Z, 14 pins, between boards 2 and 3).
 - [ ] Layout, first version (hub upright, face docked on the front):
   - **Front:** the face module socket (or the dust cover).
   - **Top:** the 3 buttons and the buzzer opening.
