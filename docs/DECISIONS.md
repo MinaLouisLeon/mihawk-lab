@@ -754,6 +754,7 @@ Locked (2026-12-22):
    - First draft drawn (2026-12-23), **not approved yet**: three two-sided boards, in the approved link pin order. Boards 1 and 2 are 60 × 95 mm, board 3 is 60 × 50 mm. Files: the `.kicad_pcb` in each board folder, picture `hardware/carrier/preview/pcb-draft.png`. The part sizes it uses are in `hardware/part-sizes.md`; several come from store photos and must be checked on the samples before any board is made.
    - Pins for links X and Y (2026-12-23): approved, the same 21 mm strip as link Z (D-022). The three links need 50 pins, so two 40-pin strips per hub instead of one.
    - Two-layer draft kept for now (2026-12-23): the owner checks it later in KiCad. Meanwhile a single-layer version is explored, and it may use more than three boards.
+     - Issue found (2026-12-23): the ESP32 antenna is in the middle of board 2, above the servo MINI560 and the ground copper of board 1, and board 3 covers it from above. Only 23 × 8 mm of board 2 is kept free of copper. How it is fixed: Not decided yet.
    - Four-board single-layer draft (2026-12-23): **rejected** by the owner. The hub is too tall seen from the front and back, and the order of the left ports is not accepted. Its new pin map is not used; the approved map (D-004) stays.
    - New single-layer design (2026-12-23, the owner's idea, approved to start). From bottom to top:
      - Batteries.
@@ -770,7 +771,8 @@ Locked (2026-12-22):
      - Version 2 target (owner, 2026-12-23): about the size of the LEGO EV3 brick, 120 × 76 × 50 mm, with the ESP32 antenna at an edge of the hub. A simple sketch comes before any layout work.
        - Rejected: a MINI560 module under the ESP32 (it would weaken the antenna signal).
        - Arrangement approved (owner, 2026-12-23), as in `hardware/carrier/single-layer-v2/sketch/`: flat parts on the lower board, ESP32 sideways at the back with its antenna in an empty back-left corner, USB-C on the right side near the back, height about 56 mm (estimate).
-       - Not decided yet: whether the battery changes (the owner asked how to improve it). It is settled before the version 2 layout.
+       - Battery (owner, 2026-12-23): the two 18650 cells stay (D-009). Rejected: flat 3000 mAh cells (Makers, out of stock) and flat 1200 mAh cells (Makers, 0.5 A maximum, too weak for the hub).
+       - Not decided yet: a tighter fit to bring the height to about 50 mm (estimate): no plastic holders, and the MINI560 modules and fuse under the lower board, beside the batteries.
      - Not decided yet: the carrier size and the single jumper board (both proposed in the draft), the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
    - Not decided yet: which version is built (two-layer or single-layer).
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
