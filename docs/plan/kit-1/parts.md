@@ -64,7 +64,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | 18650 cells | 2 | — | — | — | — | The owner chooses the model before kit assembly; protection: the BMS 2S 8 A module in 4a (D-009) |
-| 18650 holder, 1 cell, option A | 2 | Makers | 8.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-1-slot/ | Choose (D-009, 2026-12-23: two 1-cell holders for now; may change with the 3D case) |
+| 18650 holder, 1 cell, option A | 2 | Makers | 8.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-1-slot/ | Choose (D-009, 2026-12-23: two 1-cell holders for now; may change with the 3D case). Any holder must physically stop a cell going in backwards |
 | 18650 holder, 1 cell, option B | 2 | RAM | 8.00 | In stock | https://www.ram-e-shop.com/shop/battery-holder-18650x1-battery-holder-1x18650-7380 | Choose |
 | 18650 holder, 1 cell, with wire leads, option C | 2 | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/18650-battery-holder-single-cell-1-slot-with-wire-leads/ | Choose |
 | 2-slot USB charger, option A: GENPRO G86C2, USB-C cable, separate slots | 1 | Makers | 99.00 | In stock | https://makerselectronics.com/product/genpro-g86c2-2-slot-smart-18650-li-i/ | Choose (owner's item, D-009). The page says the two slots charge independently |
@@ -73,7 +73,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | 5 V servo line, option B: XL4015 buck module 5 A with display | 1 | ElectroHub | 138.00 | In stock | https://electrohub-eg.com/product/xl4015-adjustable-dc-dc-step-down-converter-module-with-led-display-5a/ | Choose |
 | 5 V logic supply: MINI560 step-down module, fixed 5 V, up to 5 A, 30 × 18 mm | 1 | RAM | 55.00 | In stock | https://www.ram-e-shop.com/shop/dc-dc-110-5v-dc-dc-5v-5a-step-down-voltage-converter-5a-mini560-5v-20vdc-to-fixed-output-5v-5a-sku-dc110-9206 | Found (owner's choice, D-009 2026-12-23) |
 | Resettable fuse (PTC), for example RUEF185 30 V 1.85 A | 1 | Makers | 3.00 | In stock | https://makerselectronics.com/product/ruef185-ptc-resettable-fuse-30v-1-85a/ | Choose: the fuse rating isn't decided. Makers has a range from 0.1 A to 1.85 A |
-| Reverse-battery protection | 1 | — | — | — | — | Choose: the method (diode or MOSFET) isn't decided, so the part comes after that choice |
+| Reverse-battery protection: SUP75P05-08 P-channel MOSFET, 55 V 75 A, through-hole | 1 | Makers | 30.00 | In stock | https://makerselectronics.com/product/sup75p05-08-p-ch-mosfet-transistor-55v-75a/ | Found (owner's choice, D-009 2026-12-23). Its resistor is listed with the schematic |
 | USB back-feed diode: 1N5817 Schottky, 20 V 1 A, through-hole | 1 | RAM | 1.00 | In stock | https://www.ram-e-shop.com/shop/1n5817-1n5817-schottky-rectifier-diode-1a-6472 | Found (owner's choice, D-009 2026-12-23). For the ESP32 board only. Backup: SR360, RAM, 3.00 |
 | Main on/off switch, option A: slide switch SPDT | 1 | Makers | 2.50 | In stock | https://makerselectronics.com/product/slide-switch-3-pin-on-off-spdt/ | Choose: must be recessed in the case (D-022). The current rating isn't decided |
 | Main on/off switch, option B: rocker switch 6 A | 1 | Makers | 3.75 | In stock | https://makerselectronics.com/product/rocker-switch-spdt-2-position-on-off/ | Choose |

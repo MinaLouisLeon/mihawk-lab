@@ -91,6 +91,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 | Level converter has 4 two-way channels | D-006 | `kit-1/1-hardware.md` |
 | 5 V logic supply: steady at 6.4 V input, and total current | D-009 | `kit-1/1-hardware.md` |
 | USB back-feed diode: ESP32 board current and voltage | D-009 | `kit-1/1-hardware.md` |
+| Reversed cells: one, then both, on a current-limited supply | D-009 | `kit-1/1-hardware.md` |
 | Slot load time (about 5–15 s) | D-014 | `kit-1/2-firmware.md` |
 | LovyanGFX licence | D-014 | `kit-1/2-firmware.md` |
 | Pre-compiled hub core: first upload compiles in seconds | D-014 | `kit-1/3-application.md` |

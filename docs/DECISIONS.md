@@ -193,6 +193,10 @@ Locked (2026-12-22):
     - Verify by testing: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on.
 - Battery safety extras: a plastic storage case for spare cells and a battery safety card for parents.
 - Built-in safety parts: reverse-battery protection, a resettable fuse, a main on/off switch, a low-battery warning on screen and automatic shutdown before the cells are too empty.
+  - Reverse-battery part (2026-12-23): one SUP75P05-08 P-channel MOSFET (55 V, 75 A, through-hole; Makers, 30.00 EGP, https://makerselectronics.com/product/sup75p05-08-p-ch-mosfet-transistor-55v-75a/), between the protection module's output and the rest of the hub. It also needs one resistor, whose value comes from the schematic.
+    - Rejected: NCE60P50 (Makers, 30.00) and IRF4905 (RAM, 35.00), which lose more voltage; MBR20100CT diode (Makers, 35.00), which wastes battery power as heat.
+    - Limit: it protects the hub's electronics, not the protection module or the wires that read each cell. So the battery holders must physically stop a cell going in backwards. How they do it: Not decided yet (with the holder choice).
+    - Verify by testing: one cell reversed, then both cells reversed, using a current-limited supply instead of real batteries.
 - Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protection circuit on the hub board is the last backstop (was: the protected cells' own circuit; changed 2026-12-23). Final values are confirmed by bench testing.
 - Voltage supplies:
   - 5 V power line (about 5 A buck regulator) for servos. (Changed 2026-12-22: the Kit 4 pump, fan and LED ring now use a separate Kit 4 power supply, see D-021.)

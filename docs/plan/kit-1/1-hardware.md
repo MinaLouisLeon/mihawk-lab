@@ -83,12 +83,14 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] No USB desk power: the hub always runs from its battery. A 1N5817 diode between the 5 V logic line and the ESP32 board's 5 V pin stops the board's USB 5 V from back-feeding the carrier's 5 V rail (D-009, 2026-12-23).
 - [ ] Test the diode: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on *(verify by testing)* (D-009).
 - [ ] Built-in safety parts:
-  - reverse-battery protection;
+  - reverse-battery protection: one SUP75P05-08 MOSFET between the protection module's output and the rest of the hub, plus one resistor (value from the schematic) (D-009, 2026-12-23);
   - a resettable fuse;
   - a main on/off switch;
   - a low-battery warning on screen;
   - automatic shutdown before the cells are too empty.
 - [ ] Protection must cover over-discharge, short circuit and reverse insertion. No balancing BMS is needed, because each cell is charged on its own.
+- [ ] The battery holders physically stop a cell going in backwards, because the MOSFET doesn't protect the protection module or the wires that read each cell (D-009, 2026-12-23). How they do it: **Not decided yet**.
+- [ ] Test reversed cells: one cell reversed, then both, using a current-limited supply instead of real batteries *(verify by testing)* (D-009).
 - [ ] Battery level reading: an analog pin through a voltage divider.
 - [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). Whether the ESP32's battery pin 35 is still used: **Not decided yet**.
 - [ ] No hardware cut-off circuit: the automatic shutdown is done by the firmware (D-009).
