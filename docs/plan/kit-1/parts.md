@@ -37,8 +37,8 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | 1.28″ round TFT, GC9A01, 240×240, SPI, 8-pin | 1 | Makers | 300.00 | In stock | https://makerselectronics.com/product/tft-spi-interface-lcd-module-1-28-in/ | Found (the page states the GC9A01 driver) |
-| Face connector: 2×4 shrouded box header (IDC FC-8, PCB) | 1 per hub + 1 per cable | Makers | 2.50 | In stock | https://makerselectronics.com/product/idc-fc-8-male-connector-8-pin/ | Choose: the decisions ask for "keyed, shrouded 2×4 with a clip". This header is keyed and shrouded but has no clip |
-| Face cable plug: IDC FC-8 female | 2 per cable | Makers | 2.00 | In stock | https://makerselectronics.com/product/idc-fc-8-female-connector/ | Choose (goes with the header above) |
+| Face connector: 2×4 shrouded box header (IDC FC-8, PCB) | 1 per hub + 1 per cable | Makers | 2.50 | In stock | https://makerselectronics.com/product/idc-fc-8-male-connector-8-pin/ | Choose: IDC FC-8 chosen (D-022, 2026-12-23), with no clip; the case holds the plug (how: **Not decided yet**). Straight or angled: **Not decided yet**. Angled version: https://makerselectronics.com/product/idc-fc-8-male-angle-connector/ (2.50) |
+| Face cable plug: IDC FC-8 female | 2 per cable | Makers | 2.00 | In stock | https://makerselectronics.com/product/idc-fc-8-female-connector/ | Choose (goes with the header above). RAM: 4.00 |
 
 ## 3. Built into the hub (D-018, D-004)
 

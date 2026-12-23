@@ -540,6 +540,7 @@ Context: The case protects the hub electronics. Constraints so far: a clear wind
 Locked (2026-12-22):
 - Face module: the round screen sits in its own small housing (clear window, grid mounting holes). It docks directly into a socket on the hub's front, or connects through a short keyed extension cable (about 15–20 cm) to the same socket, so it can be mounted anywhere on the robot.
   - Connector: a keyed, shrouded 2×4 pin header with a clip (8 wires: the screen's 6 signals, power, ground). A magnetic pogo version may come later.
+  - Connector, updated (2026-12-23): an IDC FC-8 box header (2×4, 2.54 mm, shrouded and keyed) with IDC FC-8 plugs pressed onto flat ribbon cable. No store sells a 2×4 connector with a clip, so it has no clip; how the case holds the plug in: Not decided yet. Which listings (straight or angled header, plug store, ribbon cable) and the press tool: Not decided yet.
   - Wires (2026-12-22): SCK, MOSI, CS, DC, backlight, detect, power, ground. The screen resets itself on the module when power arrives (plus a software reset command), so the RESET wire is freed to be the "face plugged in" detect wire.
   - Face detection on a spare ESP32 input pin; the hub reinitialises the screen when the module is plugged back in. Series protection resistors and power-first contacts make hot-plugging safe.
   - The screen may run at a lower SPI clock over the cable (verify by testing).
