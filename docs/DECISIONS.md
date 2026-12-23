@@ -200,6 +200,11 @@ Locked (2026-12-22):
     - Rejected: NCE60P50 (Makers, 30.00) and IRF4905 (RAM, 35.00), which lose more voltage; MBR20100CT diode (Makers, 35.00), which wastes battery power as heat.
     - Limit: it protects the hub's electronics, not the protection module or the wires that read each cell. So the battery holders must physically stop a cell going in backwards. How they do it: Not decided yet (see the holder above).
     - Verify by testing: one cell reversed, then both cells reversed, using a current-limited supply instead of real batteries.
+  - Fuse (2026-12-23): one RUEF500 resettable fuse (30 V, carries 5 A, cuts off at 10 A, through-hole; Makers, 7.50 EGP, https://makerselectronics.com/product/ruef500-ptc-resettable-fuse-30v-5a/). The worst-case battery current is estimated at 4–5 A, to be measured.
+    - Rejected: RUEF185 (1.85 A, too small), RUEF400 (4 A) and RUEF600 (6 A).
+  - On/off switch (2026-12-23): one red 3-pin rocker switch, 6 A at 250 V AC, 17 × 11.6 mm (Makers, 3.75 EGP, https://makerselectronics.com/product/rocker-switch-spdt-2-position-on-off/), recessed in the case wall (D-022).
+    - Rejected: KCD1-11 rocker (3 A at 250 V AC, less margin) and the 3-pin slide switch (no current rating given).
+  - Verify by testing: run the hub at full load for a while and measure the battery current; the fuse must not cut off and the switch must stay cool.
 - Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protection circuit on the hub board is the last backstop (was: the protected cells' own circuit; changed 2026-12-23). Final values are confirmed by bench testing.
 - Voltage supplies:
   - 5 V power line (about 5 A buck regulator) for servos. (Changed 2026-12-22: the Kit 4 pump, fan and LED ring now use a separate Kit 4 power supply, see D-021.)

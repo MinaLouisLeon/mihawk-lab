@@ -69,11 +69,10 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | 2-slot USB charger, option B: GENPRO G86U2, built-in USB cable | 1 | Makers | 119.00 | In stock | https://makerselectronics.com/product/genpro-g86u2-2-slot-smart-18650-li-i/ | Choose |
 | 5 V servo supply: a second MINI560 step-down module, fixed 5 V, up to 5 A, 30 × 18 mm | 1 | RAM | 55.00 | In stock | https://www.ram-e-shop.com/shop/dc-dc-110-5v-dc-dc-5v-5a-step-down-voltage-converter-5a-mini560-5v-20vdc-to-fixed-output-5v-5a-sku-dc110-9206 | Found (owner's choice, D-009 2026-12-23). Only for the servos |
 | 5 V logic supply: MINI560 step-down module, fixed 5 V, up to 5 A, 30 × 18 mm | 1 | RAM | 55.00 | In stock | https://www.ram-e-shop.com/shop/dc-dc-110-5v-dc-dc-5v-5a-step-down-voltage-converter-5a-mini560-5v-20vdc-to-fixed-output-5v-5a-sku-dc110-9206 | Found (owner's choice, D-009 2026-12-23) |
-| Resettable fuse (PTC), for example RUEF185 30 V 1.85 A | 1 | Makers | 3.00 | In stock | https://makerselectronics.com/product/ruef185-ptc-resettable-fuse-30v-1-85a/ | Choose: the fuse rating isn't decided. Makers has a range from 0.1 A to 1.85 A |
+| Resettable fuse: RUEF500, 30 V 5 A, through-hole | 1 | Makers | 7.50 | In stock | https://makerselectronics.com/product/ruef500-ptc-resettable-fuse-30v-5a/ | Found (owner's choice, D-009 2026-12-23) |
 | Reverse-battery protection: SUP75P05-08 P-channel MOSFET, 55 V 75 A, through-hole | 1 | Makers | 30.00 | In stock | https://makerselectronics.com/product/sup75p05-08-p-ch-mosfet-transistor-55v-75a/ | Found (owner's choice, D-009 2026-12-23). Its resistor is listed with the schematic |
 | USB back-feed diode: 1N5817 Schottky, 20 V 1 A, through-hole | 1 | RAM | 1.00 | In stock | https://www.ram-e-shop.com/shop/1n5817-1n5817-schottky-rectifier-diode-1a-6472 | Found (owner's choice, D-009 2026-12-23). For the ESP32 board only. Backup: SR360, RAM, 3.00 |
-| Main on/off switch, option A: slide switch SPDT | 1 | Makers | 2.50 | In stock | https://makerselectronics.com/product/slide-switch-3-pin-on-off-spdt/ | Choose: must be recessed in the case (D-022). The current rating isn't decided |
-| Main on/off switch, option B: rocker switch 6 A | 1 | Makers | 3.75 | In stock | https://makerselectronics.com/product/rocker-switch-spdt-2-position-on-off/ | Choose |
+| Main on/off switch: red rocker, 3-pin, 6 A at 250 V AC, 17 × 11.6 mm | 1 | Makers | 3.75 | In stock | https://makerselectronics.com/product/rocker-switch-spdt-2-position-on-off/ | Found (owner's choice, D-009 2026-12-23). Recessed in the case wall (D-022) |
 | Spare cell storage case, transparent | 1 | Makers | 10.00 | In stock | https://makerselectronics.com/product/protective-storage-box-case-for-18650-battery-transparent/ | Found |
 
 
