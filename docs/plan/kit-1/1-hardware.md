@@ -14,7 +14,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 - [ ] Main board: a classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), from makerselectronics.com, 325 EGP (D-004).
 - [ ] Carrier board: our own open-source carrier, with the ESP32 board plugged into it. The carrier provides the keyed ports, power, buttons and feedback. A fully custom PCB may come later (D-004).
-- [ ] Helper chip: an ATmega328P, DIP version, in a socket on the carrier, so it can be swapped if a wiring mistake damages it. It runs our own fixed firmware, and kids never program it (D-004, D-006).
+- [ ] Helper board: an Arduino Nano (ATmega328P, 5 V, 16 MHz), plugged into header sockets on the carrier, so it can be swapped if a wiring mistake damages it (D-006, 2026-12-23; was a DIP chip in a socket). Not decided yet: which Nano listing; how its USB port is kept from feeding 5 V into the carrier; the firmware board setting and bootloader. It runs our own fixed firmware, and kids never program it (D-004, D-006).
 - [ ] Job split (D-004):
   - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons and the battery level use ESP32 input-only analog pins.
   - **The ATmega runs:** the 5 V sensor ports, the servo sockets and the Kit 3 speed sensors (hardware interrupts). It also protects the ESP32 from kids' wiring mistakes.
@@ -40,7 +40,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
     - I²C: A4, A5.
     - Event line: D8.
     - ISP: D11–D13.
-    - 16 MHz crystal.
+    - 16 MHz crystal (on the Nano board).
+    - Battery cells: A6, A7 (D-009).
 
 ## 2. Ports and connectors (D-006)
 
@@ -82,7 +83,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - automatic shutdown before the cells are too empty.
 - [ ] Protection must cover over-discharge, short circuit and reverse insertion. No balancing BMS is needed, because each cell is charged on its own.
 - [ ] Battery level reading: an analog pin through a voltage divider.
-- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, so the firmware acts on the weakest cell (D-009, 2026-12-23). Which ATmega pins: **Not decided yet** (no free analog pin in the approved map).
+- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). Whether the ESP32's battery pin 35 is still used: **Not decided yet**.
 - [ ] No hardware cut-off circuit: the automatic shutdown is done by the firmware (D-009).
 - [ ] Voltage supplies:
   - a 5 V power line (about 5 A buck regulator) for the servos;

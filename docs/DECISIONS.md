@@ -112,7 +112,7 @@ Draft pin maps APPROVED (2026-12-22). These must be checked against the real boa
   - Spare: 2.
   - Input-only: buttons (resistor ladder) 34, battery level 35, face detect 36, ATmega "new event" line 39.
   - USB upload (reserved): 1, 3.
-- ATmega328P DIP:
+- ATmega328P (DIP; on the Arduino Nano from 2026-12-23, see D-006 list):
   - Ports 1–4, signal 1: A0–A3.
   - Port 1, signal 2: D2 (pulse counting; software PWM, since D2 has no hardware PWM).
   - Port 2, signal 2: D3 (pulse counting, PWM).
@@ -122,7 +122,8 @@ Draft pin maps APPROVED (2026-12-22). These must be checked against the real boa
   - I²C to the ESP32: A4, A5.
   - "New event" line to the ESP32: D8.
   - ISP on the shared SPI bus: D11, D12, D13.
-  - 16 MHz crystal (same as the Uno).
+  - 16 MHz crystal (same as the Uno; on the Nano board from 2026-12-23).
+  - Battery cells (2026-12-23): A6 and A7, the per-cell reading (D-009).
 
 ## D-005: Mechanical construction system
 Status: LOCKED (2026-12-22)
@@ -147,7 +148,9 @@ Hub port layout LOCKED (2026-12-22):
 4. 2 servo sockets (standard 3-pin, in a keyed holder), on the ATmega.
 5. 2 motor sockets (JST-XH 2-pin) from the MX1508. The MX1508 and the buzzer are on the ESP32.
 6. USB-C (code upload; battery charging is external, see D-009) and the microSD slot, on the ESP32.
-- The ATmega328P is the DIP version in a socket, so it can be swapped if a wiring mistake damages it.
+- ~~The ATmega328P is the DIP version in a socket, so it can be swapped if a wiring mistake damages it.~~ Superseded 2026-12-23.
+- Helper board (2026-12-23): an Arduino Nano (ATmega328P, surface-mount 32-pin package, 5 V, 16 MHz) replaces the DIP chip. It plugs into header sockets on the carrier, so it can still be swapped if a wiring mistake damages it. Reason: the 32-pin chip has two extra analog-only pins, A6 and A7, used for the per-cell battery reading (D-009), so no sensor port loses its analog input. The Nano has the 16 MHz crystal on board.
+  - Not decided yet: which Nano listing (store, USB type); how the Nano's own USB port is kept from feeding 5 V into the carrier's 5 V line, and whether that port is covered in the case; the firmware board setting (arduino:avr:nano) and the bootloader.
 - Port identification: colour-coded sockets (e.g. sensor ports blue, I²C ports yellow) with matching colour dots on device housings; icon labels on the case (numbers 1–5, a chain icon for I²C); a wrong-port warning on the hub screen when an expected device is missing or the wrong kind of device is plugged in.
 - In code, learners choose the port number (e.g. "distance on port 2"); simple sensors have no ID chip for auto-detection.
 - Port rules: ports 1–4 take every sensor module; the speed sensors need port 1 or 2; port 5 has no analog.
@@ -171,7 +174,7 @@ Locked (2026-12-22):
 - Cells and protection (2026-12-23): ordinary (unprotected) 18650 cells, with the protection built into the hub board. Each cell has its own 1-cell protection chip and MOSFET switch, covering over-discharge and short circuit, as inside a protected cell. The holder must give a connection to the point between the two cells. Exact parts (cell model, protection chip, MOSFET, holder): Not decided yet, the owner chooses from the table in docs/plan/kit-1/parts.md. Whether one or two MOSFETs per cell are needed for the servo and motor current is checked with the schematic.
   - Holder (2026-12-23): one 2-cell holder (owner's choice, not two 1-slot holders). How the connection between the two cells is taken from it: Not decided yet.
   - Cell model (2026-12-23): chosen by the owner later, before kit assembly.
-  - Per-cell reading (2026-12-23): the firmware reads each cell's voltage separately, through the ATmega328P (it reads the point between the cells and the total), so the warning and the shutdown act on the weakest cell. The protection circuit stays as the last backstop. The approved pin map has no free ATmega analog pin, so which pins are used is Not decided yet; any pin-map change comes back to the owner (D-004).
+  - Per-cell reading (2026-12-23): the firmware reads each cell's voltage separately, through the ATmega328P (it reads the point between the cells and the total), so the warning and the shutdown act on the weakest cell. The protection circuit stays as the last backstop. Pins (2026-12-23): A6 and A7 of the Arduino Nano (D-006). Whether the ESP32's battery pin 35 is still used: Not decided yet.
   - Consequence: a cell outside the hub has no protection of its own, so the storage case and the battery safety card carry that job.
 - An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit (model to be chosen).
 - No USB desk power: the hub always runs from its battery. USB-C is for code upload only. Design note: the dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate with a diode or switch).
@@ -452,7 +455,7 @@ Locked (2026-12-22):
   - Digital creativity: web creator control panels, games and animations.
 Arduino Uno LOCKED (2026-12-22): Kit 3 includes an Arduino Uno (or clone), programmed over a USB cable, for the breadboard projects and for combined projects with the hub. It goes inside Kit 3, not in the Circuit Basics Pack and not in Kit 2.
   - Project split (approved 2026-12-22): Uno on the breadboard for projects 1–9 and 13; hub for 10–12 and 17; Uno and hub together (UART or I²C over a Grove port) for 14–16 and 18.
-  - Lesson: the hub's socketed helper chip is the same ATmega328P as the Uno's.
+  - Lesson: the hub's plug-in helper board (Arduino Nano) uses the same ATmega328P as the Uno.
   - Link CLARIFIED (2026-12-22): I²C only. The Uno plugs into a yellow I²C port and acts as an I²C device, with the hub in charge. This replaces "UART or I²C" in the project split above.
   - The Uno connects to the hub through a yellow I²C port. Carrier requirement: level shifting on the I²C ports (5 V devices vs the 3.3 V ESP32).
   - Note (corrected 2026-12-22): every kit can upload code over a USB cable, through the 30-pin board's own USB-to-serial chip; live mode over Bluetooth or Wi-Fi is extra.

@@ -22,15 +22,17 @@ Each part is marked:
 - **Choose**: the decisions don't fix the exact model or rating, so the owner picks one of the options.
 - **Not found**: none of the stores checked has it in stock.
 
-## 1. Hub brain (D-004)
+## 1. Hub brain (D-004, D-006)
+
+The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors were dropped on 2026-12-23: the Arduino Nano replaces them (D-006).
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | ESP32 dev board, 30-pin, CP2102, USB-C | 1 | Makers | 325.00 | In stock | https://makerselectronics.com/product/esp32-development-board-wifi-and-blu/ | Found |
-| ATmega328P-PU, DIP-28 (no bootloader) | 1 | Makers | 250.00 | In stock | https://makerselectronics.com/product/atmega328p-pu-avr-microcontroller-ic/ | Found (ElectroHub: 288.00; FUT: 220.00) |
-| 28-pin socket, narrow (0.3″), for the ATmega | 1 | RAM | 3.00 | In stock | https://www.ram-e-shop.com/shop/n14-14-narrow-ic-socket-n14-14-narrow-base-28-pin-5619 | Found. Makers only has the wide (0.6″) socket. FUT has a 28-pin socket (3.00) but doesn't say narrow or wide |
-| Crystal 16.000 MHz, HC-49S | 1 | Makers | 4.00 | In stock | https://makerselectronics.com/product/crystal-16-000mhz-49s-20ppm-20pf-40%cf%89/ | Found |
-| Ceramic capacitor 22 pF 50 V (crystal) | 2 | Makers | 0.75 | In stock | https://makerselectronics.com/product/ceramic-capacitor-22pf-50v/ | Found |
+| Arduino Nano, option A: CH340, USB-C | 1 | ElectroHub | 195.00 | In stock | https://electrohub-eg.com/product/arduino-nano-with-ch340-uploader-usb-type-c/ | Choose (D-006, 2026-12-23: the Nano replaces the DIP chip). The page does not name the chip, so it must be checked to be an ATmega328P with A6 and A7 |
+| Arduino Nano, option B: ATmega328P, CH340G, Micro USB | 1 | Makers | 215.00 | In stock | https://makerselectronics.com/product/arduino-nano-atmega328pu-th-with-ch340g-uploader-micro-usb/ | Choose |
+| Arduino Nano, option C: ATmega328P, CH340G, USB-C | 1 | Makers | 235.00 | In stock | https://makerselectronics.com/product/arduino-nano-atmega328pu-th-ch340g/ | Choose. Also Ampere (235.00) and Free Electronic (235.00) |
+| Female header sockets for the Nano (2 × 15-pin) | 2 | — | — | — | — | To be listed with the schematic |
 
 ## 2. Face module (D-022)
 
