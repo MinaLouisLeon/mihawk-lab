@@ -1,10 +1,10 @@
-# Hub version 2: draft pin map
+# Hub version 2: pin map
 
-Status: draft (2026-12-24), **waiting for the owner's approval** (D-027). Until then the approved map (D-004, D-006) stands. The ports keep their places and jobs. The learner's code uses port names, so it does not change (D-020).
+Status: approved by the owner (2026-12-24) (D-027, D-004). It replaces the first map. The ports keep their places and jobs. The learner's code uses port names, so it does not change (D-020).
 
 ## ESP32 (GPIO numbers)
 
-| Job | Approved map | Version 2 draft |
+| Job | Old map | New map |
 |---|---|---|
 | SPI SCK / MOSI / MISO | 18 / 23 / 19 | 25 / 27 / 16 |
 | Screen CS / DC / backlight | 5 / 27 / 4 | 26 / 5 / 21 |
@@ -23,7 +23,7 @@ Status: draft (2026-12-24), **waiting for the owner's approval** (D-027). Until 
 
 ## Arduino Nano
 
-| Job | Approved map | Version 2 draft |
+| Job | Old map | New map |
 |---|---|---|
 | Port 1 signal 1 / 2 | A0 / D2 | A1 / D2 |
 | Port 2 signal 1 / 2 | A1 / D3 | A3 / D3 |

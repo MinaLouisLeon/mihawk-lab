@@ -9,9 +9,10 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Buy one sample of each main module before the PCB layout, then measure its size and pin positions and check its pin order (D-027, 2026-12-23). Testing uses the owner's own cells, charger and multimeter.
 - [ ] PCB layout: try different versions for the best size and shape, after the schematics are approved. The owner reviews them. First draft drawn (2026-12-23): boards 1 and 2 at 60 × 95 mm, board 3 at 60 × 50 mm, two-sided, picture in `hardware/carrier/preview/pcb-draft.png`. Left: the owner's review, and checking the part sizes in `hardware/part-sizes.md` on the samples (D-027).
 - [ ] Single-layer version (D-027, 2026-12-23): jumper boards under one wide carrier, the modules plugged in on top, and a small top board in the lid (3 buttons, face socket) on a 10-wire cable. The four-board draft is rejected. Layout draft drawn (2026-12-23) in `hardware/carrier/single-layer/`: carrier and one jumper board of 116 × 101 mm, top board 50 × 40 mm. The owner keeps it as version 1 (git tag `hub-wide-v1`) and wants a smaller version 2, with the I²C ports on the right side after the wide port. Left: version 2, the owner's review, the schematic, and the sizes on samples.
-- [ ] Hub version 2 layout (D-027, 2026-12-23): about 120 × 76 × 56 mm, single-layer carrier and lower board with the pins between them in strips, a small top board, the ESP32 antenna in an empty corner, and two 18650 cells in plastic holders with no board or module beside them. Draft drawn (2026-12-24) in `hardware/carrier/single-layer-v2/`: two boards of 70 × 114 mm, all tracks fit, circuit checked in the copper. Left: the owner's review, the schematic, the top board's place, and the part sizes on samples.
-  - [ ] The ESP32 and Nano pins may change to simplify the wiring; the ports keep their places and jobs. Show the owner the new pin map with the layout (D-027, 2026-12-23). Draft map: `hardware/carrier/single-layer-v2/pin-map.md` (2026-12-24). Left: the owner's approval.
-- **Not decided yet:** the fix for the ESP32 antenna in the two-layer draft (it sits above a MINI560 and between ground copper); two-layer or single-layer; for the single-layer version, the carrier size, the number of jumper boards, the cable plug guide and how the cable is held (D-027).
+- [ ] Hub version 2 layout (D-027, 2026-12-23): about 120 × 76 × 56 mm, single-layer carrier and lower board with the pins between them in strips, a small top board, the ESP32 antenna in an empty corner, and two 18650 cells in plastic holders with no board or module beside them. Draft drawn (2026-12-24) in `hardware/carrier/single-layer-v2/`: two boards of 70 × 114 mm, all tracks fit, circuit checked in the copper. Approved by the owner (2026-12-24); this is the version to build. Left: the schematic, the top board's place, and the part sizes on samples.
+  - [x] New ESP32 and Nano pin map to simplify the wiring; the ports keep their places and jobs. Approved by the owner (D-027, D-004, 2026-12-24): `hardware/carrier/single-layer-v2/pin-map.md`.
+  - [ ] Test the screen and microSD speed on the new SPI pins *(verify by testing)* (D-004, 2026-12-24).
+- **Not decided yet:** the exact place of the top board, the cable plug guide and how the cable is held (D-027).
 - [ ] Links X and Y use the same 21 mm pin strip as link Z: 50 pins in total, so two strips per hub (D-027, 2026-12-23). Test that they reach far enough into the sockets on board 1, and that the tall capacitors on board 1 fit under board 2 *(verify by testing)*.
 - [ ] 3D models in Sculta, after the owner approves the PCB layout.
 - **Not decided yet:** who makes the PCB, and how the first prototype is built.
@@ -25,33 +26,33 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons use an ESP32 input-only analog pin.
   - **The ATmega runs:** the 5 V sensor ports, the servo sockets and the Kit 3 speed sensors (hardware interrupts). It also protects the ESP32 from kids' wiring mistakes.
 - [ ] The ESP32 must be able to reprogram the ATmega by ISP, over the shared SPI wires plus one reset pin (D-014 stack 9).
-- [ ] Two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V for ESP32 pin 19; values from the schematic (D-006, 2026-12-23).
+- [ ] Two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V for ESP32 pin 16; values from the schematic (D-006, 2026-12-23).
 - [ ] One 330 Ω resistor on each of the other two update wires (MOSI, SCK), to protect the ESP32 if a new Nano sends 5 V on them (D-006, 2026-12-23).
-- [ ] Test the Nano update: the ESP32 updates it reliably, and the voltage on ESP32 pin 19 stays at or below 3.3 V *(verify by testing)* (D-006).
-- [ ] Check the approved draft pin maps (D-004) against the real board's pinout image and datasheet, before the carrier is designed. Bring any change back to the owner.
+- [ ] Test the Nano update: the ESP32 updates it reliably, and the voltage on ESP32 pin 16 stays at or below 3.3 V *(verify by testing)* (D-006).
+- [ ] Check the approved pin map (D-004, changed 2026-12-24 with hub version 2) against the real board's pinout image and datasheet, before the carrier is designed. Bring any change back to the owner.
   - ESP32:
-    - SPI: SCK 18, MOSI 23, MISO 19.
-    - Screen: CS 5, DC 27, backlight 4.
+    - SPI: SCK 25, MOSI 27, MISO 16.
+    - Screen: CS 26, DC 5, backlight 21.
     - microSD: CS 13.
-    - Wide port: CS 15, DC 14, CS2 16.
-    - ATmega reset: 17.
-    - I²C: SDA 21, SCL 22.
-    - Motors: 25, 26, 32, 33.
+    - Wide port: CS 15, DC 4, CS2 14.
+    - ATmega reset: 32.
+    - I²C: SDA 23, SCL 22.
+    - Motors: A = 33, 17; B = 19, 18.
     - Buzzer: 12.
-    - Hub power check: 35 (input-only) (D-009, 2026-12-23).
+    - Hub power check: 36 (input-only) (D-009, 2026-12-23).
     - Spare: 2.
-    - Inputs: buttons 34, face detect 36, ATmega event 39.
+    - Inputs: buttons 39, face detect 34, ATmega event 35.
     - USB: 1, 3.
   - ATmega328P:
-    - Port signal 1: A0–A3.
+    - Port signal 1: port 1 = A1, port 2 = A3, port 3 = A2, port 4 = A0.
     - Port signal 2: D2 (software PWM), D3, D5, D6.
-    - Port 5: D4, D7.
-    - Servos: D9, D10.
+    - Port 5: D8, D10.
+    - Servos: servo 1 = D4, servo 2 = D7.
     - I²C: A4, A5.
-    - Event line: D8.
+    - Event line: D9.
     - ISP: D11–D13.
     - 16 MHz crystal (on the Nano board).
-    - Battery cells: A6, A7 (D-009).
+    - Battery cells: A7 = the point between the cells, A6 = the total (D-009).
 
 ## 2. Ports and connectors (D-006)
 
@@ -93,8 +94,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Charging happens outside the hub, in an external 2-slot USB Li-ion charger with separate charging per slot. The charger is included in the Core kit. **Not decided yet:** the charger model (owner).
 - [ ] No USB desk power: the hub always runs from its battery. A 1N5817 diode between the 5 V logic line and the ESP32 board's 5 V pin stops the board's USB 5 V from back-feeding the carrier's 5 V rail (D-009, 2026-12-23).
 - [ ] Test the diode: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on *(verify by testing)* (D-009).
-- [ ] Hub power check: two 100 kΩ resistors from the 5 V logic line to ESP32 pin 35, so the ESP32 knows when the hub is switched off and it runs from USB only (D-009, 2026-12-23).
-- [ ] Test the hub power check: with USB connected and the hub off, measure the leakage into the Nano and the voltage on the 5 V line, with the screen and card idle and in use; pin 35 still tells on from off *(verify by testing)* (D-009).
+- [ ] Hub power check: two 100 kΩ resistors from the 5 V logic line to ESP32 pin 36, so the ESP32 knows when the hub is switched off and it runs from USB only (D-009, 2026-12-23).
+- [ ] Test the hub power check: with USB connected and the hub off, measure the leakage into the Nano and the voltage on the 5 V line, with the screen and card idle and in use; pin 36 still tells on from off *(verify by testing)* (D-009).
 - [ ] Built-in safety parts:
   - reverse-battery protection: one SUP75P05-08 MOSFET between the protection module's output and the rest of the hub, plus one resistor (value from the schematic) (D-009, 2026-12-23);
   - a resettable fuse: one RUEF500, 5 A (D-009, 2026-12-23);
@@ -105,7 +106,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] The battery holders physically stop a cell going in backwards, because the MOSFET doesn't protect the protection module or the wires that read each cell (D-009, 2026-12-23). The chosen holder doesn't do this by itself. How it is done: **Not decided yet** (proposed: a 3D-printed ring at the + contact, with button-top cells only).
 - [ ] Test the fuse and the switch: run the hub at full load for a while and measure the battery current; the fuse doesn't cut off and the switch stays cool *(verify by testing)* (D-009).
 - [ ] Test reversed cells: one cell reversed, then both, using a current-limited supply instead of real batteries *(verify by testing)* (D-009).
-- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). These two pins are the only battery reading; ESP32 pin 35 is not used for the battery (D-009, 2026-12-23).
+- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). These two pins are the only battery reading; ESP32 pin 36 is not used for the battery (D-009, 2026-12-23).
 - [ ] No hardware cut-off circuit: the automatic shutdown is done by the firmware (D-009).
 - [ ] Voltage supplies:
   - a 5 V power line for the servos: its own MINI560 fixed 5 V, 5 A module from RAM (D-009, 2026-12-23);
@@ -128,7 +129,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Extension cable: 8 male-to-female ribbon jumper wires, 20 cm, with a 2×4 plug housing at each end (pins at the hub end, holes at the face end).
 - [ ] What holds the face and the cable in place (clips or magnets): **Not decided yet**. Straight or angled headers: **Not decided yet**.
 - [ ] The 8 wires: SCK, MOSI, CS, DC, backlight, detect, power and ground. The screen resets itself on the module when power arrives, so the old RESET wire becomes the detect wire (D-022).
-- [ ] Face detection on ESP32 input pin 36. The face module joins the detect wire to ground (D-022).
+- [ ] Face detection on ESP32 input pin 34. The face module joins the detect wire to ground (D-022).
 - [ ] Automatic power switch on the hub board: the face port gets 3.3 V only while a face is plugged in, after a short delay. Parts: S8550, 2 × 330 Ω, 10 kΩ, 100 µF (D-022, 2026-12-23).
 - [ ] A 100 Ω series protection resistor on each of SCK, MOSI, CS, DC and backlight (D-022).
 - [ ] Test the switch on a breadboard: the screen's current, the voltage lost in the switch, and the length of the delay. Then confirm the part values in the schematic *(verify by testing)*.

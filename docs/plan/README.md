@@ -92,10 +92,10 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 | 5 V logic supply: steady at 6.4 V input, and total current | D-009 | `kit-1/1-hardware.md` |
 | USB back-feed diode: ESP32 board current and voltage | D-009 | `kit-1/1-hardware.md` |
 | Long pins between boards 2 and 3 reach across the gap | D-022 | `kit-1/1-hardware.md` |
-| Hub power check: leakage with USB on and the hub off, and pin 35 reading | D-009 | `kit-1/1-hardware.md` |
+| Hub power check: leakage with USB on and the hub off, and pin 36 reading | D-009 | `kit-1/1-hardware.md` |
 | Servo supply: 5 V at 3 A with 6.4 V input, and heat | D-009 | `kit-1/1-hardware.md` |
 | Fuse and on/off switch: battery current and heat at full load | D-009 | `kit-1/1-hardware.md` |
-| Nano update from the ESP32: reliable, and safe voltage on pin 19 | D-006 | `kit-1/1-hardware.md` |
+| Nano update from the ESP32: reliable, and safe voltage on pin 16 | D-006 | `kit-1/1-hardware.md` |
 | Reversed cells: one, then both, on a current-limited supply | D-009 | `kit-1/1-hardware.md` |
 | Slot load time (about 5–15 s) | D-014 | `kit-1/2-firmware.md` |
 | LovyanGFX licence | D-014 | `kit-1/2-firmware.md` |

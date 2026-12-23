@@ -101,31 +101,32 @@ Brain LOCKED (2026-12-22), option 3 of research/04:
 - Consequence: the PCA9685 stays in Kit 3. The Uno goes in Kit 3 (D-020).
 Draft pin maps APPROVED (2026-12-22). These must be checked against the real board's pinout image and datasheet before the carrier is designed; any change comes back to the owner.
 Checked (2026-12-23): every ESP32 pin below is printed on the board in the Makers product photo. Still to check on a real board.
+Pin map CHANGED (2026-12-24, owner): the hub version 2 map (D-027) replaces the first one. The lists below show the new pins. The old and new pins are side by side in `hardware/carrier/single-layer-v2/pin-map.md`. The learner's code does not change, because it uses port names (D-020).
 - ESP32 30-pin:
-  - Shared SPI bus: SCK 18, MOSI 23, MISO 19.
-  - Screen: CS 5, DC 27, backlight 4.
+  - Shared SPI bus: SCK 25, MOSI 27, MISO 16. These are not the ESP32's native SPI pins: test the screen and microSD speed on samples.
+  - Screen: CS 26, DC 5, backlight 21.
   - microSD: CS 13.
-  - Wide port: CS 15, DC 14, second CS (touch screen) 16.
-  - ATmega reset: 17.
-  - I²C: SDA 21, SCL 22.
-  - MX1508 motor A: 25, 26. Motor B: 32, 33.
+  - Wide port: CS 15, DC 4, second CS (touch screen) 14.
+  - ATmega reset: 32.
+  - I²C: SDA 23, SCL 22.
+  - MX1508 motor A: 33, 17. Motor B: 19, 18.
   - Buzzer: 12. A resistor on the hub board holds this pin low while the ESP32 starts (2026-12-23), because the ESP32 may not start if pin 12 is high. Its value comes from the schematic.
-  - Hub power check: 35 (input-only; 2026-12-23). It watches the hub's 5 V logic line (D-009). It was the battery level, then spare.
+  - Hub power check: 36 (input-only; 2026-12-23). It watches the hub's 5 V logic line (D-009). It was the battery level, then spare.
   - Spare: 2.
-  - Input-only: buttons (resistor ladder) 34, face detect 36, ATmega "new event" line 39.
+  - Input-only: buttons (resistor ladder) 39, face detect 34, ATmega "new event" line 35.
   - USB upload (reserved): 1, 3.
 - ATmega328P (DIP; on the Arduino Nano from 2026-12-23, see D-006 list):
-  - Ports 1–4, signal 1: A0–A3.
+  - Signal 1: port 1 = A1, port 2 = A3, port 3 = A2, port 4 = A0.
   - Port 1, signal 2: D2 (pulse counting; software PWM, since D2 has no hardware PWM).
   - Port 2, signal 2: D3 (pulse counting, PWM).
   - Port 3, signal 2: D5 (PWM). Port 4, signal 2: D6 (PWM).
-  - Port 5: D4, D7 (digital).
-  - Servo sockets: D9, D10.
+  - Port 5: D8, D10 (digital).
+  - Servo sockets: servo 1 = D4, servo 2 = D7.
   - I²C to the ESP32: A4, A5.
-  - "New event" line to the ESP32: D8.
+  - "New event" line to the ESP32: D9.
   - ISP on the shared SPI bus: D11, D12, D13.
   - 16 MHz crystal (same as the Uno; on the Nano board from 2026-12-23).
-  - Battery cells (2026-12-23): A6 and A7, the per-cell reading (D-009).
+  - Battery cells (2026-12-23): A7 = the point between the cells, A6 = the total, the per-cell reading (D-009).
 
 ## D-005: Mechanical construction system
 Status: LOCKED (2026-12-22)
@@ -143,7 +144,7 @@ Decision (locked part):
   - Hub socket: S4B-XH-A-1, side-entry (the cable plugs in from the side), Makers 0.85 EGP, https://makerselectronics.com/product/s4b-xh-a-1-jst-xh-4-pin-header-2-5mm/ . The store's title says "Angle" but its description says "top-entry"; check the photo or ask the store before buying in bulk.
   - Cable: JST XH female to female, 4-pin, 30 cm, 3 A, Makers 8.00 EGP, https://makerselectronics.com/product/jst-xh-female-to-female-data-cable-3/ .
   - Everything that plugs into a port (sensor housings, breakout boards, the Kit 4 power board) uses a matching JST XH 4-pin header. Side- or top-entry there: Not decided yet. Sensor ports supply 5 V. Corrected (2026-12-22): the sensor ports are run by the 5 V ATmega, so no level shifting is needed on them; level shifting is only on the I²C ports (D-020).
-  - Level shifting (2026-12-23): one 4-channel I²C level converter module from FUT (45.00 EGP) between the 3.3 V ESP32 and the 5 V side. Its 4 channels carry I²C SDA, I²C SCL, the "new event" line (Nano D8 to ESP32 39) and the Nano reset (ESP32 17). The Nano and the 2 I²C ports are on the 5 V side; the MPU6050 is on the 3.3 V side. Its pins come loose and are soldered by us (through-hole).
+  - Level shifting (2026-12-23): one 4-channel I²C level converter module from FUT (45.00 EGP) between the 3.3 V ESP32 and the 5 V side. Its 4 channels carry I²C SDA, I²C SCL, the "new event" line (Nano D9 to ESP32 35) and the Nano reset (ESP32 32). The Nano and the 2 I²C ports are on the 5 V side; the MPU6050 is on the 3.3 V side. Its pins come loose and are soldered by us (through-hole).
     - Rejected: RAM level converter, 30.00 (older type, only 2 two-way channels); TXS0108E (can be unreliable on I²C with cables); 2N7000 transistors (some don't switch fully from 3.3 V).
     - Verify on a sample: it has 4 two-way channels. The store text describes the older type, but the photo shows 4.
     - MAX7219 light matrix (2026-12-23): it connects through the sensor ports, not the wide port, because it needs a signal of at least 3.5 V and the sensor ports already work at 5 V. The hub needs no extra part. It uses 3 signals, so it takes two sensor ports through both breakouts (D-020). Not decided yet: how it is controlled and used; discussed when Kit 3 starts.
@@ -163,9 +164,9 @@ Hub port layout LOCKED (2026-12-22):
 - Helper board (2026-12-23): an Arduino Nano (ATmega328P, surface-mount 32-pin package, 5 V, 16 MHz) replaces the DIP chip. It plugs into header sockets on the carrier, so it can still be swapped if a wiring mistake damages it. Reason: the 32-pin chip has two extra analog-only pins, A6 and A7, used for the per-cell battery reading (D-009), so no sensor port loses its analog input. The Nano has the 16 MHz crystal on board.
   - Nano listing (2026-12-23): ElectroHub "Arduino Nano with CH340 Uploader – USB Type-C", 195.00 EGP, https://electrohub-eg.com/product/arduino-nano-with-ch340-uploader-usb-type-c/ . The page does not name the chip: confirm it is an ATmega328P (with A6 and A7) before buying in bulk.
   - Nano USB port (2026-12-23): the case covers it, and it gets no diode, so the Nano keeps a full 5 V and its sensor readings stay accurate. Normal updates come from the ESP32 by ISP. To use the port, first take the Nano out of its socket, so its USB power never reaches the hub's 5 V line.
-  - Update wiring (2026-12-23): two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V before it reaches the ESP32 (pin 19), which is not safe at 5 V. The level converter's 4 channels are all used. The other update wires (MOSI, SCK) each have one 330 Ω resistor between the ESP32 and the Nano (2026-12-23; was a straight connection). They limit the current if a new Nano's test program sends 5 V on these wires. They also weaken the signal slightly, and 3.3 V is just enough for the Nano to read, so the update test below matters. The resistor values come from the schematic.
+  - Update wiring (2026-12-23): two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V before it reaches the ESP32 (pin 16), which is not safe at 5 V. The level converter's 4 channels are all used. The other update wires (MOSI, SCK) each have one 330 Ω resistor between the ESP32 and the Nano (2026-12-23; was a straight connection). They limit the current if a new Nano's test program sends 5 V on these wires. They also weaken the signal slightly, and 3.3 V is just enough for the Nano to read, so the update test below matters. The resistor values come from the schematic.
     - Rejected: a second level converter module (45.00 EGP; costs more and takes more space).
-    - Verify by testing: the ESP32 updates the Nano reliably, and the voltage on ESP32 pin 19 stays at or below 3.3 V.
+    - Verify by testing: the ESP32 updates the Nano reliably, and the voltage on ESP32 pin 16 stays at or below 3.3 V.
   - Not decided yet: the firmware board setting (arduino:avr:nano) and the bootloader.
 - Port identification: colour-coded sockets (e.g. sensor ports blue, I²C ports yellow) with matching colour dots on device housings; icon labels on the case (numbers 1–5, a chain icon for I²C); a wrong-port warning on the hub screen when an expected device is missing or the wrong kind of device is plugged in.
 - In code, learners choose the port number (e.g. "distance on port 2"); simple sensors have no ID chip for auto-detection.
@@ -204,12 +205,12 @@ Locked (2026-12-22):
     - Rejected: 1N5819 (loses slightly more voltage) and SR360 (3 A, bigger; kept as the backup if the ESP32 board needs more current).
     - Verify by testing: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on.
   - Hub switched off while USB is connected (2026-12-23): USB then powers only the ESP32, so the hub detects it and warns the user.
-    - Detection: ESP32 pin 35 watches the hub's 5 V logic line, on the hub side of the 1N5817, through two 100 kΩ resistors (5 V reads as about 2.5 V). 5 V present means the hub is on; no 5 V means the ESP32 runs from USB only.
+    - Detection: ESP32 pin 36 watches the hub's 5 V logic line, on the hub side of the 1N5817, through two 100 kΩ resistors (5 V reads as about 2.5 V). 5 V present means the hub is on; no 5 V means the ESP32 runs from USB only.
     - Firmware, while the hub is off: keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates. Code upload to the ESP32 over USB still works.
     - App warning: "Your hub is switched off. Turn it on to use motors, servos and sensors."
     - Round screen: a "switch me on" picture. Both warnings disappear when the hub is turned on.
     - Limit: firmware can't stop all the leakage into the Nano. The level converter's own resistors leak a little (estimated under 1 mA). The screen and microSD card share the SCK and MOSI wires with the Nano, so while they are in use up to about 8 mA per wire can pass through the 330 Ω resistors (estimate). So the picture is drawn once and then left still, and the card is used as little as possible while the hub is off.
-    - Verify by testing: with USB connected and the hub off, measure the leakage and the voltage on the 5 V line, and check that pin 35 still tells on from off. The switching voltage used in the firmware comes from this test.
+    - Verify by testing: with USB connected and the hub off, measure the leakage and the voltage on the 5 V line, and check that pin 36 still tells on from off. The switching voltage used in the firmware comes from this test.
 - Battery safety extras: a plastic storage case for spare cells and a battery safety card for parents.
 - Built-in safety parts: reverse-battery protection, a resettable fuse, a main on/off switch, a low-battery warning on screen and automatic shutdown before the cells are too empty.
   - Reverse-battery part (2026-12-23): one SUP75P05-08 P-channel MOSFET (55 V, 75 A, through-hole; Makers, 30.00 EGP, https://makerselectronics.com/product/sup75p05-08-p-ch-mosfet-transistor-55v-75a/), between the protection module's output and the rest of the hub. It also needs one resistor, whose value comes from the schematic.
@@ -604,7 +605,7 @@ Locked (2026-12-22):
   - Wires (2026-12-22): SCK, MOSI, CS, DC, backlight, detect, power, ground. The screen resets itself on the module when power arrives (plus a software reset command), so the RESET wire is freed to be the "face plugged in" detect wire.
   - Face detection on a spare ESP32 input pin; the hub reinitialises the screen when the module is plugged back in. Series protection resistors and the automatic power switch below make hot-plugging safe (was power-first contacts, changed 2026-12-23: all the pins of a plain header are the same length).
   - Automatic power switch for the face port (2026-12-23): the hub powers the port only while a face is plugged in.
-    - The face joins the detect wire to ground. On the hub, that turns on an S8550 PNP transistor (through-hole), which feeds 3.3 V to the port after a short delay, and tells the ESP32 (pin 36) that a face is there. No extra ESP32 pin is used.
+    - The face joins the detect wire to ground. On the hub, that turns on an S8550 PNP transistor (through-hole), which feeds 3.3 V to the port after a short delay, and tells the ESP32 (pin 34) that a face is there. No extra ESP32 pin is used.
     - Parts on the hub board: 1 × S8550, 2 × 330 Ω (detect wire to the switch), 1 × 10 kΩ (keeps the switch off with no face), 1 × 100 µF (delay), and 5 × 100 Ω (one in series with each of SCK, MOSI, CS, DC and backlight).
     - The firmware sends nothing to the screen until the face is detected.
     - The values are starting values, confirmed in the schematic. Verify by testing: the screen's current, the voltage lost in the switch, and the length of the delay.
@@ -745,7 +746,7 @@ Locked (2026-12-22):
 2. Schematics: after the list is confirmed, Claude creates the schematics in KiCad. The owner checks and reviews them.
    - Approved (2026-12-23): the owner approved the hub schematic (`hardware/carrier/`) and the face module schematic (`hardware/face-module/`). Still to check on real parts: whether the protection board gives power as soon as the cells go in (D-009), and the module pin orders that were read from store photos. Any change these checks need comes back to the owner.
    - Small parts (2026-12-23): the values in the first draft schematics are approved as starting values (through-hole, all from Makers, about 37 EGP per kit). The list, with links, is in `docs/plan/kit-1/parts.md`, section 5a. If a bench test shows a value must change, it comes back to the owner.
-     - Battery reading: 4 × 100 kΩ. Hub power check on ESP32 pin 35: 2 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
+     - Battery reading: 4 × 100 kΩ. Hub power check on ESP32 pin 36: 2 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
      - Buzzer: S8050, 1N4148, 1 kΩ, and 10 kΩ holding pin 12 low. Nano answer wire: 1.8 kΩ and 3.3 kΩ. Reverse-battery part: 10 kΩ.
      - Capacitors: 1000 µF (servo 5 V), 470 µF (battery line), 470 µF (logic 5 V), 100 µF (ESP32 supply), 100 µF (microSD), 10 µF (3.3 V), and 10 × 100 nF on the hub.
      - Face module: 10 kΩ and 10 µF (screen reset), 10 µF and 100 nF (power).
@@ -779,10 +780,10 @@ Locked (2026-12-22):
        - The two plastic 1-cell battery holders stay (owner, 2026-12-23; D-009). Height stays about 56 mm (estimate). The layout starts only when the owner says so.
        - Version 2 uses single-layer boards (owner, 2026-12-23): the first batch is only 2 or 3 kits, and two-layer fabrication costs much more at that quantity.
        - Pins between the carrier and the lower board (owner, 2026-12-23): grouped in neat strips, not spread out. To check in the layout: whether every pin can be in a strip, and whether all the tracks fit in the EV3 size.
-       - ESP32 and Nano pins may change in version 2 to make the wiring simpler (owner, 2026-12-23), because the library uses port names (D-020). The ports keep their approved places and jobs, and ports 1–4 each keep one analog signal. The new pin map is shown to the owner with the layout. Until then the approved map (D-004, D-006) stands.
-       - Version 2 layout draft drawn (2026-12-24), **not approved yet**, in `hardware/carrier/single-layer-v2/`: carrier and lower board, 70 × 114 mm each, tracks on one side only, with the back-left corner cut away for the ESP32 antenna. All tracks fit. 81 pins join the two boards: 78 sit in strip positions (12 short groups, with gaps), 3 stand alone. The draft pin map is in `pin-map.md` there.
-     - Not decided yet: the carrier size and the single jumper board (both proposed in the draft), the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
-   - Not decided yet: which version is built (two-layer or single-layer).
+       - ESP32 and Nano pins may change in version 2 to make the wiring simpler (owner, 2026-12-23), because the library uses port names (D-020). The ports keep their approved places and jobs, and ports 1–4 each keep one analog signal. The new pin map is shown to the owner with the layout. Approved with the layout (2026-12-24): it replaces the first map (D-004).
+       - Version 2 layout APPROVED (owner, 2026-12-24), with its new pin map, in `hardware/carrier/single-layer-v2/`: carrier and lower board, 70 × 114 mm each, tracks on one side only, with the back-left corner cut away for the ESP32 antenna. All tracks fit. 81 pins join the two boards: 78 sit in strip positions (12 short groups, with gaps), 3 stand alone. The pin map is in `pin-map.md` there.
+     - Not decided yet: the exact place of the top board in version 2, the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
+   - Version to build (owner, 2026-12-24): the single-layer version 2. The two-layer draft and version 1 are kept for reference only.
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
 Not decided yet:
 - Who makes the PCB, and how the first prototype is built.
