@@ -613,7 +613,13 @@ Locked (2026-12-22):
   - 3D-printed version: we create the models. The engineering team that prints them reviews, checks and fixes them, and chooses the printing method and material (e.g. PLA vs PETG).
 - Face module window: 2 mm clear laser-cut acrylic.
 - Kid-friendly details: rounded edges and corners, a recessed power switch, high-contrast colour backgrounds behind the port labels.
-- Layout (hub upright, face docked on the front):
+- Layout, updated (2026-12-23). It replaces the first layout below where they differ:
+  - The face docks on the top, not the front, so the screen is visible while using the buttons. The face cable still lets it be mounted elsewhere.
+  - The motor ports are all on one side and the sensor ports are all on the other side.
+  - The USB-C, on/off switch and microSD openings can move to wherever the boards need them.
+  - The hub can use several PCBs joined with pin headers, to make routing easier.
+  - Not decided yet: the side of the I²C ports and the wide port; the number of boards and what each one holds; which way the screen reads; the names of the 6 sides.
+- Layout, first version (hub upright, face docked on the front):
   - Front: face module socket (or a dust cover).
   - Top: the 3 buttons and the buzzer opening.
   - Left and right sides: 5 sensor ports (blue) and 2 I²C ports (yellow).

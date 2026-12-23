@@ -137,7 +137,13 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] A 3D-printed version: we create the models, and the engineering team reviews them, fixes them and chooses the method and material.
 - [ ] Kid-friendly details: rounded edges and corners, a recessed power switch, and high-contrast colour backgrounds behind the port labels.
 - [ ] The case covers the Nano's USB port (D-006).
-- [ ] Layout, with the hub upright and the face docked on the front:
+- [ ] Layout, updated (D-022, 2026-12-23); it replaces the first layout below where they differ:
+  - the face docks on the top;
+  - all motor ports on one side, all sensor ports on the other side;
+  - the USB-C, on/off switch and microSD openings go where the boards need them;
+  - several PCBs joined with pin headers are allowed;
+  - the side of the I²C and wide ports, the boards and what each holds, which way the screen reads, and the names of the sides: **Not decided yet**.
+- [ ] Layout, first version (hub upright, face docked on the front):
   - **Front:** the face module socket (or the dust cover).
   - **Top:** the 3 buttons and the buzzer opening.
   - **Left and right sides:** the 5 blue sensor ports and the 2 yellow I²C ports.
