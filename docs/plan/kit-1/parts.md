@@ -102,9 +102,9 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| Grove 4-pin socket (HY2.0-4P) on the carrier | 7 (5 sensor + 2 I²C) | — | — | — | — | **Not found** in any store checked |
-| Grove 4-pin socket in each sensor housing | 1 per housing | — | — | — | — | **Not found** |
-| Grove 4-pin cable, both ends Grove | 2 | — | — | — | — | **Not found**: Makers only has a Grove-to-jumper-wire cable (WR-GROVE-2561, 25.00). No other store checked has Grove parts. Makers has a JST PH 2 mm 4-pin housing with wires (PHR-4, 5.00, in stock, https://makerselectronics.com/product/phr-4-jst-ph-housing-4-2mm-20cm-cable/), the same pitch as Grove but not stated as Grove-compatible. RAM and FUT have other 4-pin cables (JST XH 2.54 mm, JST SM 2.54 mm, JST 1.0 mm), which would be a change to D-006 |
+| Port socket: JST XH 4-pin, side-entry, S4B-XH-A-1 | 7 (5 sensor + 2 I²C) | Makers | 0.85 | In stock | https://makerselectronics.com/product/s4b-xh-a-1-jst-xh-4-pin-header-2-5mm/ | Found (owner's choice, D-006 2026-12-23; replaces Grove). The title says "Angle" but the description says "top-entry": check the photo or ask the store before buying in bulk |
+| JST XH 4-pin socket in each sensor housing | 1 per housing | — | — | — | — | Side- or top-entry: **Not decided yet** (D-006) |
+| Port cable: JST XH female to female, 4-pin, 30 cm, 3 A | 2 | Makers | 8.00 | In stock | https://makerselectronics.com/product/jst-xh-female-to-female-data-cable-3/ | Found (owner's choice, D-006 2026-12-23). RAM: 6.50 |
 | Motor socket: JST XH 2-pin header | 2 | Makers | 0.40 | In stock | https://makerselectronics.com/product/b2b-xh-a-jst-xh-2-pin-header-2-5mm/ | Found |
 | Wide expansion port: 10-pin polarised box header (FC10-PCB) | 1 | Makers | 2.00 | In stock | https://makerselectronics.com/product/idc-10-pin-mounting-male/ | Found |
 | Servo sockets (3-pin, in a keyed holder) | 2 | — | — | — | — | To be listed with the schematic (plain pin headers) |
@@ -129,7 +129,6 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 ## Questions for the owner
 
 1. **Not found:**
-   - Grove sockets and cables;
    - the 2-channel line follower;
    - the microSD card.
 

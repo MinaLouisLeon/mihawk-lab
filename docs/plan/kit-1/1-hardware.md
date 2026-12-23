@@ -45,11 +45,11 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 ## 2. Ports and connectors (D-006)
 
-- [ ] **5 sensor ports** (Grove 4-pin, HY2.0-4P: VCC, GND, signal 1, signal 2), at 5 V, on the ATmega:
+- [ ] **5 sensor ports** (JST XH 4-pin, side-entry S4B-XH-A-1: VCC, GND, signal 1, signal 2; was Grove, D-006 2026-12-23), at 5 V, on the ATmega:
   - Ports 1–4: signal 1 is analog or digital; signal 2 is digital with PWM.
   - Ports 1 and 2 can also count fast pulses on signal 2 (hardware interrupts).
   - Port 5 is digital only (no analog), using the ATmega's spare pins.
-- [ ] **2 I²C ports** (Grove 4-pin) on the shared I²C bus, for Kit 3 and Kit 4 I²C devices and the Uno link. They need level shifting (5 V devices vs the 3.3 V ESP32) (D-020).
+- [ ] **2 I²C ports** (JST XH 4-pin, side-entry S4B-XH-A-1) on the shared I²C bus, for Kit 3 and Kit 4 I²C devices and the Uno link. They need level shifting (5 V devices vs the 3.3 V ESP32) (D-020).
 - [ ] **1 wide expansion port** (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the MAX7219, the touch screen and the RC522.
 - [ ] **2 servo sockets** (standard 3-pin, in a keyed holder), on the ATmega.
 - [ ] **2 motor sockets** (JST-XH 2-pin), from the MX1508.
@@ -130,9 +130,9 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 ## 8. Sensor housings and cables (D-006)
 
-- [ ] Each sensor module sits in our own clip-on housing (3D-printed or laser-cut), with a Grove socket built in.
+- [ ] Each sensor module sits in our own clip-on housing (3D-printed or laser-cut), with a JST XH 4-pin socket built in (side- or top-entry: **Not decided yet**).
 - [ ] Kids can open the housing to see the real module (this is used in the "what's inside" lesson, D-018).
-- [ ] 2 × Grove-style 4-pin cables, one per Kit 1 sensor (D-018).
+- [ ] 2 × JST XH 4-pin cables, female to female, 30 cm, one per Kit 1 sensor (D-018, D-006).
 - [ ] No USB-C cable in the kit. The lessons say a data-capable USB-C cable is needed (D-018).
 
 ## 9. Kit 1 contents (D-018, D-009)
@@ -142,7 +142,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] 2 × MG90S servos (metal gears).
 - [ ] HC-SR04 ultrasonic distance sensor (classic 5 V version).
 - [ ] 2-channel line follower (TCRT5000-based). It needs 2 signals, so it fits one sensor port, and connects directly at 5 V with no level shifting (D-018).
-- [ ] 2 × Grove cables, with sensors in clip-on housings.
+- [ ] 2 × JST XH 4-pin cables, with sensors in clip-on housings.
 - [ ] Hybrid base chassis, 2 × 65 mm TT wheels and a ball caster.
 - [ ] 2 × 18650 cells, the external 2-slot charger, the storage case and the battery safety card.
 - [ ] An 8–16 GB microSD card, formatted FAT32.

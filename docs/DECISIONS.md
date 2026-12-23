@@ -136,14 +136,18 @@ Consequences: Printed parts need tight tolerances to fit brick parts. We can't u
 ## D-006: Connector and wiring standard
 Status: LOCKED (2026-12-22). Sensor connector and hub port layout locked below.
 Decision (locked part):
-- Sensor ports use the Grove-style 4-pin connector (HY2.0-4P): VCC, GND, signal 1, signal 2. Sensor ports supply 5 V. Corrected (2026-12-22): the sensor ports are run by the 5 V ATmega, so no level shifting is needed on them; level shifting is only on the I²C ports (D-020).
-- Each sensor module sits in our own clip-on housing (3D printed or laser cut) with a Grove socket built in. Kids can open it in later bands to see the real module.
+- ~~Sensor ports use the Grove-style 4-pin connector (HY2.0-4P).~~ Superseded 2026-12-23: no Egyptian store sells Grove parts.
+- Port connector (2026-12-23): sensor and I²C ports use the JST XH 4-pin connector (2.5 mm pitch, keyed so it only fits one way): VCC, GND, signal 1, signal 2.
+  - Hub socket: S4B-XH-A-1, side-entry (the cable plugs in from the side), Makers 0.85 EGP, https://makerselectronics.com/product/s4b-xh-a-1-jst-xh-4-pin-header-2-5mm/ . The store's title says "Angle" but its description says "top-entry"; check the photo or ask the store before buying in bulk.
+  - Cable: JST XH female to female, 4-pin, 30 cm, 3 A, Makers 8.00 EGP, https://makerselectronics.com/product/jst-xh-female-to-female-data-cable-3/ .
+  - Everything that plugs into a port (sensor housings, breakout boards, the Kit 4 power board) uses a matching JST XH 4-pin header. Side- or top-entry there: Not decided yet. Sensor ports supply 5 V. Corrected (2026-12-22): the sensor ports are run by the 5 V ATmega, so no level shifting is needed on them; level shifting is only on the I²C ports (D-020).
+- Each sensor module sits in our own clip-on housing (3D printed or laser cut) with a JST XH 4-pin socket built in (was Grove, changed 2026-12-23). Kids can open it in later bands to see the real module.
 Hub port layout LOCKED (2026-12-22):
-1. 5 sensor ports (Grove 4-pin, 5 V), on the ATmega:
+1. 5 sensor ports (JST XH 4-pin, 5 V; was Grove), on the ATmega:
    - Ports 1–4: signal 1 is analog or digital; signal 2 is digital with PWM. Ports 1 and 2 can also count fast pulses on signal 2 (hardware interrupts, for the Kit 3 speed sensors).
    - Port 5: digital only (no analog), using the ATmega's spare pins.
    - The ATmega firmware offers software PWM on any port pin, for LEDs.
-2. 2 I²C ports (Grove 4-pin) on the shared I²C bus, for Kit 3 and 4 I²C devices and the Uno link.
+2. 2 I²C ports (JST XH 4-pin; was Grove) on the shared I²C bus, for Kit 3 and 4 I²C devices and the Uno link.
 3. 1 wide expansion port (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the MAX7219, the touch screen and the RC522.
 4. 2 servo sockets (standard 3-pin, in a keyed holder), on the ATmega.
 5. 2 motor sockets (JST-XH 2-pin) from the MX1508. The MX1508 and the buzzer are on the ESP32.
@@ -330,7 +334,7 @@ Locked:
   - Corrected (2026-12-22): the HC-SR04 connects directly to a 5 V sensor port on the ATmega, with no voltage divider or level shifter.
   - Consequence: the 2-channel line follower needs 2 signals, so it fits one 2-signal sensor port. Corrected (2026-12-22): it connects directly to a 5 V sensor port on the ATmega, with no level shifting.
 - No RGB LED module in Kit 1.
-- Ports and cables: Grove-style 4-pin sensor ports, sensors in clip-on housings (see D-006).
+- Ports and cables: JST XH 4-pin sensor ports (was Grove-style, changed 2026-12-23), sensors in clip-on housings (see D-006).
 - Building system: hybrid base chassis with a Technic-compatible grid, laser-cut and 3D-printed (see D-005).
 - Robots for Kit 1 (10 builds, all on the same chassis):
   1. Hello Robot (hub only: faces, sounds, button games)
@@ -361,20 +365,20 @@ Ports and connectors: locked in D-006 (2026-12-22).
 Faces and melodies in the app (2026-12-22):
 - Faces: for ages 6–8 (Kit 1), built-in faces only, with no face editor. The round screen can also show sensor readings and the battery level.
 - Melodies: melody (note) blocks in the block editor, plus a small on-screen piano that records the notes you tap into a melody block.
-Cables (2026-12-22): 2 × Grove 4-pin cables (one per Kit 1 sensor, no spares). No USB-C cable in the kit: schools use their own, and the lessons say a data-capable USB-C cable is needed.
+Cables (2026-12-22): 2 × JST XH 4-pin cables (was Grove, changed 2026-12-23) (one per Kit 1 sensor, no spares). No USB-C cable in the kit: schools use their own, and the lessons say a data-capable USB-C cable is needed.
 
 ## D-019: Kit 2 (Circuits expansion) contents
 Status: LOCKED (2026-12-22)
 Context: Band 2 (ages 9–11). An independent expansion: it needs only the Core (D-017).
 Locked (2026-12-22):
-- Scope, in three stages: (1) electricity without code, on a breadboard with its own battery; (2) circuits controlled by the hub through a Grove-to-breadboard adapter, designed first in the simulator; (3) robot upgrades on a mini breadboard mounted on the chassis grid.
+- Scope, in three stages: (1) electricity without code, on a breadboard with its own battery; (2) circuits controlled by the hub through a port-to-breadboard adapter, designed first in the simulator; (3) robot upgrades on a mini breadboard mounted on the chassis grid.
 - Stage 1 power: a 9 V battery holder (snap clip with switch).
   - Risk: 9 V on the same breadboard as hub signals can damage a 3.3 V or 5 V brain. Lessons and the hardware must keep the 9 V supply away from hub pins (see the breadboard point).
   - LEDs at 9 V need larger resistors (about 470 Ω–1 kΩ) than at 3–5 V.
 - Breadboards: 1 × 400-point (desk) and 1 × 170-point (mounts on the robot's chassis grid).
 - Power on the breadboard: an MB102 power module fed by the 9 V battery holder, giving 5 V or 3.3 V per rail. This keeps raw 9 V off the breadboard and away from hub pins.
 - Wires: a pre-cut solid-core jumper kit (about 140 pieces, colour-coded by length), plus about 20 male–male and 10 male–female Dupont jumpers.
-- Connection to the hub: 2 × our own Grove breakout boards per kit. Each has a Grove socket, a labelled 4-pin breadboard header (5V, GND, S1, S2), series resistors on the signal lines and a resettable fuse on 5 V, so wiring mistakes can't damage the hub.
+- Connection to the hub: 2 × our own breakout boards per kit (Grove changed to JST XH, 2026-12-23). Each has a JST XH 4-pin socket, a labelled 4-pin breadboard header (5V, GND, S1, S2), series resistors on the signal lines and a resettable fuse on 5 V, so wiring mistakes can't damage the hub.
   - Corrected (2026-12-22): the ports are on the 5 V ATmega, so analog signals (0–5 V) are read directly, with no voltage divider or level shifter.
 - Resistors: 220 Ω ×10, 330 Ω ×10, 1 kΩ ×10, 10 kΩ ×10, 100 kΩ ×5.
 - Capacitors (all rated 25 V or more): 100 nF ceramic ×5, 10 µF electrolytic ×2, 100 µF electrolytic ×2, 1000 µF electrolytic ×1.
@@ -454,7 +458,7 @@ Locked (2026-12-22):
   - Engineering: system design, teamwork, planning, presenting.
   - Digital creativity: web creator control panels, games and animations.
 Arduino Uno LOCKED (2026-12-22): Kit 3 includes an Arduino Uno (or clone), programmed over a USB cable, for the breadboard projects and for combined projects with the hub. It goes inside Kit 3, not in the Circuit Basics Pack and not in Kit 2.
-  - Project split (approved 2026-12-22): Uno on the breadboard for projects 1–9 and 13; hub for 10–12 and 17; Uno and hub together (UART or I²C over a Grove port) for 14–16 and 18.
+  - Project split (approved 2026-12-22): Uno on the breadboard for projects 1–9 and 13; hub for 10–12 and 17; Uno and hub together (UART or I²C over a hub port) for 14–16 and 18.
   - Lesson: the hub's plug-in helper board (Arduino Nano) uses the same ATmega328P as the Uno.
   - Link CLARIFIED (2026-12-22): I²C only. The Uno plugs into a yellow I²C port and acts as an I²C device, with the hub in charge. This replaces "UART or I²C" in the project split above.
   - The Uno connects to the hub through a yellow I²C port. Carrier requirement: level shifting on the I²C ports (5 V devices vs the 3.3 V ESP32).
@@ -495,7 +499,7 @@ Locked (2026-12-22):
 - Actuators and outputs: 1 × 2-channel 5 V relay module with optocouplers (switches 5–12 V loads only), 1 × mini submersible pump (3–6 V) with silicone tube, 1 × small 5 V fan, 1 × WS2812B RGB LED ring with 16 LEDs. Door and window movement reuses the Core's 2 MG90S servos (no solenoid locks).
   - Safety rule: electronics stay above and away from water, with a tray under the plant setup.
   - Power (changed 2026-12-22, supersedes "draw from the hub's 5 V supply"): the pump, fan, relay and LED ring use a separate Kit 4 power supply, not the hub. No hub port carries the 5 V power line, so the hub is unchanged.
-    - A Kit 4 power board (our own, like the Kit 2 breakout): battery input, fuse, switch, 5 V outputs for the pump, fan, relay and LED ring, and a Grove socket that joins its ground to the hub's and passes the control signals from a sensor port.
+    - A Kit 4 power board (our own, like the Kit 2 breakout): battery input, fuse, switch, 5 V outputs for the pump, fan, relay and LED ring, and a JST XH 4-pin socket (was Grove) that joins its ground to the hub's and passes the control signals from a sensor port.
     - The battery type is decided when Kit 4 work starts (options discussed: a 9 V battery holder with brightness-limited LED ring, a USB power bank, or a protected 18650). Kit 4 can't assume Kit 2's 9 V battery or MB102 (D-017, D-023).
 - Displays and storage:
   - A microSD card slot built into the hub (carrier requirement for D-004; benefits every kit, e.g. sounds and faces in Kit 1). The card itself moved to the Core kit on 2026-12-22 (D-018), so Kit 4 no longer includes one.
@@ -556,7 +560,7 @@ Context: A separate add-on for owners of Kit 3 or Kit 4 who don't own Kit 2 (D-0
 Decision:
 - 1 × 400-point breadboard.
 - Pre-cut jumper kit, plus 20 male–male and 10 male–female Dupont jumpers.
-- 2 × our protected Grove breakout boards.
+- 2 × our protected breakout boards (JST XH 4-pin; was Grove).
 - Resistors: 220 Ω, 1 kΩ, 10 kΩ (10 each).
 - 11 × 5 mm LEDs: red, yellow and green (3 each), white (2).
 - 4 × push buttons with caps (needed because Kit 3 projects 2 and 3 run on the Uno, which has no hub buttons).

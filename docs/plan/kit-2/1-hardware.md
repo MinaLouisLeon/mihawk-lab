@@ -4,14 +4,14 @@ Kit 2 is the Circuits expansion (ages 9–11). It is an independent expansion th
 
 Scope, in three stages (D-019):
 1. Electricity without code, on a breadboard with its own battery.
-2. Circuits controlled by the hub through a Grove-to-breadboard adapter, designed first in the simulator.
+2. Circuits controlled by the hub through a port-to-breadboard adapter, designed first in the simulator.
 3. Robot upgrades on a mini breadboard mounted on the chassis grid.
 
-## 1. Our own Grove breakout board (D-019)
+## 1. Our own breakout board (D-019; JST XH 4-pin, was Grove, D-006)
 
 - [ ] 2 breakout boards per kit.
 - [ ] Each board has:
-  - a Grove socket;
+  - a JST XH 4-pin socket (side- or top-entry: **Not decided yet**);
   - a labelled 4-pin breadboard header (5V, GND, S1, S2);
   - series resistors on the signal lines;
   - a resettable fuse on 5 V.
@@ -35,7 +35,7 @@ Scope, in three stages (D-019):
   - [ ] a pre-cut solid-core jumper kit (about 140 pieces, colour-coded by length);
   - [ ] about 20 male–male and 10 male–female Dupont jumpers.
 - **Hub connection:**
-  - [ ] 2 × our Grove breakout boards.
+  - [ ] 2 × our breakout boards.
 - **Resistors:**
   - [ ] 220 Ω × 10, 330 Ω × 10, 1 kΩ × 10, 10 kΩ × 10, 100 kΩ × 5.
 - **Capacitors (all rated 25 V or more):**

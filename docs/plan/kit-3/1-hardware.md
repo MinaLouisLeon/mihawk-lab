@@ -65,7 +65,7 @@ A separate add-on for Kit 3 or Kit 4 owners who don't own Kit 2. Kit 2 owners sk
 
 - [ ] 1 × 400-point breadboard.
 - [ ] A pre-cut jumper kit, plus 20 male–male and 10 male–female Dupont jumpers.
-- [ ] 2 × our protected Grove breakout boards.
+- [ ] 2 × our protected breakout boards (JST XH 4-pin, D-006).
 - [ ] Resistors: 220 Ω, 1 kΩ and 10 kΩ (10 each).
 - [ ] 11 × 5 mm LEDs: red, yellow and green (3 each), white (2).
 - [ ] 4 × push buttons with caps (Kit 3 projects 2 and 3 run on the Uno, which has no hub buttons).
