@@ -14,7 +14,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 - [ ] Main board: a classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), from makerselectronics.com, 325 EGP (D-004).
 - [ ] Carrier board: our own open-source carrier, with the ESP32 board plugged into it. The carrier provides the keyed ports, power, buttons and feedback. A fully custom PCB may come later (D-004).
-- [ ] Helper board: an Arduino Nano (ATmega328P, 5 V, 16 MHz), plugged into header sockets on the carrier, so it can be swapped if a wiring mistake damages it (D-006, 2026-12-23; was a DIP chip in a socket). Listing: ElectroHub Nano, CH340, USB-C, 195.00 EGP; confirm the chip is an ATmega328P before buying in bulk. Not decided yet: how its USB port is kept from feeding 5 V into the carrier; the firmware board setting and bootloader. It runs our own fixed firmware, and kids never program it (D-004, D-006).
+- [ ] Helper board: an Arduino Nano (ATmega328P, 5 V, 16 MHz), plugged into header sockets on the carrier, so it can be swapped if a wiring mistake damages it (D-006, 2026-12-23; was a DIP chip in a socket). Listing: ElectroHub Nano, CH340, USB-C, 195.00 EGP; confirm the chip is an ATmega328P before buying in bulk. The case covers its USB port; take the Nano out of its socket before using that port (D-006, 2026-12-23). **Not decided yet:** the firmware board setting and the bootloader.
 - [ ] Job split (D-004):
   - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons and the battery level use ESP32 input-only analog pins.
   - **The ATmega runs:** the 5 V sensor ports, the servo sockets and the Kit 3 speed sensors (hardware interrupts). It also protects the ESP32 from kids' wiring mistakes.
@@ -80,7 +80,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Battery protection on the hub board: each cell watched on its own (over-discharge, short circuit), with no surface-mount parts (D-027). Two 1-cell holders, whose wires give the connection between the two cells (D-009, 2026-12-23), for now: this may change when the 3D case is designed. Which listing: **Not decided yet**. Cell model: chosen by the owner before kit assembly. Part: the Makers BMS 2S 8 A module, 30.00 EGP (B−, BM, B+ to the cells; P+, P− to the hub). Its over-discharge voltage is checked on the bench.
 - [ ] Battery door: a coin-screw door, opened by an adult with a coin or the kit screwdriver.
 - [ ] Charging happens outside the hub, in an external 2-slot USB Li-ion charger with separate charging per slot. The charger is included in the Core kit. **Not decided yet:** the charger model (owner).
-- [ ] No USB desk power: the hub always runs from its battery. The dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate it with a diode or a switch).
+- [ ] No USB desk power: the hub always runs from its battery. A 1N5817 diode between the 5 V logic line and the ESP32 board's 5 V pin stops the board's USB 5 V from back-feeding the carrier's 5 V rail (D-009, 2026-12-23).
+- [ ] Test the diode: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on *(verify by testing)* (D-009).
 - [ ] Built-in safety parts:
   - reverse-battery protection;
   - a resettable fuse;
@@ -124,6 +125,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] A laser-cut version (stacked acrylic or plywood layers).
 - [ ] A 3D-printed version: we create the models, and the engineering team reviews them, fixes them and chooses the method and material.
 - [ ] Kid-friendly details: rounded edges and corners, a recessed power switch, and high-contrast colour backgrounds behind the port labels.
+- [ ] The case covers the Nano's USB port (D-006).
 - [ ] Layout, with the hub upright and the face docked on the front:
   - **Front:** the face module socket (or the dust cover).
   - **Top:** the 3 buttons and the buzzer opening.

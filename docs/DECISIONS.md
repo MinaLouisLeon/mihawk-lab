@@ -159,7 +159,8 @@ Hub port layout LOCKED (2026-12-22):
 - ~~The ATmega328P is the DIP version in a socket, so it can be swapped if a wiring mistake damages it.~~ Superseded 2026-12-23.
 - Helper board (2026-12-23): an Arduino Nano (ATmega328P, surface-mount 32-pin package, 5 V, 16 MHz) replaces the DIP chip. It plugs into header sockets on the carrier, so it can still be swapped if a wiring mistake damages it. Reason: the 32-pin chip has two extra analog-only pins, A6 and A7, used for the per-cell battery reading (D-009), so no sensor port loses its analog input. The Nano has the 16 MHz crystal on board.
   - Nano listing (2026-12-23): ElectroHub "Arduino Nano with CH340 Uploader – USB Type-C", 195.00 EGP, https://electrohub-eg.com/product/arduino-nano-with-ch340-uploader-usb-type-c/ . The page does not name the chip: confirm it is an ATmega328P (with A6 and A7) before buying in bulk.
-  - Not decided yet: how the Nano's own USB port is kept from feeding 5 V into the carrier's 5 V line, and whether that port is covered in the case; the firmware board setting (arduino:avr:nano) and the bootloader.
+  - Nano USB port (2026-12-23): the case covers it, and it gets no diode, so the Nano keeps a full 5 V and its sensor readings stay accurate. Normal updates come from the ESP32 by ISP. To use the port, first take the Nano out of its socket, so its USB power never reaches the hub's 5 V line.
+  - Not decided yet: the firmware board setting (arduino:avr:nano) and the bootloader.
 - Port identification: colour-coded sockets (e.g. sensor ports blue, I²C ports yellow) with matching colour dots on device housings; icon labels on the case (numbers 1–5, a chain icon for I²C); a wrong-port warning on the hub screen when an expected device is missing or the wrong kind of device is plugged in.
 - In code, learners choose the port number (e.g. "distance on port 2"); simple sensors have no ID chip for auto-detection.
 - Port rules: ports 1–4 take every sensor module; the speed sensors need port 1 or 2; port 5 has no analog.
@@ -187,6 +188,9 @@ Locked (2026-12-22):
   - Consequence: a cell outside the hub has no protection of its own, so the storage case and the battery safety card carry that job.
 - An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit (model to be chosen).
 - No USB desk power: the hub always runs from its battery. USB-C is for code upload only. Design note: the dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate with a diode or switch).
+  - USB back-feed part (2026-12-23): one 1N5817 Schottky diode (1 A, through-hole; RAM, 1.00 EGP) between the hub's 5 V logic line and the ESP32 board's 5 V pin.
+    - Rejected: 1N5819 (loses slightly more voltage) and SR360 (3 A, bigger; kept as the backup if the ESP32 board needs more current).
+    - Verify by testing: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on.
 - Battery safety extras: a plastic storage case for spare cells and a battery safety card for parents.
 - Built-in safety parts: reverse-battery protection, a resettable fuse, a main on/off switch, a low-battery warning on screen and automatic shutdown before the cells are too empty.
 - Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protection circuit on the hub board is the last backstop (was: the protected cells' own circuit; changed 2026-12-23). Final values are confirmed by bench testing.
