@@ -473,6 +473,9 @@ Locked (2026-12-22):
   - Editors: our own platform editor (plain-language errors for kids, Serial Monitor and Plotter, linked to blocks and the simulator), and the official Arduino IDE in the final lessons.
   - Path from blocks to code: (1) edit the code behind your blocks, one-way, with a warning; (2) pure code with a block-to-C++ reference card; (3) move a project into the Arduino IDE and install libraries.
   - Hub library in two layers: a friendly layer (e.g. robot.forward(30), face.show(HAPPY), sonar.distance()) and the raw Arduino layer (digitalWrite, analogRead, Servo). Lessons start friendly, then open it up.
+    - Port names (owner, 2026-12-23): learners' code uses port names, never chip pin numbers, in both layers. The raw layer looks like normal Arduino code, for example `digitalWrite(PORT1_A, HIGH)`. The library knows which chip and pin each name means, so a pin change never changes the learner's code. The exact names: Not decided yet (`PORT1_A` is the working example).
+    - Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano, not the ESP32. Verify by testing on the sample boards before the PCB is ordered.
+    - Support for more Arduino libraries on the sensor ports can be added later, through updates of our library and the Nano firmware (owner asked, 2026-12-23). Limit: the Nano's memory and pins.
   - Text code always runs by upload; live mode is for blocks only.
 - Servos and the walking robot:
   - 4 × MG90S in Kit 3 (6 in total with the Core's 2): a walker with arms, or an arm with a gripper.
@@ -776,6 +779,7 @@ Locked (2026-12-22):
        - The two plastic 1-cell battery holders stay (owner, 2026-12-23; D-009). Height stays about 56 mm (estimate). The layout starts only when the owner says so.
        - Version 2 uses single-layer boards (owner, 2026-12-23): the first batch is only 2 or 3 kits, and two-layer fabrication costs much more at that quantity.
        - Pins between the carrier and the lower board (owner, 2026-12-23): grouped in neat strips, not spread out. To check in the layout: whether every pin can be in a strip, and whether all the tracks fit in the EV3 size.
+       - ESP32 and Nano pins may change in version 2 to make the wiring simpler (owner, 2026-12-23), because the library uses port names (D-020). The ports keep their approved places and jobs, and ports 1–4 each keep one analog signal. The new pin map is shown to the owner with the layout. Until then the approved map (D-004, D-006) stands.
      - Not decided yet: the carrier size and the single jumper board (both proposed in the draft), the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
    - Not decided yet: which version is built (two-layer or single-layer).
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).

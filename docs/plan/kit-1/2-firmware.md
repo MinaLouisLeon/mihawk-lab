@@ -97,3 +97,5 @@ Switching back to live mode needs no re-flashing.
 
 - [ ] The hub library that the blocks' generated C++ uses (D-011, D-014 stack 6).
 - [ ] Its friendly layer and raw Arduino layer are locked in D-020. Lessons start with the friendly layer, for example `robot.forward(30)`, `face.show(HAPPY)` and `sonar.distance()`.
+- [ ] Port names in both layers, never chip pin numbers, for example `digitalWrite(PORT1_A, HIGH)` (D-020, 2026-12-23). One table in the library holds the real pins. The exact names: **Not decided yet**.
+- [ ] Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano *(verify by testing on the sample boards, before the PCB is ordered)* (D-020).

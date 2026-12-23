@@ -7,6 +7,7 @@ This step builds on the Kit 1 and Kit 2 firmware.
 - [ ] The hub library in two layers:
   - a **friendly layer**, for example `robot.forward(30)`, `face.show(HAPPY)`, `sonar.distance()`;
   - the **raw Arduino layer**: `digitalWrite`, `analogRead`, `Servo`.
+  - both layers use port names, never chip pin numbers (D-020, 2026-12-23).
 - [ ] Lessons start with the friendly layer, then open it up.
 - [ ] Text code always runs by upload. Live mode is for blocks only.
 
