@@ -751,6 +751,8 @@ Locked (2026-12-22):
      - The links are cut from pin strips already on the parts list. The battery and servo power stay on board 1.
    - Samples first (2026-12-23): the owner buys one sample of each main module before the PCB layout, to measure sizes and pin positions and run the first checks. Samples: ESP32 board, Arduino Nano, protection board, 2 battery holders, one MINI560, level converter, MX1508, MPU6050, microSD module and round screen. For testing, the owner uses their own 18650 cells, charger and multimeter. The cell and charger models for the kits are still open (D-009).
 3. PCB layout: after the schematics are approved, the owner and Claude discuss the layout and try different versions to find the best size and shape. The owner reviews them.
+   - First draft drawn (2026-12-23), **not approved yet**: three two-sided boards, in the approved link pin order. Boards 1 and 2 are 60 × 95 mm, board 3 is 60 × 50 mm. Files: the `.kicad_pcb` in each board folder, picture `hardware/carrier/preview/pcb-draft.png`. The part sizes it uses are in `hardware/part-sizes.md`; several come from store photos and must be checked on the samples before any board is made.
+   - Not decided yet: the pins for links X and Y. The draft assumes the same 21 mm strip as link Z. The three links need 50 pins, so two 40-pin strips instead of one.
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
 Not decided yet:
 - Who makes the PCB, and how the first prototype is built.
