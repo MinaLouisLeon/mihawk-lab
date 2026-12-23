@@ -154,6 +154,7 @@ Hub port layout LOCKED (2026-12-22):
    - The ATmega firmware offers software PWM on any port pin, for LEDs.
 2. 2 I²C ports (JST XH 4-pin; was Grove) on the shared I²C bus, for Kit 3 and 4 I²C devices and the Uno link.
 3. 1 wide expansion port (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the touch screen and the RC522 (the MAX7219 moved to the sensor ports, 2026-12-23).
+   - Pin order (2026-12-23): 1 = 3.3 V, 2 = 5 V, 3 = ground, 4 = ground, 5 = SCK, 6 = MOSI, 7 = MISO, 8 = CS, 9 = DC, 10 = CS2. Every Kit 4 cable and adapter follows it. 3.3 V and 5 V sit side by side, so each cable is checked with a multimeter before use.
 4. 2 servo sockets (standard 3-pin, in a keyed holder), on the ATmega.
 5. 2 motor sockets (JST-XH 2-pin) from the MX1508. The MX1508 and the buzzer are on the ESP32.
 6. USB-C (code upload; battery charging is external, see D-009) and the microSD slot, on the ESP32.

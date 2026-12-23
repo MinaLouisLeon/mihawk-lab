@@ -55,7 +55,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] **2 I²C ports** (JST XH 4-pin, side-entry S4B-XH-A-1) on the shared I²C bus, for Kit 3 and Kit 4 I²C devices and the Uno link. They need level shifting (5 V devices vs the 3.3 V ESP32) (D-020).
 - [ ] Level shifting between the ESP32 (3.3 V) and the 5 V side: one 4-channel converter module from FUT for SDA, SCL, the event line and the Nano reset (D-006, 2026-12-23).
 - [ ] Check on a sample that the converter has 4 two-way channels *(verify by testing)* (D-006).
-- [ ] **1 wide expansion port** (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the touch screen and the RC522. The MAX7219 uses the sensor ports instead (D-006, 2026-12-23).
+- [ ] **1 wide expansion port** (keyed 10-pin, 3.3 V and 5 V) on the ESP32's SPI bus, for the touch screen and the RC522. The MAX7219 uses the sensor ports instead (D-006, 2026-12-23). Pin order: 1 = 3.3 V, 2 = 5 V, 3 = ground, 4 = ground, 5 = SCK, 6 = MOSI, 7 = MISO, 8 = CS, 9 = DC, 10 = CS2 (D-006, 2026-12-23).
 - [ ] **2 servo sockets** (standard 3-pin, in a keyed holder), on the ATmega.
 - [ ] **2 motor sockets** (JST-XH 2-pin), from the MX1508.
 - [ ] **USB-C** (code upload only) and the **microSD slot**, on the ESP32 (D-006, D-009).
