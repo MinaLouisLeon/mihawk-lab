@@ -69,7 +69,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Test that the buzzer plays clear notes and is loud enough through the case opening *(verify by testing)* (D-018).
 - [ ] MPU6050 (GY-521), read by the ESP32 (D-004, D-018). Wire its AD0 pin high so it uses I²C address 0x69, avoiding a clash with the Kit 4 DS3231 at 0x68 (D-021).
 - [ ] MX1508 motor driver, running from the battery (D-018, D-009).
-- [ ] microSD card slot (D-021, D-006).
+- [ ] microSD card slot (D-021, D-006): the small 3.3 V module from FUT, on the 3.3 V line, with its 6-pin header soldered on (D-021, 2026-12-23).
+- [ ] Test the card and the screen together on the shared SPI bus, and check that a child can reach the card through the case slot *(verify by testing)* (D-021).
 
 ## 4. Power (D-009)
 

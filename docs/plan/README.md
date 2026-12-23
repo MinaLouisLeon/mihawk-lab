@@ -87,6 +87,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 | Face power switch: screen current, voltage loss and delay | D-022 | `kit-1/1-hardware.md` |
 | Buzzer: clear notes and loud enough | D-018 | `kit-1/1-hardware.md` |
 | Button caps stay on when pulled | D-018 | `kit-1/1-hardware.md` |
+| microSD card and screen together on the shared SPI bus; card reachable | D-021 | `kit-1/1-hardware.md` |
 | Slot load time (about 5–15 s) | D-014 | `kit-1/2-firmware.md` |
 | LovyanGFX licence | D-014 | `kit-1/2-firmware.md` |
 | Pre-compiled hub core: first upload compiles in seconds | D-014 | `kit-1/3-application.md` |

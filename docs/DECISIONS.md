@@ -512,6 +512,9 @@ Locked (2026-12-22):
     - The battery type is decided when Kit 4 work starts (options discussed: a 9 V battery holder with brightness-limited LED ring, a USB power bank, or a protected 18650). Kit 4 can't assume Kit 2's 9 V battery or MB102 (D-017, D-023).
 - Displays and storage:
   - A microSD card slot built into the hub (carrier requirement for D-004; benefits every kit, e.g. sounds and faces in Kit 1). The card itself moved to the Core kit on 2026-12-22 (D-018), so Kit 4 no longer includes one.
+    - Part (2026-12-23): the small 3.3 V microSD module from FUT (65.00 EGP), powered from the 3.3 V line (D-009). It has no regulator and no level shifter. Its 6-pin header comes loose and is soldered by us (through-hole).
+    - Rejected: the larger 5 V modules (Makers 40.00, RAM 45.00, ElectroHub 60.00). The Makers and RAM pages ask for 4.5–5.5 V, and boards of this design are known to keep holding the shared MISO wire, which the Kit 4 touch screen and RC522 also need.
+    - Verify by testing: the card and the screen work together on the shared SPI bus, and a child can reach the card through the case slot.
   - A DS3231 real-time clock module (I²C, coin-cell backup) so data logs have the correct time without internet.
   - A 2.8″ ILI9341 colour touch screen (SPI) for a smart home control panel.
 - Camera: 1 × ESP32-CAM board (separate device with its own ESP32 and camera, streaming over Wi-Fi; uses no hub pins) with an ESP32-CAM-MB USB adapter for uploading code. No image recognition (no AI). The personal data rules apply: local live view only, nothing recorded unless the learner chooses, nothing sent to the internet.
