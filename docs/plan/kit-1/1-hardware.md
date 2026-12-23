@@ -32,7 +32,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
     - I²C: SDA 21, SCL 22.
     - Motors: 25, 26, 32, 33.
     - Buzzer: 12.
-    - Spare: 2, 35 (input-only).
+    - Hub power check: 35 (input-only) (D-009, 2026-12-23).
+    - Spare: 2.
     - Inputs: buttons 34, face detect 36, ATmega event 39.
     - USB: 1, 3.
   - ATmega328P:
@@ -86,6 +87,8 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Charging happens outside the hub, in an external 2-slot USB Li-ion charger with separate charging per slot. The charger is included in the Core kit. **Not decided yet:** the charger model (owner).
 - [ ] No USB desk power: the hub always runs from its battery. A 1N5817 diode between the 5 V logic line and the ESP32 board's 5 V pin stops the board's USB 5 V from back-feeding the carrier's 5 V rail (D-009, 2026-12-23).
 - [ ] Test the diode: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on *(verify by testing)* (D-009).
+- [ ] Hub power check: two 100 kΩ resistors from the 5 V logic line to ESP32 pin 35, so the ESP32 knows when the hub is switched off and it runs from USB only (D-009, 2026-12-23).
+- [ ] Test the hub power check: with USB connected and the hub off, measure the leakage into the Nano and the voltage on the 5 V line, with the screen and card idle and in use; pin 35 still tells on from off *(verify by testing)* (D-009).
 - [ ] Built-in safety parts:
   - reverse-battery protection: one SUP75P05-08 MOSFET between the protection module's output and the rest of the hub, plus one resistor (value from the schematic) (D-009, 2026-12-23);
   - a resettable fuse: one RUEF500, 5 A (D-009, 2026-12-23);
@@ -96,7 +99,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] The battery holders physically stop a cell going in backwards, because the MOSFET doesn't protect the protection module or the wires that read each cell (D-009, 2026-12-23). The chosen holder doesn't do this by itself. How it is done: **Not decided yet** (proposed: a 3D-printed ring at the + contact, with button-top cells only).
 - [ ] Test the fuse and the switch: run the hub at full load for a while and measure the battery current; the fuse doesn't cut off and the switch stays cool *(verify by testing)* (D-009).
 - [ ] Test reversed cells: one cell reversed, then both, using a current-limited supply instead of real batteries *(verify by testing)* (D-009).
-- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). These two pins are the only battery reading; ESP32 pin 35 is not used (D-009, 2026-12-23).
+- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). These two pins are the only battery reading; ESP32 pin 35 is not used for the battery (D-009, 2026-12-23).
 - [ ] No hardware cut-off circuit: the automatic shutdown is done by the firmware (D-009).
 - [ ] Voltage supplies:
   - a 5 V power line for the servos: its own MINI560 fixed 5 V, 5 A module from RAM (D-009, 2026-12-23);

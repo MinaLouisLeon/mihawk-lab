@@ -125,7 +125,7 @@ Values from the schematics in `hardware/carrier/` and `hardware/face-module/`, a
 | 2.2 kΩ resistor (left button) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-2-2k%cf%89-0-5w-through-hole/ | Found (starting value, D-027 2026-12-23) |
 | 4.7 kΩ resistor (OK button) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-4-7k%cf%89-0-5w-through-hole/ | Found (starting value, D-027 2026-12-23) |
 | 10 kΩ resistor (reverse-battery part, buzzer pin 12, buttons × 2; face reset) | 4 hub + 1 face | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-10k%cf%89-0-5w-through-hol/ | Found (starting value, D-027 2026-12-23) |
-| 100 kΩ resistor (battery reading) | 4 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-100k%cf%89-0-5w-through-hole/ | Found (starting value, D-027 2026-12-23) |
+| 100 kΩ resistor (battery reading × 4, hub power check × 2) | 6 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-100k%cf%89-0-5w-through-hole/ | Found (starting value, D-027 2026-12-23) |
 | 100 nF capacitor | 10 hub + 1 face | Makers | 1.00 | In stock | https://makerselectronics.com/product/polyester-capacitor-100nf-100v-2/ | Found (starting value, D-027 2026-12-23) |
 | 10 µF 25 V capacitor | 1 hub + 2 face | Makers | 0.75 | In stock | https://makerselectronics.com/product/jakec-aluminum-electrolytic-capacitor-10uf-25v-5x11mm/ | Found (starting value, D-027 2026-12-23) |
 | 100 µF 10 V capacitor (ESP32 supply, microSD) | 2 | Makers | 0.50 | In stock | https://makerselectronics.com/product/capacitor-100uf-10v/ | Found (starting value, D-027 2026-12-23) |

@@ -85,6 +85,12 @@ Switching back to live mode needs no re-flashing.
   - at 6.8 V, show a warning on the screen;
   - at 6.4 V, stop the motors and servos, save open files and put the hub into deep sleep;
   - confirm the final values by bench testing.
+- [ ] Hub switched off while USB is connected (D-009, 2026-12-23):
+  - read ESP32 pin 35 at startup and while running; the switching voltage comes from the bench test;
+  - until 5 V is present, keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates;
+  - draw a "switch me on" picture on the round screen once, then leave the shared SPI wires quiet and use the card as little as possible;
+  - tell the app, so it can show its warning;
+  - return to normal when the hub is turned on.
 - [ ] Hub screen messages come from a language file on the card (`/system/lang/en.json`), so a new language needs no firmware change. Use icons wherever possible (D-014 stack 10).
 
 ## 9. Hub library

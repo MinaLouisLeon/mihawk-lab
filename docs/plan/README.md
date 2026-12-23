@@ -91,6 +91,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 | Level converter has 4 two-way channels | D-006 | `kit-1/1-hardware.md` |
 | 5 V logic supply: steady at 6.4 V input, and total current | D-009 | `kit-1/1-hardware.md` |
 | USB back-feed diode: ESP32 board current and voltage | D-009 | `kit-1/1-hardware.md` |
+| Hub power check: leakage with USB on and the hub off, and pin 35 reading | D-009 | `kit-1/1-hardware.md` |
 | Servo supply: 5 V at 3 A with 6.4 V input, and heat | D-009 | `kit-1/1-hardware.md` |
 | Fuse and on/off switch: battery current and heat at full load | D-009 | `kit-1/1-hardware.md` |
 | Nano update from the ESP32: reliable, and safe voltage on pin 19 | D-006 | `kit-1/1-hardware.md` |

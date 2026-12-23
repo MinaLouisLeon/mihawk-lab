@@ -110,7 +110,8 @@ Checked (2026-12-23): every ESP32 pin below is printed on the board in the Maker
   - I²C: SDA 21, SCL 22.
   - MX1508 motor A: 25, 26. Motor B: 32, 33.
   - Buzzer: 12. A resistor on the hub board holds this pin low while the ESP32 starts (2026-12-23), because the ESP32 may not start if pin 12 is high. Its value comes from the schematic.
-  - Spare: 2, and 35 (input-only; was battery level, changed 2026-12-23).
+  - Hub power check: 35 (input-only; 2026-12-23). It watches the hub's 5 V logic line (D-009). It was the battery level, then spare.
+  - Spare: 2.
   - Input-only: buttons (resistor ladder) 34, face detect 36, ATmega "new event" line 39.
   - USB upload (reserved): 1, 3.
 - ATmega328P (DIP; on the Arduino Nano from 2026-12-23, see D-006 list):
@@ -202,6 +203,13 @@ Locked (2026-12-22):
   - USB back-feed part (2026-12-23): one 1N5817 Schottky diode (1 A, through-hole; RAM, 1.00 EGP) between the hub's 5 V logic line and the ESP32 board's 5 V pin.
     - Rejected: 1N5819 (loses slightly more voltage) and SR360 (3 A, bigger; kept as the backup if the ESP32 board needs more current).
     - Verify by testing: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on.
+  - Hub switched off while USB is connected (2026-12-23): USB then powers only the ESP32, so the hub detects it and warns the user.
+    - Detection: ESP32 pin 35 watches the hub's 5 V logic line, on the hub side of the 1N5817, through two 100 kΩ resistors (5 V reads as about 2.5 V). 5 V present means the hub is on; no 5 V means the ESP32 runs from USB only.
+    - Firmware, while the hub is off: keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates. Code upload to the ESP32 over USB still works.
+    - App warning: "Your hub is switched off. Turn it on to use motors, servos and sensors."
+    - Round screen: a "switch me on" picture. Both warnings disappear when the hub is turned on.
+    - Limit: firmware can't stop all the leakage into the Nano. The level converter's own resistors leak a little (estimated under 1 mA). The screen and microSD card share the SCK and MOSI wires with the Nano, so while they are in use up to about 8 mA per wire can pass through the 330 Ω resistors (estimate). So the picture is drawn once and then left still, and the card is used as little as possible while the hub is off.
+    - Verify by testing: with USB connected and the hub off, measure the leakage and the voltage on the 5 V line, and check that pin 35 still tells on from off. The switching voltage used in the firmware comes from this test.
 - Battery safety extras: a plastic storage case for spare cells and a battery safety card for parents.
 - Built-in safety parts: reverse-battery protection, a resettable fuse, a main on/off switch, a low-battery warning on screen and automatic shutdown before the cells are too empty.
   - Reverse-battery part (2026-12-23): one SUP75P05-08 P-channel MOSFET (55 V, 75 A, through-hole; Makers, 30.00 EGP, https://makerselectronics.com/product/sup75p05-08-p-ch-mosfet-transistor-55v-75a/), between the protection module's output and the rest of the hub. It also needs one resistor, whose value comes from the schematic.
@@ -709,7 +717,7 @@ Locked (2026-12-22):
    - No surface-mount parts (2026-12-23): the owner doesn't want any surface-mount (SMD) components; parts soldered on our boards are through-hole. Ready-made modules that already carry SMD parts are fine (2026-12-23): the owner chose the Arduino Nano and a ready-made protection module.
 2. Schematics: after the list is confirmed, Claude creates the schematics in KiCad. The owner checks and reviews them.
    - Small parts (2026-12-23): the values in the first draft schematics are approved as starting values (through-hole, all from Makers, about 37 EGP per kit). The list, with links, is in `docs/plan/kit-1/parts.md`, section 5a. If a bench test shows a value must change, it comes back to the owner.
-     - Battery reading: 4 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
+     - Battery reading: 4 × 100 kΩ. Hub power check on ESP32 pin 35: 2 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
      - Buzzer: S8050, 1N4148, 1 kΩ, and 10 kΩ holding pin 12 low. Nano answer wire: 1.8 kΩ and 3.3 kΩ. Reverse-battery part: 10 kΩ.
      - Capacitors: 1000 µF (servo 5 V), 470 µF (battery line), 470 µF (logic 5 V), 100 µF (ESP32 supply), 100 µF (microSD), 10 µF (3.3 V), and 10 × 100 nF on the hub.
      - Face module: 10 kΩ and 10 µF (screen reset), 10 µF and 100 nF (power).

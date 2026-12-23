@@ -51,6 +51,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - blocks run in the app on JS-Interpreter (Apache-2.0), with block highlighting, pause and step;
   - each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi.
 - [ ] **Upload mode:** blocks generate Arduino C++, which is compiled and saved on the robot. Untethered, fast robots (sumo, line race) use upload mode.
+- [ ] Hub-off warning (D-009, 2026-12-23): when the hub reports that it runs from USB only, show "Your hub is switched off. Turn it on to use motors, servos and sensors." It disappears when the hub is turned on. Uploading code to the ESP32 still works. The text is in the translation files (D-016).
 - [ ] Compiler and upload: arduino-cli (GPL-3.0), a separate program with its source offered. It comes in the compiler pack (D-026) with:
   - the arduino-esp32 and ArduinoCore-avr board files, trimmed to the classic ESP32 and the ATmega328P;
   - esptool and avrdude;
