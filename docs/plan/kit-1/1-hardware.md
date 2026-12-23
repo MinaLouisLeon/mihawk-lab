@@ -142,7 +142,10 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - all motor ports on one side, all sensor ports on the other side;
   - the USB-C, on/off switch and microSD openings go where the boards need them;
   - several PCBs joined with pin headers are allowed;
-  - the side of the I²C and wide ports, the boards and what each holds, which way the screen reads, and the names of the sides: **Not decided yet**.
+  - three stacked boards: 1 power and ports, 2 brains, 3 face and buttons;
+  - LEFT: 5 sensor and 2 I²C ports. RIGHT: 2 motor ports, 2 servo ports, wide port. BACK: USB-C, microSD, on/off switch. TOP: face, buttons, buzzer. BOTTOM: battery door. FRONT: empty. LEFT and RIGHT are the robot's own;
+  - which way the screen reads, the long pin headers between boards 2 and 3, and the side-entry motor, servo and wide port connectors: **Not decided yet**.
+- [ ] Split the approved schematic over the three boards and add the board-to-board pin headers. The owner reviews it (D-022, D-027).
 - [ ] Layout, first version (hub upright, face docked on the front):
   - **Front:** the face module socket (or the dust cover).
   - **Top:** the 3 buttons and the buzzer opening.

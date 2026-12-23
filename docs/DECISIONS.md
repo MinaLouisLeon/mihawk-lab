@@ -618,7 +618,15 @@ Locked (2026-12-22):
   - The motor ports are all on one side and the sensor ports are all on the other side.
   - The USB-C, on/off switch and microSD openings can move to wherever the boards need them.
   - The hub can use several PCBs joined with pin headers, to make routing easier.
-  - Not decided yet: the side of the I²C ports and the wide port; the number of boards and what each one holds; which way the screen reads; the names of the 6 sides.
+  - Version A chosen (2026-12-23), three stacked boards and these sides. LEFT and RIGHT are the robot's own, looking the way it drives (FRONT).
+    - Board 1, power and ports (above the batteries): the 12 ports, both 5 V supplies, the motor driver, the fuse and the power parts.
+    - Board 2, brains: ESP32, Nano, microSD, motion sensor, level converter.
+    - Board 3, face and buttons: face socket, 3 buttons, buzzer opening.
+    - LEFT: 5 sensor ports and 2 I²C ports. RIGHT: 2 motor ports, 2 servo ports and the wide port. BACK: USB-C, microSD, on/off switch. TOP: face, buttons, buzzer. BOTTOM: battery door. FRONT: empty.
+    - Estimated hub size 101 × 65 × 62 mm without the face, from a rough fit check. Confirm it with the real samples.
+    - The preview images are in `hardware/case/preview/`.
+    - Rejected: version B (I²C ports on the right), 8 mm shorter but much tighter.
+  - Not decided yet: which way the screen reads; the long pin headers between boards 2 and 3 (a gap of about 16 mm); side-entry versions of the motor, servo and wide port connectors (the listed B2B-XH-A motor socket is top-entry).
 - Layout, first version (hub upright, face docked on the front):
   - Front: face module socket (or a dust cover).
   - Top: the 3 buttons and the buzzer opening.
