@@ -722,6 +722,7 @@ Locked (2026-12-22):
      - Buzzer: S8050, 1N4148, 1 kΩ, and 10 kΩ holding pin 12 low. Nano answer wire: 1.8 kΩ and 3.3 kΩ. Reverse-battery part: 10 kΩ.
      - Capacitors: 1000 µF (servo 5 V), 470 µF (battery line), 470 µF (logic 5 V), 100 µF (ESP32 supply), 100 µF (microSD), 10 µF (3.3 V), and 10 × 100 nF on the hub.
      - Face module: 10 kΩ and 10 µF (screen reset), 10 µF and 100 nF (power).
+   - Samples first (2026-12-23): the owner buys one sample of each main module before the PCB layout, to measure sizes and pin positions and run the first checks. Samples: ESP32 board, Arduino Nano, protection board, 2 battery holders, one MINI560, level converter, MX1508, MPU6050, microSD module and round screen. The test cells and the charger: Not decided yet.
 3. PCB layout: after the schematics are approved, the owner and Claude discuss the layout and try different versions to find the best size and shape. The owner reviews them.
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
 Not decided yet:
