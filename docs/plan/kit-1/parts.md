@@ -30,8 +30,8 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 |---|---|---|---|---|---|---|
 | ESP32 dev board, 30-pin, CP2102, USB-C | 1 | Makers | 325.00 | In stock | https://makerselectronics.com/product/esp32-development-board-wifi-and-blu/ | Found |
 | Arduino Nano, CH340, USB-C | 1 | ElectroHub | 195.00 | In stock | https://electrohub-eg.com/product/arduino-nano-with-ch340-uploader-usb-type-c/ | Found (owner's choice, D-006 2026-12-23). The page does not name the chip: confirm it is an ATmega328P with A6 and A7 before buying in bulk |
-| Nano update wire: resistors that lower 5 V to 3.3 V | 2 | — | — | — | — | Listed in section 5a (draft) (D-006, 2026-12-23) |
-| Female header sockets for the Nano (2 × 15-pin) | 2 | — | — | — | — | Listed in section 5a (draft) |
+| Nano update wire: resistors that lower 5 V to 3.3 V | 2 | — | — | — | — | Listed in section 5a (D-006, 2026-12-23) |
+| Female header sockets for the Nano (2 × 15-pin) | 2 | — | — | — | — | Listed in section 5a |
 
 ## 2. Face module (D-022)
 
@@ -57,7 +57,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | MX1508 dual motor driver module | 1 | Makers | 45.00 | In stock | https://makerselectronics.com/product/mx1508-dual-channel-dc-motor-driver/ | Found |
 | microSD slot: small 3.3 V SPI module, 6-pin header included (not soldered) | 1 | FUT | 65.00 | In stock | https://store.fut-electronics.com/products/micro-sd-card-module-3-3v-spi-interface | Found (owner's choice, D-021 2026-12-23) |
 | Buzzer: passive, 5 V, 12 mm, on a short wire with a 4-pin plug | 1 | Makers | 15.00 | In stock | https://makerselectronics.com/product/passive-buzzer-for-pc-motherboard-5v/ | Found (owner's choice, D-018 2026-12-23). Its driver transistor and small parts are listed with the schematic |
-| Buzzer pin: resistor that holds ESP32 pin 12 low at start-up | 1 | — | — | — | — | Listed in section 5a (draft) (D-004, 2026-12-23) |
+| Buzzer pin: resistor that holds ESP32 pin 12 low at start-up | 1 | — | — | — | — | Listed in section 5a (D-004, 2026-12-23) |
 | Hub button: OMRON tactile, 12 × 12 × 7.3 mm, 4-pin, through-hole, square top | 3 | Makers | 3.50 | In stock | https://makerselectronics.com/product/omron-tact-button-switch-12x12x7-3mm/ | Found (owner's choice, D-018 2026-12-23). |
 | Hub button cap: round, 13 mm, snap-on, for a square top | 3 of a 5-pack | Makers | 5.00 per pack | In stock | https://makerselectronics.com/product/push-button-cap-for-square-top-5-pcs/ | Found (owner's choice, D-018 2026-12-23). 3 packs cover 5 kits. Colours: **Not decided yet** |
 
@@ -109,33 +109,33 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 | Port cable: JST XH female to female, 4-pin, 30 cm, 3 A | 2 | Makers | 8.00 | In stock | https://makerselectronics.com/product/jst-xh-female-to-female-data-cable-3/ | Found (owner's choice, D-006 2026-12-23). RAM: 6.50 |
 | Motor socket: JST XH 2-pin header | 2 | Makers | 0.40 | In stock | https://makerselectronics.com/product/b2b-xh-a-jst-xh-2-pin-header-2-5mm/ | Found |
 | Wide expansion port: 10-pin polarised box header (FC10-PCB) | 1 | Makers | 2.00 | In stock | https://makerselectronics.com/product/idc-10-pin-mounting-male/ | Found |
-| Servo sockets (3-pin, in a keyed holder) | 2 | — | — | — | — | Listed in section 5a (draft) (plain pin headers) |
+| Servo sockets (3-pin, in a keyed holder) | 2 | — | — | — | — | Listed in section 5a (plain pin headers) |
 | Level converter module, 4-channel, 3.3 V / 5 V, two-way | 1 | FUT | 45.00 | In stock | https://store.fut-electronics.com/products/logic-level-converter-1 | Found (owner's choice, D-006 2026-12-23). For SDA, SCL, the event line and the Nano reset. Confirm the 4 two-way channels on a sample before buying in bulk |
 
-## 5a. Small parts from the draft schematic
+## 5a. Small parts from the schematic
 
-Draft values from `hardware/carrier/` and `hardware/face-module/` (2026-12-23), waiting for the owner's review. The face port's own small parts are in section 2.
+Values from the schematics in `hardware/carrier/` and `hardware/face-module/`, approved as starting values (D-027, 2026-12-23). Bench tests confirm them. The face port's own small parts are in section 2.
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | 330 Ω resistor (Nano update wires) | 2 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-330%cf%89-0-5w-through-hol/ | Found (owner's choice, D-006 2026-12-23) |
-| 1 kΩ resistor (buzzer driver) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-1k%cf%89-0-5w-through-hole/ | Draft: waits for the schematic review |
-| 1.8 kΩ resistor (Nano answer wire) | 1 | Makers | 0.15 | In stock | https://makerselectronics.com/product/carbon-resistor1-8k%cf%89-0-25w-through-hole/ | Draft: waits for the schematic review |
-| 3.3 kΩ resistor (Nano answer wire) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-3-3k%cf%89-0-5w-through-ho/ | Draft: waits for the schematic review |
-| 2.2 kΩ resistor (left button) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-2-2k%cf%89-0-5w-through-hole/ | Draft: waits for the schematic review |
-| 4.7 kΩ resistor (OK button) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-4-7k%cf%89-0-5w-through-hole/ | Draft: waits for the schematic review |
-| 10 kΩ resistor (reverse-battery part, buzzer pin 12, buttons × 2; face reset) | 4 hub + 1 face | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-10k%cf%89-0-5w-through-hol/ | Draft: waits for the schematic review |
-| 100 kΩ resistor (battery reading) | 4 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-100k%cf%89-0-5w-through-hole/ | Draft: waits for the schematic review |
-| 100 nF capacitor | 10 hub + 1 face | Makers | 1.00 | In stock | https://makerselectronics.com/product/polyester-capacitor-100nf-100v-2/ | Draft: waits for the schematic review |
-| 10 µF 25 V capacitor | 1 hub + 2 face | Makers | 0.75 | In stock | https://makerselectronics.com/product/jakec-aluminum-electrolytic-capacitor-10uf-25v-5x11mm/ | Draft: waits for the schematic review |
-| 100 µF 10 V capacitor (ESP32 supply, microSD) | 2 | Makers | 0.50 | In stock | https://makerselectronics.com/product/capacitor-100uf-10v/ | Draft: waits for the schematic review |
-| 470 µF 16 V capacitor (battery line) | 1 | Makers | 1.50 | In stock | https://makerselectronics.com/product/capacitor-470uf-16v-10x18mm/ | Draft: waits for the schematic review |
-| 470 µF 10 V capacitor (5 V logic) | 1 | Makers | 1.00 | In stock | https://makerselectronics.com/product/capacitor-470uf-10v-611mm/ | Draft: waits for the schematic review |
-| 1000 µF 10 V capacitor (5 V servos) | 1 | Makers | 1.50 | In stock | https://makerselectronics.com/product/samwha-aluminum-electrolytic-capacitor-1000uf-10v-8x12-5mm-made-in-korea/ | Draft: waits for the schematic review |
-| S8050 NPN transistor (buzzer driver) | 1 | Makers | 1.25 | In stock | https://makerselectronics.com/product/s8050-npn-transistor-25v-625mw-500ma-to-92/ | Draft: waits for the schematic review |
-| 1N4148 diode (buzzer driver) | 1 | Makers | 0.50 | In stock | https://makerselectronics.com/product/1n4148-fast-switching-diode-100v-200ma-do-35/ | Draft: waits for the schematic review |
-| Female header strip, 40-pin (ESP32 and Nano sockets, 4 × 15 pins) | 2 | Makers | 5.00 | In stock | https://makerselectronics.com/product/pin-headers-female-2-54mm-40-pin/ | Draft: waits for the schematic review |
-| Male header strip, 40-pin (2 servo sockets, buzzer) | 1 (10 pins used) | Makers | 3.50 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-strai/ | Draft: waits for the schematic review |
+| 1 kΩ resistor (buzzer driver) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-1k%cf%89-0-5w-through-hole/ | Found (starting value, D-027 2026-12-23) |
+| 1.8 kΩ resistor (Nano answer wire) | 1 | Makers | 0.15 | In stock | https://makerselectronics.com/product/carbon-resistor1-8k%cf%89-0-25w-through-hole/ | Found (starting value, D-027 2026-12-23) |
+| 3.3 kΩ resistor (Nano answer wire) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-3-3k%cf%89-0-5w-through-ho/ | Found (starting value, D-027 2026-12-23) |
+| 2.2 kΩ resistor (left button) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-2-2k%cf%89-0-5w-through-hole/ | Found (starting value, D-027 2026-12-23) |
+| 4.7 kΩ resistor (OK button) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-4-7k%cf%89-0-5w-through-hole/ | Found (starting value, D-027 2026-12-23) |
+| 10 kΩ resistor (reverse-battery part, buzzer pin 12, buttons × 2; face reset) | 4 hub + 1 face | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-10k%cf%89-0-5w-through-hol/ | Found (starting value, D-027 2026-12-23) |
+| 100 kΩ resistor (battery reading) | 4 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-100k%cf%89-0-5w-through-hole/ | Found (starting value, D-027 2026-12-23) |
+| 100 nF capacitor | 10 hub + 1 face | Makers | 1.00 | In stock | https://makerselectronics.com/product/polyester-capacitor-100nf-100v-2/ | Found (starting value, D-027 2026-12-23) |
+| 10 µF 25 V capacitor | 1 hub + 2 face | Makers | 0.75 | In stock | https://makerselectronics.com/product/jakec-aluminum-electrolytic-capacitor-10uf-25v-5x11mm/ | Found (starting value, D-027 2026-12-23) |
+| 100 µF 10 V capacitor (ESP32 supply, microSD) | 2 | Makers | 0.50 | In stock | https://makerselectronics.com/product/capacitor-100uf-10v/ | Found (starting value, D-027 2026-12-23) |
+| 470 µF 16 V capacitor (battery line) | 1 | Makers | 1.50 | In stock | https://makerselectronics.com/product/capacitor-470uf-16v-10x18mm/ | Found (starting value, D-027 2026-12-23) |
+| 470 µF 10 V capacitor (5 V logic) | 1 | Makers | 1.00 | In stock | https://makerselectronics.com/product/capacitor-470uf-10v-611mm/ | Found (starting value, D-027 2026-12-23) |
+| 1000 µF 10 V capacitor (5 V servos) | 1 | Makers | 1.50 | In stock | https://makerselectronics.com/product/samwha-aluminum-electrolytic-capacitor-1000uf-10v-8x12-5mm-made-in-korea/ | Found (starting value, D-027 2026-12-23) |
+| S8050 NPN transistor (buzzer driver) | 1 | Makers | 1.25 | In stock | https://makerselectronics.com/product/s8050-npn-transistor-25v-625mw-500ma-to-92/ | Found (starting value, D-027 2026-12-23) |
+| 1N4148 diode (buzzer driver) | 1 | Makers | 0.50 | In stock | https://makerselectronics.com/product/1n4148-fast-switching-diode-100v-200ma-do-35/ | Found (starting value, D-027 2026-12-23) |
+| Female header strip, 40-pin (ESP32 and Nano sockets, 4 × 15 pins) | 2 | Makers | 5.00 | In stock | https://makerselectronics.com/product/pin-headers-female-2-54mm-40-pin/ | Found (starting value, D-027 2026-12-23) |
+| Male header strip, 40-pin (2 servo sockets, buzzer) | 1 (10 pins used) | Makers | 3.50 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-strai/ | Found (starting value, D-027 2026-12-23) |
 
 ## 6. Kit contents (D-018)
 

@@ -708,6 +708,11 @@ Locked (2026-12-22):
    - Face window acrylic (2026-12-23): the owner sources the 2 mm clear acrylic for the face window from a shop they know, so it is not searched in the stores.
    - No surface-mount parts (2026-12-23): the owner doesn't want any surface-mount (SMD) components; parts soldered on our boards are through-hole. Ready-made modules that already carry SMD parts are fine (2026-12-23): the owner chose the Arduino Nano and a ready-made protection module.
 2. Schematics: after the list is confirmed, Claude creates the schematics in KiCad. The owner checks and reviews them.
+   - Small parts (2026-12-23): the values in the first draft schematics are approved as starting values (through-hole, all from Makers, about 37 EGP per kit). The list, with links, is in `docs/plan/kit-1/parts.md`, section 5a. If a bench test shows a value must change, it comes back to the owner.
+     - Battery reading: 4 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
+     - Buzzer: S8050, 1N4148, 1 kΩ, and 10 kΩ holding pin 12 low. Nano answer wire: 1.8 kΩ and 3.3 kΩ. Reverse-battery part: 10 kΩ.
+     - Capacitors: 1000 µF (servo 5 V), 470 µF (battery line), 470 µF (logic 5 V), 100 µF (ESP32 supply), 100 µF (microSD), 10 µF (3.3 V), and 10 × 100 nF on the hub.
+     - Face module: 10 kΩ and 10 µF (screen reset), 10 µF and 100 nF (power).
 3. PCB layout: after the schematics are approved, the owner and Claude discuss the layout and try different versions to find the best size and shape. The owner reviews them.
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
 Not decided yet:
