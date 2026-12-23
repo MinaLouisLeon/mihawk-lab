@@ -331,7 +331,7 @@ Locked:
 - Battery: 2 × 18650 (2S), charged outside the hub in a separate charger (see D-009; the in-hub charger was dropped on 2026-12-22).
 - Servos: 2 × MG90S (metal gears).
 - Sensors: HC-SR04 ultrasonic distance sensor (classic 5 V version) and a line sensor.
-  - Line sensor (2026-12-23): one 1-channel TCRT5000 line sensor, replacing the 2-channel line follower (no Egyptian store sells a 2-channel module). The robot follows the edge of the line (edge following). It uses one signal of its sensor port. Which listing: Not decided yet. Later kits may add a 2- or 3-sensor line follower; which kit: Not decided yet.
+  - Line sensor (2026-12-23): one 1-channel TCRT5000 line sensor, replacing the 2-channel line follower (no Egyptian store sells a 2-channel module). The robot follows the edge of the line (edge following). It uses one signal of its sensor port. Listing (2026-12-23): Makers "TCRT5000 Tracking Line Follower Sensor", 30.00 EGP, https://makerselectronics.com/product/tcrt5000-ir-line-follower-sensor/ (digital output, LM393 comparator, multi-turn sensitivity knob, 3.3–5 V, board 3.2 × 1.4 cm). Later kits may add a 2- or 3-sensor line follower; which kit: Not decided yet.
   - Corrected (2026-12-22): the HC-SR04 connects directly to a 5 V sensor port on the ATmega, with no voltage divider or level shifter.
   - ~~Consequence: the 2-channel line follower needs 2 signals, so it fits one 2-signal sensor port.~~ (2-channel dropped 2026-12-23.) Corrected (2026-12-22): it connects directly to a 5 V sensor port on the ATmega, with no level shifting.
 - No RGB LED module in Kit 1.
