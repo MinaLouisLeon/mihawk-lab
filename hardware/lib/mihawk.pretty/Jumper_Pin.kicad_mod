@@ -1,0 +1,6 @@
+(footprint "Jumper_Pin" (version 20241229) (generator "mihawk") (layer "F.Cu") (descr "Single straight pin between the carrier and the jumper board") (attr through_hole)
+(property "Reference" "REF**" (at 0 -1.9 0) (layer "F.SilkS") (hide yes) (uuid "3371c134-7095-5d35-b20a-13208ec18277") (effects (font (size 0.7 0.7) (thickness 0.12))))
+(property "Value" "Jumper_Pin" (at 0 1.9 0) (layer "F.Fab") (hide yes) (uuid "508922b2-09e8-5097-8625-fe70d20e81e2") (effects (font (size 0.7 0.7) (thickness 0.12))))
+(fp_rect (start -1.27 -1.27) (end 1.27 1.27) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "4ba11d2a-503a-5986-b596-c9dee3fc75a4"))
+(pad "1" thru_hole circle (at 0 0) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "1e0a16e2-d5a2-5d2d-8257-72e1f9444d93"))
+)

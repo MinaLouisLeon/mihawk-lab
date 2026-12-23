@@ -140,7 +140,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.2,
+        "min_clearance": 0.28,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 0.4,
         "min_groove_width": 0.0,
@@ -153,7 +153,7 @@
         "min_text_height": 0.8,
         "min_text_thickness": 0.08,
         "min_through_hole_diameter": 0.3,
-        "min_track_width": 0.34,
+        "min_track_width": 0.39,
         "min_via_annular_width": 0.1,
         "min_via_diameter": 0.5,
         "solder_mask_to_copper_clearance": 0.0,
@@ -267,7 +267,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "single-4-face.kicad_pro",
+    "filename": "wide-3-top-board.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -316,8 +316,8 @@
     "legacy_lib_list": [],
     "top_level_sheets": [
       {
-        "filename": "single-4-face.kicad_sch",
-        "name": "single-4-face",
+        "filename": "wide-3-top-board.kicad_sch",
+        "name": "wide-3-top-board",
         "uuid": "00000000-0000-0000-0000-000000000000"
       }
     ]

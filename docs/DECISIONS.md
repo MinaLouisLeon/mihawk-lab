@@ -754,8 +754,20 @@ Locked (2026-12-22):
    - First draft drawn (2026-12-23), **not approved yet**: three two-sided boards, in the approved link pin order. Boards 1 and 2 are 60 × 95 mm, board 3 is 60 × 50 mm. Files: the `.kicad_pcb` in each board folder, picture `hardware/carrier/preview/pcb-draft.png`. The part sizes it uses are in `hardware/part-sizes.md`; several come from store photos and must be checked on the samples before any board is made.
    - Pins for links X and Y (2026-12-23): approved, the same 21 mm strip as link Z (D-022). The three links need 50 pins, so two 40-pin strips per hub instead of one.
    - Two-layer draft kept for now (2026-12-23): the owner checks it later in KiCad. Meanwhile a single-layer version is explored, and it may use more than three boards.
-   - Single-layer draft drawn (2026-12-23), **not approved yet**: four boards, 60 × 95 mm each, copper on one side, no wire bridges. Files and details: `hardware/carrier/single-layer/`.
-   - Not decided yet: which version is built (two-layer or single-layer), and whether the new ESP32 and Nano pin map, the single-row strips between boards and the new port order that the single-layer version needs are accepted.
+   - Four-board single-layer draft (2026-12-23): **rejected** by the owner. The hub is too tall seen from the front and back, and the order of the left ports is not accepted. Its new pin map is not used; the approved map (D-004) stays.
+   - New single-layer design (2026-12-23, the owner's idea, approved to start). From bottom to top:
+     - Batteries.
+     - Jumper boards: one or more small single-layer boards under the carrier, with only tracks and pins. They act as jumper wires where tracks have to cross.
+     - Carrier: one wider single-layer board with all the components, the ports, and pin headers for the ready-made modules.
+     - The ready-made modules (ESP32, Nano and the others), plugged in on top of the carrier.
+     - Top board: a small single-layer board fixed inside the lid, with the 3 buttons, their resistors and the 2×4 face socket. A 10-wire cable joins it to the carrier: soldered at the top board, with a plug onto a 2×5 pin header on the carrier (8 face wires, 1 wire for the buttons, 1 second ground).
+     - Left ports in order: sensor 1, 2, 3, 4, 5, then I²C 1, I²C 2. The other sides keep their jobs from version A (D-022).
+     - An insulating sheet goes between the jumper boards and the batteries.
+     - Rejected: the face socket and buttons on the carrier (a raised socket and printed button extenders), a face cable fixed in a printed pocket, and a top board on stacked pins.
+     - Draft drawn (2026-12-23), **not approved yet**: carrier 116 × 101 mm, one jumper board of the same size with 89 pins, top board 50 × 40 mm. Approved pin map unchanged. Estimated hub size 122 × 107 × 52 mm without the face. Files and pictures: `hardware/carrier/single-layer/`.
+     - The number of jumper links is not a concern, because the jumper board carries them (owner, 2026-12-23).
+     - Not decided yet: the carrier size and the single jumper board (both proposed in the draft), the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
+   - Not decided yet: which version is built (two-layer or single-layer).
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
 Not decided yet:
 - Who makes the PCB, and how the first prototype is built.
