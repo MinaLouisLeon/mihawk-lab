@@ -77,7 +77,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 ## 4. Power (D-009)
 
 - [ ] 2 × ordinary (unprotected) 18650 cells in series (2S) (D-009, 2026-12-23).
-- [ ] Battery protection on the hub board: each cell watched on its own (over-discharge, short circuit), with no surface-mount parts (D-027). Two 1-cell holders, whose wires give the connection between the two cells (D-009, 2026-12-23), for now: this may change when the 3D case is designed. Which listing: **Not decided yet**. Cell model: chosen by the owner before kit assembly. Part: the Makers BMS 2S 8 A module, 30.00 EGP (B−, BM, B+ to the cells; P+, P− to the hub). Its over-discharge voltage is checked on the bench.
+- [ ] Battery protection on the hub board: each cell watched on its own (over-discharge, short circuit), with no surface-mount parts (D-027). Two 1-cell holders, whose wires give the connection between the two cells (D-009, 2026-12-23), for now: this may change when the 3D case is designed. Listing: the Makers 18650 Battery Holder 1-Slot, 8.00 EGP each. The current its wires can carry isn't stated; how to check it: **Not decided yet**. Cell model: chosen by the owner before kit assembly. Part: the Makers BMS 2S 8 A module, 30.00 EGP (B−, BM, B+ to the cells; P+, P− to the hub). Its over-discharge voltage is checked on the bench.
 - [ ] Battery door: a coin-screw door, opened by an adult with a coin or the kit screwdriver.
 - [ ] Charging happens outside the hub, in an external 2-slot USB Li-ion charger with separate charging per slot. The charger is included in the Core kit. **Not decided yet:** the charger model (owner).
 - [ ] No USB desk power: the hub always runs from its battery. A 1N5817 diode between the 5 V logic line and the ESP32 board's 5 V pin stops the board's USB 5 V from back-feeding the carrier's 5 V rail (D-009, 2026-12-23).
@@ -89,7 +89,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - a low-battery warning on screen;
   - automatic shutdown before the cells are too empty.
 - [ ] Protection must cover over-discharge, short circuit and reverse insertion. No balancing BMS is needed, because each cell is charged on its own.
-- [ ] The battery holders physically stop a cell going in backwards, because the MOSFET doesn't protect the protection module or the wires that read each cell (D-009, 2026-12-23). How they do it: **Not decided yet**.
+- [ ] The battery holders physically stop a cell going in backwards, because the MOSFET doesn't protect the protection module or the wires that read each cell (D-009, 2026-12-23). The chosen holder doesn't do this by itself. How it is done: **Not decided yet** (proposed: a 3D-printed ring at the + contact, with button-top cells only).
 - [ ] Test reversed cells: one cell reversed, then both, using a current-limited supply instead of real batteries *(verify by testing)* (D-009).
 - [ ] Battery level reading: an analog pin through a voltage divider.
 - [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, on the Nano's A6 and A7, so the firmware acts on the weakest cell (D-009, 2026-12-23). Whether the ESP32's battery pin 35 is still used: **Not decided yet**.
