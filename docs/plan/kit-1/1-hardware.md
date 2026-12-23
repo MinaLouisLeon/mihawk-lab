@@ -82,6 +82,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - automatic shutdown before the cells are too empty.
 - [ ] Protection must cover over-discharge, short circuit and reverse insertion. No balancing BMS is needed, because each cell is charged on its own.
 - [ ] Battery level reading: an analog pin through a voltage divider.
+- [ ] Per-cell reading on the ATmega: the point between the cells and the total, each through a voltage divider, so the firmware acts on the weakest cell (D-009, 2026-12-23). Which ATmega pins: **Not decided yet** (no free analog pin in the approved map).
 - [ ] No hardware cut-off circuit: the automatic shutdown is done by the firmware (D-009).
 - [ ] Voltage supplies:
   - a 5 V power line (about 5 A buck regulator) for the servos;
