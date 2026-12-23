@@ -1,5 +1,5 @@
 (kicad_sch (version 20250610) (generator "eeschema") (generator_version "9.99") (uuid "ebd89f3e-7b22-42df-ba3f-3b8468262bb4") (paper "A3")
-(title_block (title "Brains") (date "2026-12-23") (rev "draft 1") (company "Mihawk Lab"))
+(title_block (title "Brains") (date "2026-12-23") (rev "1") (company "Mihawk Lab"))
 (lib_symbols (symbol "mihawk:ESP32_DevKit_30P" (pin_names (offset 0.8)) (exclude_from_sim no) (in_bom yes) (on_board yes)
  (property "Reference" "U" (at 0 23.72 0) (effects (font (size 1.27 1.27)))) (property "Value" "ESP32_DevKit_30P" (at 0 21.72 0) (effects (font (size 1.27 1.27))))
  (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "ESP32 30-pin board, antenna at the top. Pin order read from the Makers photo" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))

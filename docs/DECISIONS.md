@@ -746,6 +746,9 @@ Locked (2026-12-22):
      - Buzzer: S8050, 1N4148, 1 kΩ, and 10 kΩ holding pin 12 low. Nano answer wire: 1.8 kΩ and 3.3 kΩ. Reverse-battery part: 10 kΩ.
      - Capacitors: 1000 µF (servo 5 V), 470 µF (battery line), 470 µF (logic 5 V), 100 µF (ESP32 supply), 100 µF (microSD), 10 µF (3.3 V), and 10 × 100 nF on the hub.
      - Face module: 10 kΩ and 10 µF (screen reset), 10 µF and 100 nF (power).
+   - Three-board version approved (2026-12-23): the same hub circuit split over three stacked boards (D-022), in `hardware/carrier/board-1-power-ports/`, `board-2-brains/` and `board-3-face-buttons/`. It replaces the one-board hub schematic, which stays in the git history.
+     - Links X and Y (18 pins each) join boards 1 and 2. Link Z (14 pins, the 21 mm strip) joins boards 2 and 3. Their pin order is approved as drawn.
+     - The links are cut from pin strips already on the parts list. The battery and servo power stay on board 1.
    - Samples first (2026-12-23): the owner buys one sample of each main module before the PCB layout, to measure sizes and pin positions and run the first checks. Samples: ESP32 board, Arduino Nano, protection board, 2 battery holders, one MINI560, level converter, MX1508, MPU6050, microSD module and round screen. For testing, the owner uses their own 18650 cells, charger and multimeter. The cell and charger models for the kits are still open (D-009).
 3. PCB layout: after the schematics are approved, the owner and Claude discuss the layout and try different versions to find the best size and shape. The owner reviews them.
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).

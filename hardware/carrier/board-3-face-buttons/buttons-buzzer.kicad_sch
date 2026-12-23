@@ -1,5 +1,5 @@
 (kicad_sch (version 20250610) (generator "eeschema") (generator_version "9.99") (uuid "5bc73577-f280-405a-bd3b-19ff703d9d8d") (paper "A3")
-(title_block (title "Buttons and buzzer") (date "2026-12-23") (rev "draft 1") (company "Mihawk Lab"))
+(title_block (title "Buttons and buzzer") (date "2026-12-23") (rev "1") (company "Mihawk Lab"))
 (lib_symbols 	(symbol "Transistor_BJT:Q_NPN_EBC"
 		(pin_names
 			(offset 0)

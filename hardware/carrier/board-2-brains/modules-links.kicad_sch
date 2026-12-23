@@ -1,5 +1,5 @@
 (kicad_sch (version 20250610) (generator "eeschema") (generator_version "9.99") (uuid "a30e3383-589e-4d44-800f-82abdbee2043") (paper "A3")
-(title_block (title "Modules and links") (date "2026-12-23") (rev "draft 1") (company "Mihawk Lab"))
+(title_block (title "Modules and links") (date "2026-12-23") (rev "1") (company "Mihawk Lab"))
 (lib_symbols (symbol "mihawk:MPU6050_GY521" (pin_names (offset 0.8)) (exclude_from_sim no) (in_bom yes) (on_board yes)
  (property "Reference" "U" (at 0 16.1 0) (effects (font (size 1.27 1.27)))) (property "Value" "MPU6050_GY521" (at 0 14.1 0) (effects (font (size 1.27 1.27))))
  (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))

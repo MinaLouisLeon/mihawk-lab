@@ -1,5 +1,5 @@
 (kicad_sch (version 20250610) (generator "eeschema") (generator_version "9.99") (uuid "06c6e552-5b39-4406-9615-45a60cf21ad0") (paper "A3")
-(title_block (title "Ports") (date "2026-12-23") (rev "draft 1") (company "Mihawk Lab"))
+(title_block (title "Ports") (date "2026-12-23") (rev "1") (company "Mihawk Lab"))
 (lib_symbols (symbol "mihawk:Port_Sensor" (pin_names (offset 0.8)) (exclude_from_sim no) (in_bom yes) (on_board yes)
  (property "Reference" "J" (at 0 11.02 0) (effects (font (size 1.27 1.27)))) (property "Value" "Port_Sensor" (at 0 9.02 0) (effects (font (size 1.27 1.27))))
  (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))

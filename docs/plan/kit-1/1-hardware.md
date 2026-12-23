@@ -5,7 +5,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 ## 0. Order of work (D-027)
 
 - [ ] Parts list: check local stores and write `parts.md` in this folder, with each part's name, store, link and price. Only stores in Egypt, Alexandria first (Makers Electronics), never foreign stores. The owner confirms it.
-- [ ] Schematics in KiCad, after the parts list is confirmed. The owner reviews them. Approved by the owner (D-027, 2026-12-23): the hub in `hardware/carrier/` and the face module in `hardware/face-module/`, each with a PDF. Left: the protection board wake-up question (D-009), and the module footprints.
+- [ ] Schematics in KiCad, after the parts list is confirmed. The owner reviews them. Approved by the owner (D-027, 2026-12-23): the hub in `hardware/carrier/` (three boards) and the face module in `hardware/face-module/`, each with a PDF. Left: the protection board wake-up question (D-009), and the module footprints.
 - [ ] Buy one sample of each main module before the PCB layout, then measure its size and pin positions and check its pin order (D-027, 2026-12-23). Testing uses the owner's own cells, charger and multimeter.
 - [ ] PCB layout: try different versions for the best size and shape, after the schematics are approved. The owner reviews them.
 - [ ] 3D models in Sculta, after the owner approves the PCB layout.
@@ -148,7 +148,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Side connectors: S2B-XH-A-1 for the motors, angled 1-row pins for the servos, angled 2 × 5 pins for the wide port (D-022, 2026-12-23).
 - [ ] The case opening for the wide port stops the plug going in backwards (D-022, D-006). Its shape: **Not decided yet**.
 - [ ] Test the 21 mm pins between boards 2 and 3: they reach far enough into the female header across the gap of about 16 mm *(verify by testing)* (D-022).
-- [ ] Split the approved schematic over the three boards and add the board-to-board pin headers. The owner reviews it (D-022, D-027). Drawn (2026-12-23) in `hardware/carrier/board-1-power-ports/`, `board-2-brains/` and `board-3-face-buttons/`, each with a PDF. Left: the owner's review, including the pin order of the three links (X and Y, 18 pins each, between boards 1 and 2; Z, 14 pins, between boards 2 and 3).
+- [x] Split the approved schematic over the three boards and add the board-to-board pin headers. The owner reviews it (D-022, D-027). Drawn (2026-12-23) in `hardware/carrier/board-1-power-ports/`, `board-2-brains/` and `board-3-face-buttons/`, each with a PDF. Approved by the owner (2026-12-23), including the pin order of the three links (X and Y, 18 pins each, between boards 1 and 2; Z, 14 pins, between boards 2 and 3).
 - [ ] Layout, first version (hub upright, face docked on the front):
   - **Front:** the face module socket (or the dust cover).
   - **Top:** the 3 buttons and the buzzer opening.
