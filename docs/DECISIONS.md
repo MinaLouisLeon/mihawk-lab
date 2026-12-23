@@ -766,6 +766,7 @@ Locked (2026-12-22):
      - Rejected: the face socket and buttons on the carrier (a raised socket and printed button extenders), a face cable fixed in a printed pocket, and a top board on stacked pins.
      - Draft drawn (2026-12-23), **not approved yet**: carrier 116 × 101 mm, one jumper board of the same size with 89 pins, top board 50 × 40 mm. Approved pin map unchanged. Estimated hub size 122 × 107 × 52 mm without the face. Files and pictures: `hardware/carrier/single-layer/`.
      - The number of jumper links is not a concern, because the jumper board carries them (owner, 2026-12-23).
+     - Version 1 kept (owner, 2026-12-23): this 116 × 101 mm draft is saved as a working version and must not be lost or overwritten. Git tag `hub-wide-v1`. A new, smaller version is made separately, because 116 × 101 mm is too big. In it, the 2 I²C ports move to the right side, after the wide port.
      - Not decided yet: the carrier size and the single jumper board (both proposed in the draft), the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
    - Not decided yet: which version is built (two-layer or single-layer).
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
