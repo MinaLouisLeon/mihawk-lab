@@ -59,7 +59,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | 18650 cells | 2 | — | — | — | — | The owner chooses the model before kit assembly; protection: the BMS 2S 8 A module in 4a (D-009) |
-| 18650 holder, 1 cell, option A | 2 | Makers | 8.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-1-slot/ | Choose (D-009, 2026-12-23: two 1-cell holders) |
+| 18650 holder, 1 cell, option A | 2 | Makers | 8.00 | In stock | https://makerselectronics.com/product/18650-battery-holder-1-slot/ | Choose (D-009, 2026-12-23: two 1-cell holders for now; may change with the 3D case) |
 | 18650 holder, 1 cell, option B | 2 | RAM | 8.00 | In stock | https://www.ram-e-shop.com/shop/battery-holder-18650x1-battery-holder-1x18650-7380 | Choose |
 | 18650 holder, 1 cell, with wire leads, option C | 2 | ElectroHub | 10.00 | In stock | https://electrohub-eg.com/product/18650-battery-holder-single-cell-1-slot-with-wire-leads/ | Choose |
 | 2-slot USB charger, option A: GENPRO G86C2, USB-C cable, separate slots | 1 | Makers | 99.00 | In stock | https://makerselectronics.com/product/genpro-g86c2-2-slot-smart-18650-li-i/ | Choose (owner's item, D-009). The page says the two slots charge independently |
