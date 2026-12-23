@@ -145,7 +145,7 @@ Decision (locked part):
   - Level shifting (2026-12-23): one 4-channel I²C level converter module from FUT (45.00 EGP) between the 3.3 V ESP32 and the 5 V side. Its 4 channels carry I²C SDA, I²C SCL, the "new event" line (Nano D8 to ESP32 39) and the Nano reset (ESP32 17). The Nano and the 2 I²C ports are on the 5 V side; the MPU6050 is on the 3.3 V side. Its pins come loose and are soldered by us (through-hole).
     - Rejected: RAM level converter, 30.00 (older type, only 2 two-way channels); TXS0108E (can be unreliable on I²C with cables); 2N7000 transistors (some don't switch fully from 3.3 V).
     - Verify on a sample: it has 4 two-way channels. The store text describes the older type, but the photo shows 4.
-    - MAX7219 light matrix (2026-12-23): it connects through the sensor ports, not the wide port, because it needs a signal of at least 3.5 V and the sensor ports already work at 5 V. The hub needs no extra part. It uses 3 signals, so it takes two sensor ports through both breakouts (D-020). Not decided yet: how it is controlled and used; discussed when Kit 2 starts.
+    - MAX7219 light matrix (2026-12-23): it connects through the sensor ports, not the wide port, because it needs a signal of at least 3.5 V and the sensor ports already work at 5 V. The hub needs no extra part. It uses 3 signals, so it takes two sensor ports through both breakouts (D-020). Not decided yet: how it is controlled and used; discussed when Kit 3 starts.
 - Each sensor module sits in our own clip-on housing (3D printed or laser cut) with a JST XH 4-pin socket built in (was Grove, changed 2026-12-23). Kids can open it in later bands to see the real module.
 Hub port layout LOCKED (2026-12-22):
 1. 5 sensor ports (JST XH 4-pin, 5 V; was Grove), on the ATmega:
