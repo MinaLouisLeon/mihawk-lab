@@ -1,5 +1,5 @@
 (kicad_sch (version 20250610) (generator "eeschema") (generator_version "9.99") (uuid "36b1b2a5-034c-4436-b4f8-aef2f18eb2a0") (paper "A3")
-(title_block (title "1 Power") (date "2026-12-23") (rev "draft 1") (company "Mihawk Lab"))
+(title_block (title "1 Power") (date "2026-12-23") (rev "1") (company "Mihawk Lab"))
 (lib_symbols 	(symbol "Device:Battery_Cell"
 		(pin_numbers
 			(hide yes)

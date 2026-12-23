@@ -716,6 +716,7 @@ Locked (2026-12-22):
    - Face window acrylic (2026-12-23): the owner sources the 2 mm clear acrylic for the face window from a shop they know, so it is not searched in the stores.
    - No surface-mount parts (2026-12-23): the owner doesn't want any surface-mount (SMD) components; parts soldered on our boards are through-hole. Ready-made modules that already carry SMD parts are fine (2026-12-23): the owner chose the Arduino Nano and a ready-made protection module.
 2. Schematics: after the list is confirmed, Claude creates the schematics in KiCad. The owner checks and reviews them.
+   - Approved (2026-12-23): the owner approved the hub schematic (`hardware/carrier/`) and the face module schematic (`hardware/face-module/`). Still to check on real parts: whether the protection board gives power as soon as the cells go in (D-009), and the module pin orders that were read from store photos. Any change these checks need comes back to the owner.
    - Small parts (2026-12-23): the values in the first draft schematics are approved as starting values (through-hole, all from Makers, about 37 EGP per kit). The list, with links, is in `docs/plan/kit-1/parts.md`, section 5a. If a bench test shows a value must change, it comes back to the owner.
      - Battery reading: 4 × 100 kΩ. Hub power check on ESP32 pin 35: 2 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
      - Buzzer: S8050, 1N4148, 1 kΩ, and 10 kΩ holding pin 12 low. Nano answer wire: 1.8 kΩ and 3.3 kΩ. Reverse-battery part: 10 kΩ.
