@@ -113,7 +113,8 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 | Motor socket: JST XH 2-pin header | 2 | Makers | 0.40 | In stock | https://makerselectronics.com/product/b2b-xh-a-jst-xh-2-pin-header-2-5mm/ | Found |
 | Wide expansion port: 10-pin polarised box header (FC10-PCB) | 1 | Makers | 2.00 | In stock | https://makerselectronics.com/product/idc-10-pin-mounting-male/ | Found |
 | Servo sockets (3-pin, in a keyed holder) | 2 | — | — | — | — | To be listed with the schematic (plain pin headers) |
-| Level shifting for I²C and SPI | — | — | — | — | — | Waiting: gaps 4 and 5 (5 V ATmega vs 3.3 V ESP32) are not answered yet |
+| Level converter module, 4-channel, 3.3 V / 5 V, two-way | 1 | FUT | 45.00 | In stock | https://store.fut-electronics.com/products/logic-level-converter-1 | Found (owner's choice, D-006 2026-12-23). For SDA, SCL, the event line and the Nano reset. Confirm the 4 two-way channels on a sample before buying in bulk |
+| Signal level for the MAX7219 on the wide port | — | — | — | — | — | **Not decided yet** (D-006) |
 
 ## 6. Kit contents (D-018)
 

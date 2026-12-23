@@ -141,6 +141,10 @@ Decision (locked part):
   - Hub socket: S4B-XH-A-1, side-entry (the cable plugs in from the side), Makers 0.85 EGP, https://makerselectronics.com/product/s4b-xh-a-1-jst-xh-4-pin-header-2-5mm/ . The store's title says "Angle" but its description says "top-entry"; check the photo or ask the store before buying in bulk.
   - Cable: JST XH female to female, 4-pin, 30 cm, 3 A, Makers 8.00 EGP, https://makerselectronics.com/product/jst-xh-female-to-female-data-cable-3/ .
   - Everything that plugs into a port (sensor housings, breakout boards, the Kit 4 power board) uses a matching JST XH 4-pin header. Side- or top-entry there: Not decided yet. Sensor ports supply 5 V. Corrected (2026-12-22): the sensor ports are run by the 5 V ATmega, so no level shifting is needed on them; level shifting is only on the I²C ports (D-020).
+  - Level shifting (2026-12-23): one 4-channel I²C level converter module from FUT (45.00 EGP) between the 3.3 V ESP32 and the 5 V side. Its 4 channels carry I²C SDA, I²C SCL, the "new event" line (Nano D8 to ESP32 39) and the Nano reset (ESP32 17). The Nano and the 2 I²C ports are on the 5 V side; the MPU6050 is on the 3.3 V side. Its pins come loose and are soldered by us (through-hole).
+    - Rejected: RAM level converter, 30.00 (older type, only 2 two-way channels); TXS0108E (can be unreliable on I²C with cables); 2N7000 transistors (some don't switch fully from 3.3 V).
+    - Verify on a sample: it has 4 two-way channels. The store text describes the older type, but the photo shows 4.
+    - Not decided yet: the MAX7219 on the wide port runs at 5 V and officially needs a stronger signal than 3.3 V. This module does not cover it.
 - Each sensor module sits in our own clip-on housing (3D printed or laser cut) with a JST XH 4-pin socket built in (was Grove, changed 2026-12-23). Kids can open it in later bands to see the real module.
 Hub port layout LOCKED (2026-12-22):
 1. 5 sensor ports (JST XH 4-pin, 5 V; was Grove), on the ATmega:
