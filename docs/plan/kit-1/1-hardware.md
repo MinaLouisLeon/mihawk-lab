@@ -6,7 +6,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 - [ ] Parts list: check local stores and write `parts.md` in this folder, with each part's name, store, link and price. Only stores in Egypt, Alexandria first (Makers Electronics), never foreign stores. The owner confirms it.
 - [ ] Schematics in KiCad, after the parts list is confirmed. The owner reviews them. Approved by the owner (D-027, 2026-12-23): the hub in `hardware/carrier/` and the face module in `hardware/face-module/`, each with a PDF. Left: the protection board wake-up question (D-009), and the module footprints.
-- [ ] Buy one sample of each main module before the PCB layout, then measure its size and pin positions and check its pin order (D-027, 2026-12-23). The test cells and the charger: **Not decided yet**.
+- [ ] Buy one sample of each main module before the PCB layout, then measure its size and pin positions and check its pin order (D-027, 2026-12-23). Testing uses the owner's own cells, charger and multimeter.
 - [ ] PCB layout: try different versions for the best size and shape, after the schematics are approved. The owner reviews them.
 - [ ] 3D models in Sculta, after the owner approves the PCB layout.
 - **Not decided yet:** who makes the PCB, and how the first prototype is built.
