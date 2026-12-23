@@ -632,7 +632,8 @@ Locked (2026-12-22):
     - Wide port: angled male pin strip, 2 × 40, cut to 2 × 5 pins (10.00 EGP, https://makerselectronics.com/product/pin-headers-male-double-row-angle-2x40-pin/). It replaces the straight FC10-PCB box header, because no angled 10-pin box header was found in Makers, RAM, FUT or ElectroHub. The printed case must have a shaped opening, so the plug can't go in backwards (this keeps the port keyed, D-006). The shape: Not decided yet.
   - Pins between boards 2 and 3 (2026-12-23): straight male pin strip, 40-pin, 21 mm long (Makers, 6.00 EGP, https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-straight-black-21mm/), for a gap of about 16 mm. Verify by testing on the samples: the pins reach far enough into the female header.
     - Rejected: 20 mm (6.50) and 19 mm (6.00), which leave less spare length.
-  - Not decided yet: which way the screen reads.
+  - Screen direction (2026-12-23): the screen on the top reads from the BACK, where the child stands behind the robot. The buttons are below the screen, towards the BACK, so the Left button is on the robot's LEFT and the Right button on its RIGHT.
+    - Rejected: reading from the FRONT (the buttons would be opposite to the robot's own left and right).
 - Layout, first version (hub upright, face docked on the front):
   - Front: face module socket (or a dust cover).
   - Top: the 3 buttons and the buzzer opening.

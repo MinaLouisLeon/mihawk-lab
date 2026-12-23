@@ -144,7 +144,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - several PCBs joined with pin headers are allowed;
   - three stacked boards: 1 power and ports, 2 brains, 3 face and buttons;
   - LEFT: 5 sensor and 2 I²C ports. RIGHT: 2 motor ports, 2 servo ports, wide port. BACK: USB-C, microSD, on/off switch. TOP: face, buttons, buzzer. BOTTOM: battery door. FRONT: empty. LEFT and RIGHT are the robot's own;
-  - which way the screen reads: **Not decided yet**.
+  - the screen on the top reads from the BACK, with the buttons below it, towards the BACK (left, OK, right from the robot's LEFT to its RIGHT).
 - [ ] Side connectors: S2B-XH-A-1 for the motors, angled 1-row pins for the servos, angled 2 × 5 pins for the wide port (D-022, 2026-12-23).
 - [ ] The case opening for the wide port stops the plug going in backwards (D-022, D-006). Its shape: **Not decided yet**.
 - [ ] Test the 21 mm pins between boards 2 and 3: they reach far enough into the female header across the gap of about 16 mm *(verify by testing)* (D-022).
