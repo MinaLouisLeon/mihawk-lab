@@ -26,3 +26,7 @@ firmware/**/build/
 # OS and editor files
 .DS_Store
 Thumbs.db
+
+# KiCad local files
+*.kicad_prl
+*-backups/
