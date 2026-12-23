@@ -118,7 +118,7 @@ Draft values from `hardware/carrier/` and `hardware/face-module/` (2026-12-23), 
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| 330 Ω resistor (Nano update wires) | 2 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-330%cf%89-0-5w-through-hol/ | Draft: waits for the schematic review |
+| 330 Ω resistor (Nano update wires) | 2 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-330%cf%89-0-5w-through-hol/ | Found (owner's choice, D-006 2026-12-23) |
 | 1 kΩ resistor (buzzer driver) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-1k%cf%89-0-5w-through-hole/ | Draft: waits for the schematic review |
 | 1.8 kΩ resistor (Nano answer wire) | 1 | Makers | 0.15 | In stock | https://makerselectronics.com/product/carbon-resistor1-8k%cf%89-0-25w-through-hole/ | Draft: waits for the schematic review |
 | 3.3 kΩ resistor (Nano answer wire) | 1 | Makers | 0.25 | In stock | https://makerselectronics.com/product/carbon-resistor-3-3k%cf%89-0-5w-through-ho/ | Draft: waits for the schematic review |
