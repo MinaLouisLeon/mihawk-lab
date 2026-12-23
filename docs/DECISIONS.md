@@ -539,8 +539,13 @@ Status: LOCKED (2026-12-22)
 Context: The case protects the hub electronics. Constraints so far: a clear window over the round screen; the coin-screw battery door (D-009); colour-coded, labelled ports (D-006); clips onto the chassis grid (D-005); published for 3D printing and laser cutting.
 Locked (2026-12-22):
 - Face module: the round screen sits in its own small housing (clear window, grid mounting holes). It docks directly into a socket on the hub's front, or connects through a short keyed extension cable (about 15–20 cm) to the same socket, so it can be mounted anywhere on the robot.
-  - Connector: a keyed, shrouded 2×4 pin header with a clip (8 wires: the screen's 6 signals, power, ground). A magnetic pogo version may come later.
-  - Connector, updated (2026-12-23): an IDC FC-8 box header (2×4, 2.54 mm, shrouded and keyed) with IDC FC-8 plugs pressed onto flat ribbon cable. No store sells a 2×4 connector with a clip, so it has no clip; how the case holds the plug in: Not decided yet. Which listings (straight or angled header, plug store, ribbon cable) and the press tool: Not decided yet.
+  - Connector (first version, replaced below): a keyed, shrouded 2×4 pin header with a clip (8 wires: the screen's 6 signals, power, ground). A magnetic pogo version may come later.
+  - Connector, updated (2026-12-23): a plain 2×4 pin connector, 2.54 mm, about 10 × 5 mm, inside our own 3D-printed shell. It replaces the header with a clip and the IDC FC-8 box header (two box headers can't plug into each other, so they can't dock).
+    - One port on the hub serves both docking and the cable. The hub has the female header (holes); the face module has the male header (pins) and plugs straight into the hub with no cable.
+    - The extension cable has pins at the hub end and holes at the face end: 8 male-to-female ribbon jumper wires, 20 cm, with a 2×4 plug housing at each end.
+    - The printed shell makes it keyed (one cut-off corner, matching the hub's opening), puts a rim around the pins, and forms the grip of each cable plug.
+    - Not decided yet: the exact shell shape; what holds the face and the cable in place (clips or magnets); straight or angled headers; how power connects first, since all the pins of a plain header are the same length (see the hot-plugging line below).
+    - Rejected: D-sub 9 (too bulky for the face), RJ45 and JST XH (can't dock without a cable), two separate ports (the owner wants one).
   - Wires (2026-12-22): SCK, MOSI, CS, DC, backlight, detect, power, ground. The screen resets itself on the module when power arrives (plus a software reset command), so the RESET wire is freed to be the "face plugged in" detect wire.
   - Face detection on a spare ESP32 input pin; the hub reinitialises the screen when the module is plugged back in. Series protection resistors and power-first contacts make hot-plugging safe.
   - The screen may run at a lower SPI clock over the cable (verify by testing).

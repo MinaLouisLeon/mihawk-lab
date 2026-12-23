@@ -37,8 +37,11 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
 | 1.28″ round TFT, GC9A01, 240×240, SPI, 8-pin | 1 | Makers | 300.00 | In stock | https://makerselectronics.com/product/tft-spi-interface-lcd-module-1-28-in/ | Found (the page states the GC9A01 driver) |
-| Face connector: 2×4 shrouded box header (IDC FC-8, PCB) | 1 per hub + 1 per cable | Makers | 2.50 | In stock | https://makerselectronics.com/product/idc-fc-8-male-connector-8-pin/ | Choose: IDC FC-8 chosen (D-022, 2026-12-23), with no clip; the case holds the plug (how: **Not decided yet**). Straight or angled: **Not decided yet**. Angled version: https://makerselectronics.com/product/idc-fc-8-male-angle-connector/ (2.50) |
-| Face cable plug: IDC FC-8 female | 2 per cable | Makers | 2.00 | In stock | https://makerselectronics.com/product/idc-fc-8-female-connector/ | Choose (goes with the header above). RAM: 4.00 |
+| Face port on the hub: female pin header, 2×4, cut from a 2×40 strip | 1 (about 8 per strip) | Makers | 10.00 per strip | In stock | https://makerselectronics.com/product/pin-headers-female-2-54mm-2x40-pin-straight-black-11mm/ | Found (owner's choice, D-022 2026-12-23). Straight or angled: **Not decided yet** |
+| Face module connector: male pin header, 2×5, cut to 2×4 | 1 | Makers | 1.25 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-2x5pin-straight-black-11mm/ | Found (owner's choice, D-022 2026-12-23) |
+| Face cable plug housing, 2×4, 2.54 mm | 2 | Makers | 1.00 | In stock | https://makerselectronics.com/product/2-54mm-crimp-connector-housing-2x4pin/ | Found (owner's choice, D-022 2026-12-23). Test one with both male and female wire ends before buying in bulk. RAM: 2.00 |
+| Face cable wires: male-to-female ribbon jumpers, 20 cm | 8 of a 40-wire set | ElectroHub | 30.00 per set | In stock | https://electrohub-eg.com/product/40-pin-female-to-male-dupont-jumper-wire-ribbon-cable-20cm/ | Found (owner's choice, D-022 2026-12-23). One set makes 5 cables. RAM: 35.00 |
+| Printed shell for the hub port, the face module and both cable plugs | 1 set | Our own 3D print | — | — | — | Shape: **Not decided yet** (D-022) |
 
 ## 3. Built into the hub (D-018, D-004)
 

@@ -99,9 +99,12 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 - [ ] 1.28″ round colour screen (GC9A01) in its own small housing, with a clear window and grid mounting holes (D-018, D-022).
 - [ ] It docks directly into a socket on the hub's front, or connects through a short keyed extension cable (about 15–20 cm) to the same socket.
-- [ ] Connector: a keyed, shrouded 2×4 pin header with a clip. The 8 wires are the screen's 6 signals, power and ground. A magnetic pogo version may come later.
+- [ ] Connector: a plain 2×4 pin connector, 2.54 mm, one port for both docking and the cable. Female header on the hub, male header on the face module (D-022, 2026-12-23). A magnetic pogo version may come later.
+- [ ] 3D-printed shell around the connector: one cut-off corner so it fits one way only, a rim that protects the pins, and a grip on each cable plug. Exact shape: **Not decided yet**; test it with a printed sample.
+- [ ] Extension cable: 8 male-to-female ribbon jumper wires, 20 cm, with a 2×4 plug housing at each end (pins at the hub end, holes at the face end).
+- [ ] What holds the face and the cable in place (clips or magnets): **Not decided yet**. Straight or angled headers: **Not decided yet**.
 - [ ] The 8 wires: SCK, MOSI, CS, DC, backlight, detect, power and ground. The screen resets itself on the module when power arrives, so the old RESET wire becomes the detect wire (D-022).
-- [ ] Face detection on a spare ESP32 input pin. Series protection resistors and power-first contacts make hot-plugging safe.
+- [ ] Face detection on a spare ESP32 input pin. Series protection resistors and power-first contacts make hot-plugging safe. How power connects first with a plain pin header (all pins are the same length): **Not decided yet**.
 - [ ] Test the screen's SPI clock over the cable; it may need to run slower *(verify by testing)*.
 - [ ] A dust cover for the hub's front socket, for when the face is on a cable.
 - [ ] Window: 2 mm clear laser-cut acrylic. The owner sources the acrylic from a shop they know (D-027).
