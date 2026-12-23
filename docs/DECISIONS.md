@@ -626,7 +626,13 @@ Locked (2026-12-22):
     - Estimated hub size 101 × 65 × 62 mm without the face, from a rough fit check. Confirm it with the real samples.
     - The preview images are in `hardware/case/preview/`.
     - Rejected: version B (I²C ports on the right), 8 mm shorter but much tighter.
-  - Not decided yet: which way the screen reads; the long pin headers between boards 2 and 3 (a gap of about 16 mm); side-entry versions of the motor, servo and wide port connectors (the listed B2B-XH-A motor socket is top-entry).
+  - Side connectors (2026-12-23), all from Makers:
+    - Motor ports: S2B-XH-A-1, JST XH 2-pin, side-entry (0.50 EGP each, https://makerselectronics.com/product/s2b-xh-a-1-jst-xh-2-pin-header-2-5mm/). It replaces the B2B-XH-A, which is top-entry.
+    - Servo ports: angled male pin strip, 1 × 40, cut to 3 pins each (4.00 EGP, https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-right/).
+    - Wide port: angled male pin strip, 2 × 40, cut to 2 × 5 pins (10.00 EGP, https://makerselectronics.com/product/pin-headers-male-double-row-angle-2x40-pin/). It replaces the straight FC10-PCB box header, because no angled 10-pin box header was found in Makers, RAM, FUT or ElectroHub. The printed case must have a shaped opening, so the plug can't go in backwards (this keeps the port keyed, D-006). The shape: Not decided yet.
+  - Pins between boards 2 and 3 (2026-12-23): straight male pin strip, 40-pin, 21 mm long (Makers, 6.00 EGP, https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-straight-black-21mm/), for a gap of about 16 mm. Verify by testing on the samples: the pins reach far enough into the female header.
+    - Rejected: 20 mm (6.50) and 19 mm (6.00), which leave less spare length.
+  - Not decided yet: which way the screen reads.
 - Layout, first version (hub upright, face docked on the front):
   - Front: face module socket (or a dust cover).
   - Top: the 3 buttons and the buzzer opening.
