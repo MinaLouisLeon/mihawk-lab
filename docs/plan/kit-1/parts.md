@@ -110,7 +110,7 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 | Motor socket: JST XH 2-pin, side-entry, S2B-XH-A-1 | 2 | Makers | 0.50 | In stock | https://makerselectronics.com/product/s2b-xh-a-1-jst-xh-2-pin-header-2-5mm/ | Found (owner's choice, D-022 2026-12-23). Replaces the top-entry B2B-XH-A |
 | Wide expansion port: angled male pin strip, 2 × 40, cut to 2 × 5 | 1 (8 per strip) | Makers | 10.00 per strip | In stock | https://makerselectronics.com/product/pin-headers-male-double-row-angle-2x40-pin/ | Found (owner's choice, D-022 2026-12-23). Replaces the straight FC10-PCB box header. The case opening keys it |
 | Servo sockets: angled male pin strip, 1 × 40, cut to 3 pins each | 2 (13 per strip) | Makers | 4.00 per strip | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-right/ | Found (owner's choice, D-022 2026-12-23) |
-| Pins between boards 2 and 3: straight male pin strip, 40-pin, 21 mm | 1 | Makers | 6.00 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-straight-black-21mm/ | Found (owner's choice, D-022 2026-12-23). The number of pins comes from the split schematic |
+| Pins between the boards (links X, Y and Z, 50 pins): straight male pin strip, 40-pin, 21 mm | 2 | Makers | 6.00 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-straight-black-21mm/ | Found (owner's choice, D-022 and D-027 2026-12-23). X and Y need 18 pins each, Z needs 14 |
 | Level converter module, 4-channel, 3.3 V / 5 V, two-way | 1 | FUT | 45.00 | In stock | https://store.fut-electronics.com/products/logic-level-converter-1 | Found (owner's choice, D-006 2026-12-23). For SDA, SCL, the event line and the Nano reset. Confirm the 4 two-way channels on a sample before buying in bulk |
 
 ## 5a. Small parts from the schematic
@@ -136,7 +136,7 @@ Values from the schematics in `hardware/carrier/` and `hardware/face-module/`, a
 | S8050 NPN transistor (buzzer driver) | 1 | Makers | 1.25 | In stock | https://makerselectronics.com/product/s8050-npn-transistor-25v-625mw-500ma-to-92/ | Found (starting value, D-027 2026-12-23) |
 | 1N4148 diode (buzzer driver) | 1 | Makers | 0.50 | In stock | https://makerselectronics.com/product/1n4148-fast-switching-diode-100v-200ma-do-35/ | Found (starting value, D-027 2026-12-23) |
 | Female header strip, 40-pin (ESP32 and Nano sockets, 4 × 15 pins) | 2 | Makers | 5.00 | In stock | https://makerselectronics.com/product/pin-headers-female-2-54mm-40-pin/ | Found (starting value, D-027 2026-12-23) |
-| Male header strip, 40-pin (buzzer, boards 1 to 2) | 1 | Makers | 3.50 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-strai/ | Found (starting value, D-027 2026-12-23) |
+| Male header strip, 40-pin (buzzer) | 1 | Makers | 3.50 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-strai/ | Found (starting value, D-027 2026-12-23) |
 
 ## 6. Kit contents (D-018)
 

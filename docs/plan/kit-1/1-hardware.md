@@ -8,7 +8,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Schematics in KiCad, after the parts list is confirmed. The owner reviews them. Approved by the owner (D-027, 2026-12-23): the hub in `hardware/carrier/` (three boards) and the face module in `hardware/face-module/`, each with a PDF. Left: the protection board wake-up question (D-009), and the module footprints.
 - [ ] Buy one sample of each main module before the PCB layout, then measure its size and pin positions and check its pin order (D-027, 2026-12-23). Testing uses the owner's own cells, charger and multimeter.
 - [ ] PCB layout: try different versions for the best size and shape, after the schematics are approved. The owner reviews them. First draft drawn (2026-12-23): boards 1 and 2 at 60 × 95 mm, board 3 at 60 × 50 mm, two-sided, picture in `hardware/carrier/preview/pcb-draft.png`. Left: the owner's review, and checking the part sizes in `hardware/part-sizes.md` on the samples (D-027).
-- **Not decided yet:** whether links X and Y also use the 21 mm pin strip, as the draft assumes (50 pins in total, so two strips) (D-027).
+- [ ] Links X and Y use the same 21 mm pin strip as link Z: 50 pins in total, so two strips per hub (D-027, 2026-12-23). Test that they reach far enough into the sockets on board 1, and that the tall capacitors on board 1 fit under board 2 *(verify by testing)*.
 - [ ] 3D models in Sculta, after the owner approves the PCB layout.
 - **Not decided yet:** who makes the PCB, and how the first prototype is built.
 
