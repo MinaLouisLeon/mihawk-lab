@@ -107,6 +107,7 @@ Brain CHANGED (owner, 2026-12-24): the main brain becomes an ESP32-S3 board, sta
   - SPI: SCK 18, MOSI 9, MISO 10. Screen: CS 8, DC 40, backlight 42. microSD: CS 13. Wide port: CS 21, DC 11, second CS 47.
   - Nano reset 16, "new event" line 15. I²C: SDA 1, SCL 2. Motor A: 17, 38. Motor B: 41, 39. Buzzer 12.
   - Hub power check 6, buttons 7, face detect 5. Spare: 4, 14.
+- Ground on the hub boards (auto-approved, 2026-12-24), D-029 point 15: four short insulated wires on the parts side, each in its own two small holes, join the five separate ground pieces. So the ground never depends on a plug-in module. The approved layout stays. Rejected: a new layout with the ground complete in copper (takes longer, perhaps more pins).
 - Flash layout APPROVED (owner, 2026-12-24): 3 MB for the learner's program, 3 MB for the Launcher, and the other 10 MB free for files (`firmware/hub/partitions.csv`). The first two have the same places as the Arduino IDE's "16M Flash (3MB APP/9.9MB FATFS)" choice, so an upload from the Arduino IDE with that choice never touches the Launcher.
 - **Not decided yet:** which store, whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
 
@@ -737,6 +738,7 @@ Locked (2026-12-22):
 - The files are stored per version, so an app update that needs newer compiler files does not break the older ones.
 - The app still never depends on tools the user installed themselves (for example an Arduino IDE install): it uses only files it downloaded or installed itself, checked against our pinned checksums.
 - What the compiler files hold (2026-12-22): arduino-cli, clangd, and the ESP32 and AVR cores trimmed to the chips our boards use (classic ESP32 for the hub and the ESP32-CAM, ATmega328P; since 2026-12-24 the ESP32-S3 for the hub and the classic ESP32 for the ESP32-CAM, D-004). Nothing ships in the installer. The parts for other ESP32 chips (RISC-V compiler, debuggers, per-chip libraries) are removed. Measured in stage 0: about 2 GB on disk, a 699 MB pack for Windows.
+- Matter taken out (auto-approved, 2026-12-24), D-029 point 15: the header files of Matter (smart home) and two very long mbedtls files are not in the pack. With them, some paths go over the 260 letters that Windows allows; without them the longest path inside the pack has 175 letters. Our builds use none of them. Matter's library file stays, because the ESP32 tools always name it when they link. Learners can't write Matter programs.
 - Hosting (2026-12-22): GitHub Releases. The packs, one file per platform, go in their own release named after the pack version (compiler-v1, compiler-v2, …), separate from the app release, so an app update downloads a new pack only when the pack version changes. A pack version is never overwritten.
 - Default folders (2026-12-22):
   - Windows: C:\Users\<name>\AppData\Local\Mihawk Lab\compiler\<pack version>
@@ -925,7 +927,7 @@ The hub library, for programs on the card. Points 59–66 approved by the owner 
 68. The radar when the blocks end (owner, 2026-12-24): it keeps moving until Stop, or until OK is held on the hub, so one "show radar" block is enough for the Radar scanner robot. Motors and sound still stop (point 63). Rejected: ending it with the blocks, so the learner must add "repeat forever".
 
 ## D-029: Kit 1 application gaps
-Status: LOCKED (2026-12-24, owner approved points 1–12, then points 13 and 14)
+Status: LOCKED (2026-12-24, owner approved points 1–12, then points 13 to 15; points 16 to 23 are auto-approved under point 15)
 
 The app plan was checked against these decisions. These points were missing.
 
@@ -955,4 +957,14 @@ The app plan was checked against these decisions. These points were missing.
 13. Project files (owner, 2026-12-24): the app packs and opens them with the fflate library (MIT, no dependencies). Their names end in `.mihawkLab`.
 14. Project names (owner, 2026-12-24): the app names a new project by itself, "My robot 1", "My robot 2" and so on, and the learner can rename it at any time. Young children can start without typing.
 
-**Not decided yet:** whether the installer needs a USB driver on Windows; it depends on the ESP32-S3 board (D-004). The wording of the app's error sentences also waits for approval.
+15. Auto-approval (owner, 2026-12-24): "Go with auto approved for you and the application agent and coordinate both your work." Claude takes the option it recommends, without waiting, and writes it here as "auto-approved", so the owner can review it and change it. Pushing, buying parts and ordering boards still need the owner's own word.
+16. Phone page (auto-approved, 2026-12-24): a third choice in "New project", next to Picture mode and Block mode. Its buttons can use the Block mode blocks for moving, servos, faces, sound, control, sensors, numbers and variables, but not the start blocks (a button has "when pressed" and "when let go") or the Serial Monitor. The page works from the Launcher (D-028 point 66).
+17. Projects (auto-approved, 2026-12-24): renaming a project also renames its file. A project can be copied, and deleted after "Are you sure?"; a deleted project goes to the computer's recycle bin. The project's `board` value is `mihawk-hub`.
+18. Pause (auto-approved, 2026-12-24): no extra button. Pressing Step while the blocks run stops them after the current block, and each press then does one more.
+19. Hub updates (auto-approved, 2026-12-24): "Later" is possible, unless the app and the hub no longer understand each other. "Restore hub" is in Settings. The notice about a new app version is a bar at the top of the projects screen that can be closed.
+20. Arabic font in the app (auto-approved, 2026-12-24): Cairo (SIL Open Font License 1.1), shipped inside the app, for Arabic letters only. Its licence is checked before it is added (D-002).
+21. Drawn and written by the app agent (auto-approved, 2026-12-24): the ten small face pictures and four value pictures in Picture mode, the message bar at the top, the window with "Disconnect", and that melodies also record the silence between notes. The English and Arabic sentences are used as they are; the owner can still change any of them.
+22. First save (auto-approved, 2026-12-24): right after the compiler files are installed, the app compiles a small program in the background, with the small text "Getting ready…", so the learner's first save is as fast as later ones.
+23. The hub's language files (auto-approved, 2026-12-24): the app puts them on the card together with the pictures, when it connects over USB (D-028 point 58).
+
+**Not decided yet:** whether the installer needs a USB driver on Windows; it depends on the ESP32-S3 board (D-004).
