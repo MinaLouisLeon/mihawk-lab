@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { CompilerFiles } from "../dist/main/compiler/compiler.js";
 import { defaultRoot, folderProblems } from "../dist/main/compiler/folders.js";
-import { PACK } from "../dist/main/compiler/pack.js";
+import { builtPack } from "../dist/main/compiler/pack.js";
 import { COMPILER_ERRORS } from "../dist/shared/compiler.js";
 
 const platform = `${process.platform}-${process.arch}`;
@@ -82,7 +82,8 @@ const fails = (promise, code) => assert.rejects(promise, { code });
 
 test("the app's pack is the one in tools/bundle/versions.json", () => {
   const { pack } = JSON.parse(readFileSync(new URL("../../../tools/bundle/versions.json", import.meta.url), "utf8"));
-  assert.deepEqual([PACK.version, PACK.releaseTag], [pack.version, pack.releaseTag]);
+  const built = builtPack();
+  assert.deepEqual([built.version, built.releaseTag], [pack.version, pack.releaseTag]);
 });
 
 test("missing at start; downloaded, checked, unpacked; then ready", async () => {
@@ -133,7 +134,7 @@ test("a damaged download is thrown away", async () => {
 });
 
 test("not published, no space, and no server", async () => {
-  await fails(files({ pack: { ...PACK, files: {} } }).compiler.download(), "pack-not-published");
+  await fails(files({ pack: { ...builtPack(), files: {} } }).compiler.download(), "pack-not-published");
   const full = files({ freeBytes: async () => 100_000 });
   await fails(full.compiler.download(), "no-space");
   await fails(full.compiler.installFromFile(join(temp, name)), "no-space");

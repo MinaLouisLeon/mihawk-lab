@@ -5,12 +5,12 @@ import type { CompilerResult, CompilerStatus } from "../../shared/compiler";
 import type { Settings } from "../settings";
 import { compilerErrorCode, CompilerError, CompilerFiles } from "./compiler";
 import { defaultRoot } from "./folders";
-import { PACK, RELEASES } from "./pack";
+import { builtPack, RELEASES } from "./pack";
 
 export function setUpCompiler(settings: Settings): CompilerFiles {
   const compiler = new CompilerFiles({
     platform: `${process.platform}-${process.arch}`,
-    pack: PACK,
+    pack: builtPack(),
     releases: RELEASES,
     defaultRoot: defaultRoot(process.platform, process.env, homedir()),
     folder: settings,
