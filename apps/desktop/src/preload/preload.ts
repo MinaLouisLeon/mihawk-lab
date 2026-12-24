@@ -48,9 +48,10 @@ const hub: HubApi = {
 const compiler: CompilerApi = {
   status: () => ipcRenderer.invoke("compiler:status"),
   download: () => ipcRenderer.invoke("compiler:download"),
-  installFromFile: (file) => ipcRenderer.invoke("compiler:installFromFile", file),
+  installFromFile: () => ipcRenderer.invoke("compiler:installFromFile"),
   cancel: () => ipcRenderer.invoke("compiler:cancel"),
-  setFolder: (folder) => ipcRenderer.invoke("compiler:setFolder", folder),
+  chooseFolder: () => ipcRenderer.invoke("compiler:chooseFolder"),
+  defaultFolder: () => ipcRenderer.invoke("compiler:defaultFolder"),
   onProgress: (listener) => {
     const pass = (_event: IpcRendererEvent, progress: Parameters<typeof listener>[0]) => listener(progress);
     ipcRenderer.on("compiler:progress", pass);

@@ -1,5 +1,5 @@
 // The screens' way to the compiler files. The app checks them at every start (D-026).
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, type OpenDialogOptions } from "electron";
 import { homedir } from "node:os";
 import type { CompilerResult, CompilerStatus } from "../../shared/compiler";
 import type { Settings } from "../settings";
@@ -18,23 +18,26 @@ export function setUpCompiler(settings: Settings): CompilerFiles {
       for (const window of BrowserWindow.getAllWindows()) window.webContents.send("compiler:progress", progress);
     },
   });
-  const handle = (channel: string, work: (value: unknown) => CompilerStatus | Promise<CompilerStatus>) =>
-    ipcMain.handle(`compiler:${channel}`, async (_event, value: unknown): Promise<CompilerResult> => {
+  const handle = (channel: string, work: () => CompilerStatus | Promise<CompilerStatus>) =>
+    ipcMain.handle(`compiler:${channel}`, async (): Promise<CompilerResult> => {
       try {
-        return { ok: true, value: await work(value) };
+        return { ok: true, value: await work() };
       } catch (error) {
         return { ok: false, error: compilerErrorCode(error) };
       }
     });
-  const text = (value: unknown): string => {
-    if (typeof value !== "string") throw new CompilerError("failed");
-    return value;
+  // The computer's own window for choosing a file or folder.
+  const choose = async (options: OpenDialogOptions): Promise<string> => {
+    const { filePaths } = await dialog.showOpenDialog(BrowserWindow.getAllWindows()[0]!, options);
+    if (!filePaths[0]) throw new CompilerError("cancelled");
+    return filePaths[0];
   };
 
   handle("status", () => compiler.status());
   handle("download", () => compiler.download());
-  handle("installFromFile", (file) => compiler.installFromFile(text(file)));
-  handle("setFolder", (folder) => compiler.setFolder(folder === null ? null : text(folder)));
+  handle("installFromFile", async () => compiler.installFromFile(await choose({ properties: ["openFile"] })));
+  handle("chooseFolder", async () => compiler.setFolder(await choose({ properties: ["openDirectory", "createDirectory"] })));
+  handle("defaultFolder", () => compiler.setFolder(null));
   ipcMain.handle("compiler:cancel", () => compiler.cancel());
   app.on("before-quit", () => compiler.cancel());
   return compiler;

@@ -1,22 +1,31 @@
+import "@fontsource/manrope/500.css";
+import "@fontsource/manrope/700.css";
+import "@fontsource/manrope/800.css";
+import "./styles.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { defaultLocale, direction, messages } from "@mihawk/i18n";
 import { IntlProvider } from "use-intl";
-import { App } from "./app";
 import { BLUETOOTH } from "../shared/hub";
+import { App } from "./app";
 import { startRadio, type Bluetooth } from "./bluetooth-radio";
+import { language } from "./language";
+import { start } from "./store";
+
+const { locale, messages, direction } = language;
+document.documentElement.lang = locale;
+document.documentElement.dir = direction; // screens mirror for right-to-left languages (D-016)
+document.title = messages.app.name;
 
 startRadio(window.radio, BLUETOOTH, (navigator as Navigator & { bluetooth?: Bluetooth }).bluetooth);
+start(messages.blocks);
 
-const locale = defaultLocale;
-document.documentElement.lang = locale;
-document.documentElement.dir = direction(locale); // screens mirror for right-to-left languages (D-016)
-document.title = messages[locale].app.name;
-
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <IntlProvider locale={locale} messages={messages[locale]}>
-      <App />
-    </IntlProvider>
-  </StrictMode>,
+// Blockly measures its words, so the font must be there first.
+void Promise.all([500, 700, 800].map((weight) => document.fonts.load(`${weight} 14px Manrope`))).then(() =>
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <IntlProvider locale={locale} messages={messages}>
+        <App />
+      </IntlProvider>
+    </StrictMode>,
+  ),
 );

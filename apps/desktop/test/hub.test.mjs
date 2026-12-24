@@ -150,6 +150,9 @@ test("hub errors are typed, events pass, and a new distance sensor is asked agai
   await hub.cmd("hub 0");
   await fails(session.request("motor.drive", { cm: 1 }), "hub-off");
   await until("power event", () => seen.events.some((e) => e.event === "power" && e.hubOn === false));
+  assert.equal(session.state().hub.hubOn, false);
+  await hub.cmd("hub 1");
+  await until("the switch is on again", () => session.state().hub.hubOn);
 });
 
 test("a lost message or answer is a timeout, and the next one works", async () => {

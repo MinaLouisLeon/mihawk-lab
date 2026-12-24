@@ -26,9 +26,11 @@ export type CompilerResult = { ok: true; value: CompilerStatus } | { ok: false; 
 export interface CompilerApi {
   status(): Promise<CompilerResult>;
   download(): Promise<CompilerResult>;
-  installFromFile(file: string): Promise<CompilerResult>;
+  /** Asks for the file. */
+  installFromFile(): Promise<CompilerResult>;
   cancel(): Promise<void>;
-  /** null: the default folder again. */
-  setFolder(folder: string | null): Promise<CompilerResult>;
+  /** Asks for the folder. */
+  chooseFolder(): Promise<CompilerResult>;
+  defaultFolder(): Promise<CompilerResult>;
   onProgress(listener: (progress: CompilerProgress) => void): () => void;
 }

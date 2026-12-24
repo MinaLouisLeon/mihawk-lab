@@ -1,0 +1,202 @@
+// What the screens show, and what the buttons do.
+import { create } from "zustand";
+import { LiveRun, readProgram, toBlockMode, type Trouble } from "@mihawk/blocks";
+import type { SavedProgram } from "@mihawk/blocks/editor";
+import type { Messages } from "@mihawk/i18n";
+import { errorKey, type HubState } from "../shared/hub";
+import type { OpenedProject, ProjectEntry, ProjectMode } from "../shared/project";
+
+/** A sentence from the translation files. */
+export interface Sentence {
+  key: string;
+  values?: Record<string, string | number>;
+}
+export interface Question {
+  title: string;
+  text?: string;
+  words?: string; // asks for words
+  answer(words: string | null): void;
+}
+interface App {
+  hub: HubState;
+  screen: "home" | "settings" | "editor";
+  dialog?: "connect" | "new" | "compiler" | "save" | "hub-newer";
+  question?: Question;
+  notice?: Sentence;
+  projects?: ProjectEntry[];
+  open?: OpenedProject;
+  running?: "run" | "step";
+  marked: string[]; // the blocks that run
+  wrong: string[]; // blocks to change before Run
+  monitor: string;
+}
+export const useApp = create<App>()(() => ({ hub: { status: "closed" }, screen: "home", marked: [], wrong: [], monitor: "" }));
+const { setState: set, getState: get } = useApp;
+
+export const connected = ({ status }: HubState) => status === "connected" || status === "silent";
+export const say = (key: string, values?: Sentence["values"]) => set({ notice: { key, values } });
+export const show = (dialog?: App["dialog"]) => set({ dialog });
+
+const LONGEST_MONITOR = 20_000; // letters
+const write = (text: string) => set(({ monitor }) => ({ monitor: (monitor + text).slice(-LONGEST_MONITOR) }));
+
+let live: LiveRun | undefined;
+let yesNo = { yes: "", no: "" };
+
+export function start(words: Messages["blocks"]): void {
+  yesNo = { yes: words.yes, no: words.no };
+  window.hub.onState((hub) => {
+    const before = get().hub;
+    set({ hub });
+    if (live && !connected(hub)) live.lost();
+    if (hub.update === "hub-newer" && before.update !== "hub-newer") show("hub-newer");
+  });
+  void window.hub.state().then((hub) => set({ hub }));
+  window.hub.onEvent((event) => live?.event(event));
+  window.hub.onText(write);
+  window.projects.onSaveError(({ error }) => say(`projects.errors.${error}`));
+  void loadProjects();
+  // The compiler files are checked at every start (D-026).
+  void compilerReady().then((ready) => ready || show("compiler"));
+}
+async function compilerReady(): Promise<boolean> {
+  const status = await window.compiler.status();
+  return status.ok && status.value.ready;
+}
+
+// ---- projects ----
+export async function loadProjects(): Promise<void> {
+  const list = await window.projects.list();
+  if (list.ok) set({ projects: list.value });
+  else say(`projects.errors.${list.error}`);
+}
+/** "My robot 1", or the next number that isn't used (D-029 point 14). */
+export async function newProject(mode: ProjectMode, nameOf: (number: number) => string): Promise<void> {
+  await loadProjects();
+  const used = (get().projects ?? []).flatMap(({ path, info }) => [info?.name, path.split(/[\\/]/).at(-1)!.replace(/\.[^.]+$/, "")]);
+  let number = 1;
+  while (used.includes(nameOf(number))) number++;
+  // What goes in `board` isn't decided yet, so it is empty.
+  const made = await window.projects.create({ name: nameOf(number), kit: 1, mode, board: "" });
+  show();
+  if (made.ok) edit(made.value);
+  else say(`projects.errors.${made.error}`);
+}
+export async function openProject(path: string): Promise<void> {
+  const opened = await window.projects.open(path);
+  if (opened.ok) edit(opened.value);
+  else say(`projects.errors.${opened.error}`);
+}
+const edit = (open: OpenedProject) => set({ open, screen: "editor", notice: undefined, monitor: "", wrong: [] });
+
+const BLOCKS_FILE = "blocks.json";
+const bytes = (blocks: SavedProgram) => new TextEncoder().encode(JSON.stringify(blocks));
+
+function change(project: OpenedProject["project"]): void {
+  const { path } = get().open!;
+  set({ open: { path, project } });
+  void window.projects.change(path, project).then((saved) => saved.ok || say(`projects.errors.${saved.error}`));
+}
+/** The file keeps its name. */
+export function rename(name: string): void {
+  const { project } = get().open!;
+  if (name.trim()) change({ ...project, info: { ...project.info, name: name.trim() } });
+}
+export function savedBlocks(): SavedProgram | undefined {
+  const file = get().open?.project.files[BLOCKS_FILE];
+  return file && (JSON.parse(new TextDecoder().decode(file)) as SavedProgram);
+}
+export function changeBlocks(blocks: SavedProgram): void {
+  const { project } = get().open!;
+  set({ wrong: [] });
+  change({ ...project, files: { ...project.files, [BLOCKS_FILE]: bytes(blocks) } });
+}
+/** There is no way back (D-029 point 2). */
+export async function changeToBlockMode(): Promise<void> {
+  await stop();
+  const { info, files } = get().open!.project;
+  const blocks = savedBlocks();
+  change({ info: { ...info, mode: "block" }, files: blocks ? { ...files, [BLOCKS_FILE]: bytes(toBlockMode(blocks)) } : files });
+}
+export async function home(): Promise<void> {
+  await stop();
+  await window.projects.flush(); // a save that fails says so by itself
+  set({ screen: "home", open: undefined, notice: undefined });
+  await loadProjects();
+}
+
+// ---- Run, Step and Stop ----
+/** The program. Undefined after saying what is wrong with it. */
+function checkedProgram() {
+  const program = readProgram(savedBlocks() ?? {});
+  const [problem] = program.problems;
+  if (!problem) return program;
+  set({ wrong: problem.blocks });
+  if (problem.kind === "two-sensors") say("editor.twoSensors", { port: problem.port! });
+  else say(problem.kind === "no-start" ? "editor.noStart" : "editor.tooManyStarts");
+  return undefined;
+}
+
+const tell = ({ error, message, values }: Trouble) => {
+  if (error === "stuck") say("hub.turnStuck");
+  else say(`hub.errors.${errorKey(error as Parameters<typeof errorKey>[0], message, values)}`);
+};
+
+export async function run(stepping: boolean): Promise<void> {
+  const { running, hub } = get();
+  if (running) {
+    if (!stepping) return;
+    live?.step();
+    return set({ running: "step" });
+  }
+  if (!connected(hub)) return show("connect");
+  const program = checkedProgram();
+  if (!program) return;
+  set({ running: stepping ? "step" : "run", notice: undefined, monitor: "" });
+  // A program that runs on the hub makes room first (D-028 point 17).
+  if (hub.hub?.mode === "program") {
+    const back = await window.hub.restart();
+    if (!get().running) return; // stopped meanwhile
+    if (!back.ok) {
+      set({ running: undefined });
+      return say(`hub.errors.${back.error}`);
+    }
+  }
+  live = new LiveRun(
+    program,
+    {
+      hub: { request: (message, values) => window.hub.request(message as never, values), perform: (message, values) => window.hub.perform(message as never, values) },
+      words: yesNo,
+      onBlocks: (marked) => set({ marked }),
+      onWrite: (line) => write(`${line}\n`),
+      onTrouble: tell,
+      onEnd: (trouble) => {
+        live = undefined;
+        set({ running: undefined, marked: [] });
+        if (trouble) tell(trouble);
+      },
+    },
+    stepping,
+  );
+  live.start();
+}
+export async function stop(): Promise<void> {
+  if (live) await live.stop();
+  else set({ running: undefined });
+}
+
+export async function saveToRobot(): Promise<void> {
+  if (!checkedProgram()) return;
+  if (!(await compilerReady())) return show("compiler"); // D-026
+  show(connected(get().hub) ? "save" : "connect");
+}
+
+/** Asks in our own window: Electron has no `prompt`. */
+export const ask = (title: string, { text, words }: { text?: string; words?: string } = {}) =>
+  new Promise<string | null>((done) => {
+    const answer = (value: string | null) => {
+      set({ question: undefined });
+      done(value);
+    };
+    set({ question: { title, text, words, answer } });
+  });

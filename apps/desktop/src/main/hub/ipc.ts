@@ -5,7 +5,7 @@ import path from "node:path";
 import { OPEN_MESSAGES, type ProgramToSave, type RadioResult, type Result } from "../../shared/hub";
 import { errorCode, HubError } from "./errors";
 import { Radio, sortHubs } from "./radio";
-import { HubSession } from "./session";
+import { HubSession, type SessionOptions } from "./session";
 import type { Settings } from "../settings";
 import { listPorts, openUsb } from "./usb";
 import { versionIn } from "./version";
@@ -17,7 +17,7 @@ function image(name: string): string {
   return path.join(images, name);
 }
 
-export function setUpHub(settings: Settings): HubSession {
+export function setUpHub(settings: Settings, pretend: Partial<SessionOptions> = {}): HubSession {
   // The radio is in the app's window.
   const radio = new Radio((command) => tell("radio:command", command));
   const session = new HubSession({
@@ -29,6 +29,7 @@ export function setUpHub(settings: Settings): HubSession {
     keys: settings,
     pictures: () => readFile(image("card-pictures.bin")).catch(() => null),
     firmwareVersion: () => readFile(image("hub-version.json"), "utf8").then(versionIn, () => null),
+    ...pretend,
   });
   const tell = (channel: string, value: unknown) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel, value);

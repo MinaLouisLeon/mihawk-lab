@@ -1,0 +1,65 @@
+import { app, BrowserWindow, Menu, safeStorage } from "electron";
+import { hostname } from "node:os";
+import path from "node:path";
+import { setUpCompiler } from "./compiler/ipc";
+import { setUpHub } from "./hub/ipc";
+import type { SessionOptions } from "./hub/session";
+import { setUpProjects } from "./projects/ipc";
+import { Settings } from "./settings";
+
+interface Pretend {
+  hub?: Partial<SessionOptions>;
+  /** Draws the window without showing it. */
+  hidden?: boolean;
+  query?: Record<string, string>;
+}
+
+function createWindow({ query, hidden }: Pretend): BrowserWindow {
+  const win = new BrowserWindow({
+    show: !hidden,
+    width: 1280,
+    height: 800,
+    minWidth: 960,
+    minHeight: 640,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      offscreen: hidden,
+      preload: path.join(__dirname, "..", "preload", "preload.js"),
+    },
+  });
+
+  const devServer = process.env.VITE_DEV_SERVER_URL;
+  if (devServer) {
+    void win.loadURL(devServer);
+  } else {
+    void win.loadFile(path.join(__dirname, "..", "renderer", "index.html"), query && { query });
+  }
+  return win;
+}
+
+/** The tests give a pretend hub and a hidden window. `query`: what the window's page gets, its language. */
+export async function startApp(pretend: Pretend = {}): Promise<BrowserWindow> {
+  app.on("window-all-closed", () => {
+    if (process.platform !== "darwin") app.quit();
+  });
+  await app.whenReady();
+  if (process.platform !== "darwin") Menu.setApplicationMenu(null); // only our own buttons
+  const settings = new Settings(path.join(app.getPath("userData"), "settings.json"), safeStorage, hostname());
+  const hub = setUpHub(settings, pretend.hub);
+  setUpCompiler(settings);
+  setUpProjects();
+  let said = false;
+  // Say bye to the hub before the app goes.
+  app.on("before-quit", (event) => {
+    if (said || hub.state().status === "closed") return;
+    event.preventDefault();
+    said = true;
+    void hub.disconnect().finally(() => app.quit());
+  });
+  app.on("activate", () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(pretend);
+  });
+  return createWindow(pretend);
+}

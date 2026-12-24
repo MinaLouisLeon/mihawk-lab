@@ -193,7 +193,13 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
       }
       this.changed();
     });
-    client.on("event", (event) => this.emit("event", event));
+    client.on("event", (event) => {
+      this.emit("event", event);
+      // The hub's switch (D-009): the state has it too.
+      if (event.event !== "power" || !client.info) return;
+      client.info = { ...client.info, hubOn: event.hubOn === true };
+      this.changed();
+    });
     client.on("text", (text) => this.emit("text", text));
     this.changed();
     return client;
