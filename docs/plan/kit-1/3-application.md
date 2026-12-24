@@ -20,10 +20,10 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 ## 2. App shell (D-014 stack 1–2)
 
 - [ ] Electron (MIT). It bundles its own Chromium, so Web Serial and Web Bluetooth behave the same on Windows, macOS and Linux. Node.js runs the bundled compiler.
-- [ ] TypeScript, React and Vite.
+- [x] TypeScript, React and Vite.
 - [ ] Pictures of the main screens, approved by the owner before they are built (D-029 point 1). The style of the screens and of the blocks is approved (pictures 3 and 4, both modes). Left: redraw the other pictures that show blocks (6, 7, 10, 11).
 - [ ] Connecting by USB: a "Connect" button that shows only our hubs, and connects at once if there is just one (D-029 point 5).
-  - Written (2026-12-24): the connection itself, `apps/desktop/src/main/hub/`. 27 tests run it against the real hub code on the computer. Left: the button, recognising our hubs, and a real hub.
+  - Written (2026-12-24): the connection itself, `apps/desktop/src/main/hub/`. 27 tests run it against the real hub code on the computer. The button is there, and the app shows only our hubs. Left: a real hub.
 - [ ] Connecting by Wi-Fi: the learner joins the hub's network, then presses "Connect by Wi-Fi" (D-029 point 11).
 
 ## 3. Languages (D-016, D-014 stack 10)
@@ -36,24 +36,24 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 
 ## 4. Block editor (D-011, D-014 stack 3)
 
-- [ ] Blockly (Apache-2.0).
-- [ ] One block editor with two modes:
+- [x] Blockly (Apache-2.0).
+- [x] One block editor with two modes:
   - **Picture mode** for ages 6–7: large icon blocks, ScratchJr style, almost no text. It uses our own horizontal, large-icon renderer.
   - **Block mode** for ages 8+: Scratch-style text and icon blocks, using Blockly's Zelos renderer.
 - [ ] The same robots and lessons work in both modes.
-- [ ] The learner chooses the mode for each new project. Picture mode can change to Block mode, but not back: tapping the project's name opens a menu with "Rename" and "Change to Block mode", and the app asks "Are you sure?" first (D-029 point 2, 2026-12-24).
-- [ ] The full list of Kit 1 blocks for both modes, approved by the owner (D-029 point 3). The list is approved (`docs/design/app/blocks.md`). Left: build the blocks.
+- [x] The learner chooses the mode for each new project. Picture mode can change to Block mode, but not back: tapping the project's name opens a menu with "Rename" and "Change to Block mode", and the app asks "Are you sure?" first (D-029 point 2, 2026-12-24).
+- [x] The full list of Kit 1 blocks for both modes, approved by the owner (D-029 point 3). The list is approved (`docs/design/app/blocks.md`). Built (2026-12-24): each block runs live and as C++ in tests with the pretend hub; not yet on a real hub.
 - [ ] One set of block definitions generates three things:
   - C++ for upload;
   - live-mode commands;
   - later, web creator logic.
-- [ ] Connect Blockly's message files to our translation files (D-014 stack 10).
+- [x] Connect Blockly's message files to our translation files (D-014 stack 10).
 - [ ] Kit 1 blocks must cover the Kit 1 coding skills (D-018): sequences, loops, events, conditions, simple variables, debugging, and parallel actions.
 - [ ] Kit 1 blocks must cover the Kit 1 hardware: motors with gyro turns, servos, distance, line, motion sensors, buttons, faces and the buzzer (D-018).
 
 ## 5. Running code (D-011, D-014 stack 5–6)
 
-- [ ] A big "Run" button (live mode) and a separate "Save to robot" button (upload mode). Step-by-step and the Serial Monitor only in Block mode (D-029 point 4).
+- [x] A big "Run" button (live mode) and a separate "Save to robot" button (upload mode). Step-by-step and the Serial Monitor only in Block mode (D-029 point 4).
 - [ ] **Live mode**, the default for Kit 1:
   - blocks run in the app on JS-Interpreter (Apache-2.0), with block highlighting, pause and step;
   - each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi, with the same message list (D-028);
@@ -62,7 +62,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - Bluetooth (D-028 points 32–39): a list of hubs nearby, the ones this computer knows first, then by name; the secret key of each hub kept on the computer; the computer's name, changeable in the settings; 30 seconds of reconnecting after a lost link, then blocks wait for the learner;
   - friendly messages for a motion sensor that doesn't work and for a turn that got stuck (D-028).
 - [ ] **Upload mode:** blocks generate Arduino C++, which is compiled and saved on the robot. Untethered, fast robots (sumo, line race) use upload mode.
-- [ ] Hub-off warning (D-009, 2026-12-23): when the hub reports that it runs from USB only, show "Your hub is switched off. Turn it on to use motors, servos and sensors." It disappears when the hub is turned on. Uploading code to the ESP32 still works. The text is in the translation files (D-016).
+- [x] Hub-off warning (D-009, 2026-12-23): when the hub reports that it runs from USB only, show "Your hub is switched off. Turn it on to use motors, servos and sensors." It disappears when the hub is turned on. Uploading code to the ESP32 still works. The text is in the translation files (D-016).
 - [ ] Compiler and upload: arduino-cli (GPL-3.0), a separate program with its source offered. It comes in the compiler pack (D-026) with:
   - the arduino-esp32 and ArduinoCore-avr board files, trimmed to the ESP32-S3 (the hub, D-004, 2026-12-24), the classic ESP32 (the ESP32-CAM) and the ATmega328P;
   - esptool and avrdude;
@@ -75,7 +75,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - Settings: a "Compiler files folder" option; when it is not set, use the default folder (Windows: `C:\Users\<name>\AppData\Local\Mihawk Lab\compiler\<pack version>`; macOS: `~/Library/Application Support/Mihawk Lab/compiler/<pack version>`; Linux: `~/.local/share/mihawk-lab/compiler/<pack version>`, or under `$XDG_DATA_HOME` when it is set);
   - one folder per pack version, so an app update does not break older files;
   - check a chosen folder and explain problems: admin rights needed, drive not connected, Arabic letters in the path, Windows' 260-character path limit.
-- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. In the size test (2026-12-24), the first build took about 9 minutes and later builds about 80 seconds, without pre-compiled files. They ship inside the app, built for the app's compiler pack version (D-026). Made (2026-12-24): `pnpm firmware:build --ready` packs the hub library into `firmware/build/ready` (50 MB). Measured on one computer: the first build takes 45 seconds (5 min 51 s without it), later builds 14 seconds. Left: the app uses it, and the first build is still not "seconds", because the ESP32 board core is compiled on each computer once.
+- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. In the size test (2026-12-24), the first build took about 9 minutes and later builds about 80 seconds, without pre-compiled files. They ship inside the app, built for the app's compiler pack version (D-026). Made (2026-12-24): `pnpm firmware:build --ready` packs the hub library into `firmware/build/ready` (50 MB). Measured on one computer: the first build takes 45 seconds (5 min 51 s without it), later builds 14 seconds. The app uses it for "Save to robot" (2026-12-24). Left: the first build is still not "seconds", because the ESP32 board core is compiled on each computer once.
 
 ## 6. Hub files (D-014)
 
@@ -98,7 +98,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - images and sounds;
   - the simulator circuit and snapshots.
 - [ ] The project file's layout matches the card's slot folders, so "Send to hub" writes it straight into a slot. When saving a program, the learner picks its icon for the hub screen, one of the ten in `firmware/art/programs/` (all except `phone`, the Launcher's own), and types a name of up to 24 letters (D-028).
-- [ ] A new project gets a name by itself ("My robot 1"), and the learner can rename it at any time (D-029 point 14).
+- [x] A new project gets a name by itself ("My robot 1"), and the learner can rename it at any time (D-029 point 14).
 - [ ] Projects are saved automatically in `Documents/Mihawk Lab` (D-029 point 8). The format version lets later apps open older projects.
 
 ## 7. Web creator, remote-control mode (D-013, D-018, D-014 stack 8)
@@ -123,4 +123,4 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 ## 9. Faces and melodies (D-018)
 
 - [ ] Faces: built-in faces only for ages 6–8. There is no face editor in Kit 1. Blocks pick a built-in face, or show sensor readings or the battery level on the round screen.
-- [ ] Melodies: melody (note) blocks in the block editor, plus a small on-screen piano that records the notes you tap into a melody block.
+- [x] Melodies: melody (note) blocks in the block editor, plus a small on-screen piano that records the notes you tap into a melody block.
