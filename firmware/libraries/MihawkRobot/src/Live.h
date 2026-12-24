@@ -3,6 +3,7 @@
 #pragma once
 #include <MihawkPort.h>
 #include <Scene.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include "Drive.h"
 #include "Motion.h"
@@ -17,14 +18,21 @@ struct Power {
   uint8_t percent;
 };
 
+// The ways an app can reach the hub.
+enum class Link : uint8_t { USB, BLUETOOTH };
+
 // The real parts. The hub's version is HubRobot.cpp; the tests have a pretend robot.
 class Body {
  public:
   virtual void motors(const Drive::Output &power) = 0;
   virtual void tone(int hz) = 0;  // 0 = silence
-  virtual void send(const char *text, size_t length) = 0;
+  virtual void send(Link link, const char *text, size_t length) = 0;
   virtual void usbSpeed(uint32_t baud) = 0;
   virtual void saveCmPerSecond(float v) = 0;
+  // Bluetooth
+  virtual void hangUp() = 0;  // ends the link, after what was sent has arrived
+  virtual void random(uint8_t *bytes, size_t count) = 0;
+  virtual void saveKeys(const uint8_t *keys, int count) = 0;
   // The Nano. False: it didn't work.
   virtual bool servo(uint8_t servo, uint16_t us, uint16_t ms) = 0;
   virtual bool servoOff(uint8_t servo) = 0;
@@ -48,13 +56,21 @@ class Live {
   explicit Live(Body &body) : body(body) {}
   HubInfo info = {"", "", "", false};
 
-  void receive(char c, uint32_t ms);  // each byte from the USB cable
+  static const int KEY = 16, KEYS = 8;  // bytes in a key; computers the hub remembers (D-028 point 35)
+
+  void receive(Link link, char c, uint32_t ms);  // each byte
+  void bluetoothUp(uint32_t ms);                 // a computer has made the Bluetooth link
+  void bluetoothDown(uint32_t ms);               // and it is gone
+  void loadKeys(const uint8_t *stored, int count);
+  const char *asks() const { return asking ? asker : nullptr; }  // the computer that wants to connect
+  void answer(bool yes, uint32_t ms);                            // OK or left on "Connect?"
+  bool free() const { return !connectedTo() && !asking; }        // others may see the hub
   void loop(uint32_t ms);             // about every 10 ms
   void motionReading(float x, float y, float z, float turn, uint32_t ms);
   void motionFailed() { motion.failed(); }
   void setPower(const Power &p, uint32_t ms);
   void button(const char *name, bool pressed);  // "left", "ok" or "right"
-  void disconnect(uint32_t ms);                 // someone held OK
+  void disconnect(uint32_t ms);                 // someone held OK: also forgets the computer
 
   const char *connectedTo() const { return open && !silent ? app : nullptr; }
   const MihawkScreens::Scene &scene() const { return shows; }  // NONE: nothing yet, or the blocks ended
@@ -75,7 +91,11 @@ class Live {
   void close(End why, uint32_t ms);  // the app is gone: also the ports are off
   void tellEnded();
   void ended(int32_t id, End why);
-  void say(const char *format, ...);
+  void say(const char *format, ...);    // to the connected app
+  void reply(const char *format, ...);  // to the one that sent the message
+  void tell(Link link, const char *format, va_list values);
+  void take(Link link, const char *name, uint32_t ms);
+  bool useKey(const char *hex);
   bool canAct(const char *&error) const;
 
   Body &body;
@@ -83,12 +103,24 @@ class Live {
   Sound sound;
   Power power = {};
 
-  char line[LONGEST + 1];
-  int length = -1;  // -1 = waiting for the start byte
+  struct {
+    char line[LONGEST + 1];
+    int length = -1;  // -1 = waiting for the start byte
+  } incoming[2];
+  Link from = Link::USB;   // who sent the message that is being handled
+  Link owner = Link::USB;  // who is connected, if `open`
   bool open = false, silent = false;
   char app[33] = "";
   uint32_t heard = 0;
   bool fastUsb = false;
+
+  bool linked = false, greeted = false;  // Bluetooth: there is a link; it said a good hello
+  uint32_t idleSince = 0;
+  bool asking = false;
+  uint32_t askedAt = 0;
+  char asker[33] = "";
+  uint8_t keys[KEYS][KEY] = {};  // the last used one first
+  int keyCount = 0;
 
   struct {
     bool busy;

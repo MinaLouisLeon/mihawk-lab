@@ -7,6 +7,8 @@
 #include <Mihawk.h>
 #include <MihawkRobot.h>
 #include <Preferences.h>
+#include <esp_random.h>
+#include "bluetooth.h"
 #include "identity.h"
 
 using namespace Mihawk;
@@ -22,7 +24,19 @@ class HubBody : public Body {
  public:
   void motors(const Drive::Output &p) override { motorsWrite(p.left, p.right, p.brake); }
   void tone(int hz) override { buzzerTone(hz); }
-  void send(const char *text, size_t length) override { Serial.write(text, length); }
+  void send(Link link, const char *text, size_t length) override {
+    if (link == Link::USB) Serial.write(text, length);
+    else bluetoothSend(text, length);
+  }
+  void hangUp() override { bluetoothHangUp(); }
+  void random(uint8_t *bytes, size_t count) override { esp_fill_random(bytes, count); }  // real chance: the radio is on
+  void saveKeys(const uint8_t *keys, int count) override {
+    Preferences store;
+    store.begin("bluetooth");
+    if (count) store.putBytes("keys", keys, count * Live::KEY);
+    else store.remove("keys");
+    store.end();
+  }
   void usbSpeed(uint32_t baud) override {
     Serial.flush();  // the answer still goes out at the old speed
     Serial.updateBaudRate(baud);
@@ -67,6 +81,29 @@ struct Turn {
   ~Turn() { xSemaphoreGive(lock); }
 };
 
+static bool hubIsOn;  // Bluetooth is off while the hub is switched off
+
+static void bluetooth(uint32_t now) {
+  static bool linked = false;
+  static uint16_t ended = 0;
+  const uint16_t count = bluetoothEnded();
+  if (linked && count != ended) {
+    linked = false;
+    live.bluetoothDown(now);
+  }
+  ended = count;
+  if (!linked && bluetoothLinked()) {
+    linked = true;
+    live.bluetoothUp(now);
+  }
+  for (int c; (c = bluetoothRead()) >= 0;)
+    if (linked) live.receive(Link::BLUETOOTH, static_cast<char>(c), now);
+  static bool was = false;
+  if (was && !hubIsOn) bluetoothHangUp();
+  was = hubIsOn;
+  bluetoothLoop(hubIsOn && live.free());
+}
+
 static void robot(void *) {
   TickType_t wake = xTaskGetTickCount();
   for (;;) {
@@ -76,7 +113,8 @@ static void robot(void *) {
       MotionReading r;
       if (motionRead(r)) live.motionReading(r.x, r.y, r.z, r.turn, now);
       else live.motionFailed();
-      while (Serial.available()) live.receive(static_cast<char>(Serial.read()), now);
+      while (Serial.available()) live.receive(Link::USB, static_cast<char>(Serial.read()), now);
+      if (bluetoothOn()) bluetooth(now);
       live.loop(now);
     }
     if (xTaskDelayUntil(&wake, pdMS_TO_TICKS(EVERY_MS)) == pdFALSE) {  // it took too long: let the others work
@@ -99,6 +137,12 @@ void liveBegin() {
     live.drive.setCmPerSecond(store.getFloat("cmPerSecond", live.drive.getCmPerSecond()));
     store.end();
   }
+  if (store.begin("bluetooth", true)) {
+    uint8_t keys[Live::KEYS * Live::KEY];
+    const size_t size = store.getBytes("keys", keys, sizeof(keys));
+    live.loadKeys(keys, size / Live::KEY);
+    store.end();
+  }
   live.info.name = identity().name.c_str();
   live.info.firmware = version();
   xTaskCreatePinnedToCore(robot, "robot", 6144, nullptr, 3, nullptr, 1);
@@ -108,8 +152,15 @@ void liveLoop(bool hubOn, bool card, const BatteryGauge &battery, uint16_t cell1
   static const char *const NAMES[] = {"none", "left", "ok", "right"};
   static Button before = NO_BUTTON;
   static char nano[12] = "";
+  static bool pressedHere = false;  // the OK that answers "Connect?" doesn't disconnect again
   const Button now = buttonHeld();
+  if (hubOn && !bluetoothOn()) {
+    static bool tried = false;
+    if (!tried) bluetoothBegin(identity().name.c_str());
+    tried = true;
+  }
   Turn turn;
+  hubIsOn = hubOn;
   const NanoInfo &n = nanoKeeper.info();
   if (nanoKeeper.state() == NanoKeeper::READY) snprintf(nano, sizeof(nano), "%u.%u.%u", n.firmware[0], n.firmware[1], n.firmware[2]);
   else nano[0] = 0;
@@ -119,9 +170,10 @@ void liveLoop(bool hubOn, bool card, const BatteryGauge &battery, uint16_t cell1
   if (now != before) {
     if (before != NO_BUTTON) live.button(NAMES[before], false);
     if (now != NO_BUTTON) live.button(NAMES[now], true);
+    pressedHere = now == OK_BUTTON && live.connectedTo();
     before = now;
   }
-  if (live.connectedTo() && okHeldFor() >= HOLD_OK_MS) live.disconnect(millis());
+  if (pressedHere && live.connectedTo() && okHeldFor() >= HOLD_OK_MS) live.disconnect(millis());
 }
 
 const char *liveApp() {
@@ -129,6 +181,18 @@ const char *liveApp() {
   Turn turn;
   const char *app = live.connectedTo();
   return app ? strlcpy(name, app, sizeof(name)), name : nullptr;
+}
+
+const char *liveAsks() {
+  static char name[33];
+  Turn turn;
+  const char *who = live.asks();
+  return who ? strlcpy(name, who, sizeof(name)), name : nullptr;
+}
+
+void liveAnswer(bool yes) {
+  Turn turn;
+  live.answer(yes, millis());
 }
 
 MihawkScreens::Scene liveScene() {

@@ -1,6 +1,6 @@
 // Mihawk hub firmware: the Launcher and system services (D-025).
 // So far: choosing and starting programs, the hub power check, the battery, the link to the Nano,
-// the Nano's updates, and live mode over USB. Bluetooth and Wi-Fi come next.
+// the Nano's updates, and live mode over USB and Bluetooth. Wi-Fi comes next.
 #include <BatteryGauge.h>
 #include <HubButtons.h>
 #include <HubNano.h>
@@ -101,13 +101,14 @@ void loop() {
 
   const Button pressed = buttonPressed();
   liveLoop(hubOn, card.in(), battery, cell1, cell2);
-  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), nullptr, liveApp(), liveScene()};
+  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), liveAsks(), liveApp(), liveScene()};
   const Do todo = launcher.loop(facts, pressed, millis());
   if (facts.updatingNano) {
     screenDrawNow();
     nanoUpdate();
   }
   if (todo == Do::START_PROGRAM) runSelected();
+  if (todo == Do::ALLOW || todo == Do::REFUSE) liveAnswer(todo == Do::ALLOW);
   screenLoop();
   delay(2);
 }

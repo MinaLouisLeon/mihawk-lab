@@ -52,6 +52,8 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi, with the same message list (D-028);
   - test drive for distances: the learner types in the measured cm (D-028);
   - before blocks start, the app stops a running program and brings the hub back to the Launcher (D-028);
+  - Bluetooth (D-028 points 32–39): a list of hubs nearby, strongest first; the secret key of each hub kept on the computer; the computer's name, changeable in the settings; 30 seconds of reconnecting after a lost link, then blocks wait for the learner;
+  - **Not decided yet:** the order of the hubs in that list. D-028 point 32 says strongest signal first, but Electron's Bluetooth list gives only a name and an ID, not the signal strength (checked 2026-12-24).
   - friendly messages for a motion sensor that doesn't work and for a turn that got stuck (D-028).
 - [ ] **Upload mode:** blocks generate Arduino C++, which is compiled and saved on the robot. Untethered, fast robots (sumo, line race) use upload mode.
 - [ ] Hub-off warning (D-009, 2026-12-23): when the hub reports that it runs from USB only, show "Your hub is switched off. Turn it on to use motors, servos and sensors." It disappears when the hub is turned on. Uploading code to the ESP32 still works. The text is in the translation files (D-016).

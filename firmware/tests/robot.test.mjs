@@ -28,7 +28,7 @@ function pretendRobot() {
       out.push(value);
     }
   };
-  const messages = (out) => out.filter((l) => l.startsWith("< ")).map((l) => JSON.parse(l.slice(2)));
+  const messages = (out, sign = "< ") => out.filter((l) => l.startsWith(sign)).map((l) => JSON.parse(l.slice(sign.length)));
   const r = {
     cmd,
     // Sends a message; answers the reply. `all` has everything that happened.
@@ -38,6 +38,13 @@ function pretendRobot() {
       assert.ok(reply, `no reply to ${what}`);
       return { ...reply, all: out, events: messages(out).filter((m) => m.event) };
     },
+    // The same over Bluetooth.
+    bt: async (what, values = {}) => {
+      const all = await cmd(`bt ${JSON.stringify({ do: what, id: ++id, ...values })}`);
+      const got = messages(all, "<< ");
+      return { ...got.find((m) => m.id === id && !m.event), all, events: got.filter((m) => m.event) };
+    },
+    btEvents: async (text) => messages(await cmd(text), "<< "),
     hello: () => r.app("hello", { app: "Mihawk Lab", protocol: "1.0" }),
     // Time passes. The app sends a ping every second, like the real one.
     run: async (ms) => {
@@ -333,6 +340,131 @@ test("the hub is switched off, and the battery is low or empty", async () => {
   assert.equal((await r.app("motor.run", { left: 50, right: 50 })).ok, true);
   assert.match((await r.cmd("battery 2")).join(), /"state":"stopped"/);
   assert.equal((await r.app("motor.run", { left: 50, right: 50 })).error, "battery-low");
+});
+
+const LAPTOP = { app: "Laptop 3", protocol: "1.0" };
+async function paired() {
+  const r = pretendRobot();
+  await r.cmd("up");
+  await r.bt("hello", LAPTOP);
+  await r.bt("pair", { app: "Laptop 3" });
+  const [event] = await r.btEvents("answer 1");
+  assert.equal(event.accepted, true);
+  return { r, key: event.key };
+}
+
+test("Bluetooth: nothing works until OK is pressed on the hub", async () => {
+  const r = pretendRobot();
+  await r.cmd("up");
+  assert.equal((await r.bt("pair", { app: "Laptop 3" })).error, "not-paired", "hello comes first");
+  const h = await r.bt("hello", LAPTOP);
+  assert.deepEqual([h.ok, h.paired, h.name], [true, false, "Mihawk-4F2A"]);
+  assert.equal((await r.bt("motor.run", { left: 50, right: 50 })).error, "not-paired");
+  assert.deepEqual(await r.cmd("asks"), ["-"]);
+  assert.equal((await r.bt("pair", { app: "Laptop 3" })).ok, true);
+  assert.deepEqual(await r.cmd("asks"), ["Laptop 3"]);
+  assert.deepEqual(await r.cmd("free"), ["0"]);
+  assert.equal((await r.bt("motor.run", { left: 50, right: 50 })).error, "not-paired");
+  const [event] = await r.btEvents("answer 1");
+  assert.match(event.key, /^[0-9a-f]{32}$/);
+  assert.deepEqual(await r.cmd("connected"), ["Laptop 3"]);
+  const run = await r.bt("motor.run", { left: 50, right: 50 });
+  assert.equal(run.ok, true);
+  assert.ok(run.all.every((l) => l.startsWith("<< ")), "answers go back over Bluetooth only");
+  assert.equal((await r.bt("usb.speed", { baud: 921600 })).error, "wrong-mode");
+});
+
+test("Bluetooth: no, and no answer for 30 seconds", async () => {
+  const r = pretendRobot();
+  await r.cmd("up");
+  await r.bt("hello", LAPTOP);
+  await r.bt("pair", { app: "Laptop 3" });
+  assert.deepEqual(await r.cmd("answer 0"), ['<< {"event":"pair","accepted":false}', "hang up"]);
+  assert.equal((await r.bt("motor.stop")).error, "not-paired");
+  await r.bt("pair", { app: "Laptop 3" });
+  assert.deepEqual(await r.cmd("run 29000"), []);
+  assert.deepEqual(await r.cmd("run 1100"), ['<< {"event":"pair","accepted":false}', "hang up"]);
+  assert.deepEqual(await r.cmd("asks"), ["-"]);
+  await r.bt("pair", { app: "Laptop 3" });
+  await r.cmd("down");
+  assert.deepEqual(await r.cmd("asks"), ["-"], "the computer went away");
+});
+
+test("Bluetooth: the key works next time; a wrong one doesn't", async () => {
+  const { r, key } = await paired();
+  await r.bt("motor.run", { left: 50, right: 50 });
+  await r.cmd("run 100");
+  await r.cmd("down");
+  await r.cmd("run 300");
+  assert.equal((await r.where()).left, 0, "a lost link stops the robot at once");
+  assert.deepEqual(await r.cmd("free"), ["1"]);
+  await r.cmd("up");
+  assert.equal((await r.bt("ping")).error, "not-paired", "a new link must say hello");
+  for (const bad of [key.replace(/0/g, "f"), key.slice(2), `${key}0`, key.toUpperCase().replace(/^../, "GG"), ""])
+    assert.equal((await r.bt("hello", { ...LAPTOP, key: bad })).paired, false, bad);
+  assert.equal((await r.bt("hello", { ...LAPTOP, key })).paired, true);
+  assert.equal((await r.bt("motor.run", { left: 50, right: 50 })).ok, true);
+  assert.equal((await r.bt("hello", { app: "New", protocol: "2.0", key })).ok, true);
+  assert.equal((await r.bt("ping")).error, "not-paired", "another main version can only say hello");
+});
+
+test("Bluetooth: holding OK also forgets the computer", async () => {
+  const { r, key } = await paired();
+  const out = await r.cmd("holdOk");
+  assert.equal(out[0], '<< {"event":"disconnected"}');
+  assert.equal(out.at(-1), "hang up");
+  assert.ok(out.includes("keys"), "an empty list is saved");
+  await r.cmd("down");
+  await r.cmd("up");
+  assert.equal((await r.bt("hello", { ...LAPTOP, key })).paired, false);
+});
+
+test("Bluetooth: the hub remembers 8 computers; a ninth replaces the oldest", async () => {
+  const r = pretendRobot();
+  await r.cmd("loadKeys 8"); // 100 is the last used one, 107 the oldest
+  const key = (n) => n.toString(16).padStart(2, "0").repeat(16);
+  await r.cmd("up");
+  const old = await r.bt("hello", { ...LAPTOP, key: key(107) });
+  assert.equal(old.paired, true);
+  assert.equal(old.all[0], "keys 107 100 101 102 103 104 105 106");
+  await r.bt("bye");
+  await r.cmd("down");
+  await r.cmd("up");
+  await r.bt("hello", LAPTOP);
+  await r.bt("pair", { app: "Laptop 9" });
+  assert.equal((await r.cmd("answer 1"))[0], "keys 1 107 100 101 102 103 104 105");
+  assert.equal((await r.bt("hello", { ...LAPTOP, key: key(106) })).paired, false);
+});
+
+test("one app at a time, over USB and Bluetooth", async () => {
+  const { r, key } = await paired();
+  await r.bt("motor.run", { left: 50, right: 50 });
+  assert.equal((await r.hello()).error, "busy");
+  assert.equal((await r.app("motor.stop")).error, "not-paired");
+  assert.deepEqual(await r.cmd("connected"), ["Laptop 3"], "the name didn't change");
+  await r.cmd("run 100");
+  assert.ok((await r.where()).left > 0);
+  await r.cmd("run 2100"); // the Bluetooth app is silent
+  assert.equal((await r.hello()).ok, true);
+  assert.equal((await r.bt("hello", { ...LAPTOP, key })).error, "busy");
+  assert.equal((await r.bt("pair", { app: "Laptop 3" })).error, "busy");
+  await r.cmd("down");
+  assert.deepEqual(await r.cmd("connected"), ["Mihawk Lab"], "the lost Bluetooth link was not in use");
+});
+
+test("a Bluetooth link that nobody uses ends after 10 seconds; one in use stays", async () => {
+  const r = pretendRobot();
+  await r.cmd("up");
+  assert.deepEqual(await r.cmd("run 9900"), []);
+  assert.deepEqual(await r.cmd("run 200"), ["hang up"]);
+  const { r: used } = await paired();
+  for (let i = 0; i < 15; i++) {
+    assert.equal((await used.bt("ping")).ok, true);
+    assert.deepEqual(await used.cmd("run 1000"), []);
+  }
+  assert.deepEqual(await used.cmd("run 5000"), [], "silent, but not for long");
+  assert.ok((await used.cmd("run 7500")).includes("hang up"));
+  assert.ok((await used.bt("bye")).all.includes("hang up"));
 });
 
 const [NONE, FACE, DISTANCE, LINE, MOTION, BATTERY, RADAR] = [0, 1, 2, 3, 4, 5, 6];

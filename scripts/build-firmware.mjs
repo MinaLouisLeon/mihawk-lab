@@ -34,11 +34,14 @@ mkdirSync(imagesDir, { recursive: true });
 const run = promisify(execFile);
 const { images } = JSON.parse(readFileSync(join(root, "firmware", "boards.json"), "utf8"));
 
+const BLUETOOTH = ["CONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED", "CONFIG_BT_NIMBLE_ROLE_OBSERVER_DISABLED", "CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1"];
+
 async function build({ name, sketch, fqbn }) {
   const out = join(buildDir, name);
   rmSync(out, { recursive: true, force: true });
   // LVGL looks for our settings (lv_conf.h) in this folder.
-  const lvgl = `"-I${join(root, "firmware", "lvgl").replaceAll("\\", "/")}"`;
+  // The hub answers one computer at a time and never looks for other devices: a smaller Bluetooth library.
+  const lvgl = `"-I${join(root, "firmware", "lvgl").replaceAll("\\", "/")}" ${BLUETOOTH.map((d) => `-D${d}`).join(" ")}`;
   const settings = fqbn.startsWith("esp32:") ? ["compiler.c.extra_flags", "compiler.cpp.extra_flags"].flatMap((k) => ["--build-property", `${k}=${lvgl}`]) : [];
   const from = Date.now();
   // The work folder is kept, so only changed files are compiled again.

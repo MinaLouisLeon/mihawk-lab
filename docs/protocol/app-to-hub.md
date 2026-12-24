@@ -18,7 +18,7 @@ Each message is one short line of JSON text, so it is easy to read and test.
 - Actions that take time (drive, turn, servo move, note, melody) answer at once, then send `done` at the end. If something stopped them early, `done` also carries `"stopped":true` and a `why`: `replaced` (a new action for the same part), `stuck` (a turn that didn't move), `stop` or `lost` (contact). This lets the app highlight the running block.
 - A new action for a part that is still busy replaces the old one. The parts are: the motors, each servo, and the sound.
 - **USB:** each message starts with the byte `0x1E` and ends with a new line, because a learner's `Serial.print` text uses the same cable. The app shows everything else in the Serial Monitor. Speed: 115,200 baud; the app switches to 921,600 only for sending files (`usb.speed`).
-- **Bluetooth:** the same as USB, cut into pieces that fit in Bluetooth packets.
+- **Bluetooth:** the same as USB, cut into pieces that fit in Bluetooth packets. Service `8ef59903-217a-45af-9cf4-28a9995b1e8e`; the app writes to `8ef59904-…` and listens to `8ef59905-…` (the rest of the number is the same). No Bluetooth pairing.
 - **Wi-Fi:** WebSocket at `/ws`, one message per frame.
 - Longest message: 2,048 bytes *(start value)*.
 
@@ -26,16 +26,17 @@ Each message is one short line of JSON text, so it is easy to read and test.
 
 | `do` | Values | Answer |
 |---|---|---|
-| `hello` | `app`, `protocol` | `name`, `protocol`, `firmware`, `nano`, `mode` (`launcher` or `program`), `card` (true or false), `hubOn`, `paired` |
-| `pair` | `app` | the hub shows "Connect?"; the event `pair` then says `accepted` true or false |
+| `hello` | `app` (the computer's name, shown on the hub), `protocol`, `key` (Bluetooth, if the hub gave one before) | `name`, `protocol`, `firmware`, `nano`, `mode` (`launcher` or `program`), `card` (true or false), `hubOn`, `paired` |
+| `pair` | `app` | the hub shows "Connect?"; the event `pair` then says `accepted` true or false, and gives the `key` for next time |
 | `ping` | none | none |
 | `usb.speed` | `baud`: 115200 or 921600 | none, still at the old speed; then both sides change. After 2 seconds of silence the hub goes back to 115,200 |
 | `bye` | none | none |
 
-- Bluetooth: only `hello`, `pair` and `bye` work until the learner presses OK on the hub. The hub remembers that computer for next time (D-028 point 7). USB needs no OK, because the cable shows which hub it is. Wi-Fi uses the hub's password.
-- Over USB, `hello` comes first; anything else gets `not-paired`. Holding OK on the hub ends the connection: the hub sends the event `disconnected`, and only a new `hello` connects again.
+- Bluetooth: only `hello`, `pair` and `bye` work until the learner presses OK on the hub. The hub remembers that computer for next time by its `key`: 32 letters and digits, different for each hub (D-028 points 7 and 32–39). If `hello` answers `paired` false, the app sends `pair`. USB needs no OK, because the cable shows which hub it is. Wi-Fi uses the hub's password.
+- Over USB, `hello` comes first; anything else gets `not-paired`. Holding OK on the hub ends the connection: the hub sends the event `disconnected`, and only a new `hello` connects again. Over Bluetooth the hub also forgets the computer's key.
 - One controller at a time: a second app or page gets the error `busy`.
-- The app sends `ping` every second when it has nothing else to send. After 2 seconds of silence *(start value)*, the hub stops the motors, servos and sound (D-014 stack 6). The next message simply continues.
+- The app sends `ping` every second when it has nothing else to send. After 2 seconds of silence *(start value)*, the hub stops the motors, servos and sound (D-014 stack 6). The next message simply continues. When a Bluetooth link ends, everything stops at once, and the app starts again with `hello`.
+- "Connect?" goes away after 30 seconds and counts as no. The hub ends a Bluetooth link after a no, after `bye`, and when nobody uses it for 10 seconds *(start value)*.
 
 ## Live-mode actions
 
@@ -70,7 +71,7 @@ Values: `distance` is in cm, and 400 when nothing is in range; `line` is true on
 |---|---|
 | `done` | `id`, `stopped`, `why` |
 | `disconnected` | none. Someone held OK on the hub |
-| `pair` | `accepted` |
+| `pair` | `accepted`, `key` |
 | `button` | `button`: `left`, `ok` or `right`; `pressed` |
 | `motion` | `kind`: `pickup`, `shake` or `bump` |
 | `values` | `values`: the watched values, in the order of the list; `null` if one can't be read |

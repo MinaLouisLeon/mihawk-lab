@@ -91,11 +91,12 @@ Switching back to live mode needs no re-flashing.
 - [ ] Message list between the app and the hub, with a version number, the same over USB, Bluetooth and Wi-Fi. Approved (2026-12-24): `docs/protocol/app-to-hub.md` (D-028).
 - [ ] First Bluetooth connection: the hub asks "Connect?" and the learner presses OK on the hub (D-028).
   - Bluetooth stays in Kit 1 (D-028).
-  - **Not decided yet** (gap check 2026-12-24): choosing the right hub, how the hub recognises a computer, what holding OK does to a remembered computer, how many computers it remembers, a "Connect?" nobody answers, the name it shows, what happens after a lost link, and when Bluetooth is on.
+  - How connecting works: D-028 points 32–39 (2026-12-24).
+  - Written (2026-12-24): `firmware/hub/bluetooth.cpp` and the connecting part of `Live.cpp`. 7 tests on the computer cover asking, the key, forgetting, 8 computers, and one app at a time. Left: the radio itself has never run; test it on a real hub with a real computer.
 - [ ] The hub stops the motors if the link drops.
 - [ ] How live mode behaves: D-028 points 17–27 (2026-12-24).
-  - Written (2026-12-24), over USB: connecting, driving, turning, servos, sounds, ports, pins, faces, the radar, sensor values, motion events, losing contact, and holding OK to disconnect (`firmware/libraries/MihawkRobot/`, `firmware/hub/live_mode.cpp`). 26 tests run the real message code with a pretend robot on the computer (`pnpm firmware:test`).
-  - Left: sending files, Bluetooth, Wi-Fi, and everything on a real hub: motor directions, turning, bump, pick-up and shake limits, and USB speeds.
+  - Written (2026-12-24), over USB and Bluetooth: connecting, driving, turning, servos, sounds, ports, pins, faces, the radar, sensor values, motion events, losing contact, and holding OK to disconnect (`firmware/libraries/MihawkRobot/`, `firmware/hub/live_mode.cpp`). 33 tests run the real message code with a pretend robot on the computer (`pnpm firmware:test`).
+  - Left: sending files, Wi-Fi, and everything on a real hub: motor directions, turning, bump, pick-up and shake limits, and USB speeds.
 - [ ] The line sensor uses signal 1 (A) of its port (D-028). Written; left: test with a real sensor.
 
 ## 7. Wi-Fi and identity (D-013, D-021)

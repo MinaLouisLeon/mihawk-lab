@@ -44,9 +44,20 @@ struct Robot : Body {
     if (f != hz) printf("tone %d\n", f);
     hz = f;
   }
-  void send(const char *text, size_t length) override {
+  void hangUp() override { printf("hang up\n"); }
+  void random(uint8_t *bytes, size_t count) override {
+    static uint8_t next = 0;
+    next++;
+    while (count--) *bytes++ = next;
+  }
+  void saveKeys(const uint8_t *k, int count) override {
+    printf("keys");
+    for (int i = 0; i < count; i++) printf(" %d", k[i * Live::KEY]);
+    printf("\n");
+  }
+  void send(Link link, const char *text, size_t length) override {
     if (*text != 0x1E || text[length - 1] != '\n') printf("wrong frame\n");
-    printf("< %.*s", static_cast<int>(length) - 1, text + 1);
+    printf("%s %.*s", link == Link::USB ? "<" : "<<", static_cast<int>(length) - 1, text + 1);
   }
   void usbSpeed(uint32_t baud) override { printf("usb %u\n", baud); }
   void saveCmPerSecond(float v) override { printf("save %.1f\n", v); }
@@ -107,13 +118,14 @@ int main() {
     else rest = raw + strlen(raw);
     const std::string what = raw;
     const double v = atof(rest);
-    if (what == "app") {
-      live.receive(0x1E, now);
-      for (const char *c = rest; *c; c++) live.receive(*c, now);
-      live.receive('\n', now);
+    if (what == "app" || what == "bt") {
+      const Link link = what == "app" ? Link::USB : Link::BLUETOOTH;
+      live.receive(link, 0x1E, now);
+      for (const char *c = rest; *c; c++) live.receive(link, *c, now);
+      live.receive(link, '\n', now);
     } else if (what == "text") {
-      for (const char *c = rest; *c; c++) live.receive(*c, now);
-      live.receive('\n', now);
+      for (const char *c = rest; *c; c++) live.receive(Link::USB, *c, now);
+      live.receive(Link::USB, '\n', now);
     } else if (what == "run") run(static_cast<uint32_t>(v));
     else if (what == "where") printf("%.2f %.2f %d %d %d\n", robot.cm, robot.degrees, robot.power.left, robot.power.right, robot.power.brake);
     else if (what == "stuck") robot.stuck = v;
@@ -140,7 +152,16 @@ int main() {
     else if (what == "press") live.button("left", true);
     else if (what == "release") live.button("left", false);
     else if (what == "holdOk") live.disconnect(now);
-    else if (what == "connected") printf("%s\n", live.connectedTo() ? live.connectedTo() : "-");
+    else if (what == "up") live.bluetoothUp(now);
+    else if (what == "down") live.bluetoothDown(now);
+    else if (what == "answer") live.answer(v, now);
+    else if (what == "asks") printf("%s\n", live.asks() ? live.asks() : "-");
+    else if (what == "free") printf("%d\n", live.free());
+    else if (what == "loadKeys") {
+      uint8_t k[Live::KEYS * Live::KEY];
+      for (int i = 0; i < Live::KEYS * Live::KEY; i++) k[i] = static_cast<uint8_t>(100 + i / Live::KEY);
+      live.loadKeys(k, static_cast<int>(v));
+    } else if (what == "connected") printf("%s\n", live.connectedTo() ? live.connectedTo() : "-");
     else if (what == "scene") {
       const auto &s = live.scene();
       printf("%d %d %d %d %d %d %d %d\n", s.kind, s.face, s.port, s.missing, s.known, s.value, s.angle, s.toLeft);

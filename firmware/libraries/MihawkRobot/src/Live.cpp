@@ -15,6 +15,8 @@ namespace MihawkRobot {
 
 static const char START = 0x1E;
 static const uint32_t SILENCE_MS = 2000;
+static const uint32_t ANSWER_MS = 30000;  // for "Connect?" (D-028 point 36)
+static const uint32_t IDLE_MS = 10000;    // a Bluetooth link that nobody uses
 static const uint32_t SLOW_USB = 115200, FAST_USB = 921600;
 static const uint32_t SCENE_EVERY_MS = 66;  // as often as the Nano measures a distance
 static const uint32_t SWEEP_MS = 3000;      // the radar, from one side to the other (start value)
@@ -109,7 +111,9 @@ struct Live::Message {
   }
 };
 
-void Live::receive(char c, uint32_t ms) {
+void Live::receive(Link link, char c, uint32_t ms) {
+  auto &line = incoming[static_cast<int>(link)].line;
+  auto &length = incoming[static_cast<int>(link)].length;
   if (c == START) {
     length = 0;
     return;
@@ -126,33 +130,47 @@ void Live::receive(char c, uint32_t ms) {
   jsmn_init(&parser);
   const int count = jsmn_parse(&parser, line, length, tokens, TOKENS);
   length = -1;
+  from = link;
   if (count < 1 || tokens[0].type != JSMN_OBJECT) {
-    say("{\"ok\":false,\"error\":\"bad-value\"}");
+    reply("{\"ok\":false,\"error\":\"bad-value\"}");
     return;
   }
-  heard = ms;
-  silent = false;
+  if (open && link == owner) {
+    heard = ms;
+    silent = false;
+  }
   const Message m = {line, tokens, count};
   const char *error = handle(m, ms);
   if (error && !*error) return;  // it has answered by itself
   int id = 0;
   char start[24] = "";
   if (m.needed("id", 0, 1 << 24, id)) snprintf(start, sizeof(start), "\"id\":%d,", id);
-  if (error) say("{%s\"ok\":false,\"error\":\"%s\"}", start, error);
-  else say("{%s\"ok\":true}", start);
+  if (error) reply("{%s\"ok\":false,\"error\":\"%s\"}", start, error);
+  else reply("{%s\"ok\":true}", start);
   tellEnded();
 }
 
 void Live::say(const char *format, ...) {
-  char text[600];
-  text[0] = START;
   va_list values;
   va_start(values, format);
-  int n = vsnprintf(text + 1, sizeof(text) - 2, format, values);
+  tell(owner, format, values);
   va_end(values);
+}
+
+void Live::reply(const char *format, ...) {
+  va_list values;
+  va_start(values, format);
+  tell(from, format, values);
+  va_end(values);
+}
+
+void Live::tell(Link link, const char *format, va_list values) {
+  char text[600];
+  text[0] = START;
+  int n = vsnprintf(text + 1, sizeof(text) - 2, format, values);
   if (n < 0 || n > static_cast<int>(sizeof(text)) - 3) return;
   text[n + 1] = '\n';
-  body.send(text, n + 2);
+  body.send(link, text, n + 2);
 }
 
 void Live::ended(int32_t id, End why) {
@@ -274,6 +292,86 @@ const char *Live::value(const Source &s, char *text, size_t size, uint32_t ms) {
   return nullptr;
 }
 
+// ---- Connecting ----
+
+// This app is the one from now on.
+void Live::take(Link link, const char *name, uint32_t ms) {
+  if (open) {
+    if (link != owner) open = false;  // the old app is gone; it gets no more messages
+    close(End::STOPPED, ms);
+  }
+  snprintf(app, sizeof(app), "%s", name);
+  open = true;
+  owner = link;
+  silent = false;
+  heard = ms;
+  motion.resetHeading();
+}
+
+void Live::loadKeys(const uint8_t *stored, int count) {
+  keyCount = count < KEYS ? count : KEYS;
+  memcpy(keys, stored, keyCount * KEY);
+}
+
+// Is it one of ours? Then it becomes the first, so the one that is replaced is always the oldest.
+bool Live::useKey(const char *hex) {
+  uint8_t key[KEY];
+  if (strlen(hex) != KEY * 2) return false;
+  for (int i = 0; i < KEY; i++) {
+    int byte = 0;
+    for (int n = 0; n < 2; n++) {
+      const char c = hex[i * 2 + n];
+      const int v = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : -1;
+      if (v < 0) return false;
+      byte = byte << 4 | v;
+    }
+    key[i] = static_cast<uint8_t>(byte);
+  }
+  for (int i = 0; i < keyCount; i++) {
+    if (memcmp(keys[i], key, KEY)) continue;
+    if (i) {
+      memmove(keys[1], keys[0], i * KEY);
+      memcpy(keys[0], key, KEY);
+      body.saveKeys(keys[0], keyCount);
+    }
+    return true;
+  }
+  return false;
+}
+
+void Live::answer(bool yes, uint32_t ms) {
+  if (!asking) return;
+  asking = false;
+  from = Link::BLUETOOTH;
+  if (!yes) {
+    reply("{\"event\":\"pair\",\"accepted\":false}");
+    body.hangUp();
+    return;
+  }
+  if (keyCount < KEYS) keyCount++;
+  memmove(keys[1], keys[0], (keyCount - 1) * KEY);
+  body.random(keys[0], KEY);
+  body.saveKeys(keys[0], keyCount);
+  take(Link::BLUETOOTH, asker, ms);
+  char hex[KEY * 2 + 1];
+  for (int i = 0; i < KEY; i++) snprintf(hex + i * 2, 3, "%02x", keys[0][i]);
+  say("{\"event\":\"pair\",\"accepted\":true,\"key\":\"%s\"}", hex);
+}
+
+void Live::bluetoothUp(uint32_t ms) {
+  linked = true;
+  greeted = false;
+  idleSince = ms;
+  incoming[static_cast<int>(Link::BLUETOOTH)].length = -1;
+}
+
+void Live::bluetoothDown(uint32_t ms) {
+  linked = greeted = asking = false;
+  if (!open || owner != Link::BLUETOOTH) return;
+  open = false;  // the app says hello again, with its key
+  close(End::LOST, ms);
+}
+
 // Answers an error word, nullptr for "ok", or "" if it has answered by itself.
 const char *Live::handle(const Message &m, uint32_t ms) {
   const int what = m.find("do");
@@ -285,28 +383,58 @@ const char *Live::handle(const Message &m, uint32_t ms) {
   int speed = Drive::DEFAULT_SPEED;
 
   if (is("hello")) {
-    char protocol[8];
+    if (open && !silent && from != owner) return "busy";
+    char protocol[8], name[sizeof(app)], key[KEY * 2 + 2];
     m.words(m.find("protocol"), protocol, sizeof(protocol));
-    m.words(m.find("app"), app, sizeof(app));
-    if (open) close(End::STOPPED, ms);
-    open = atoi(protocol) == 1;
-    motion.resetHeading();
-    say("{\"id\":%d,\"ok\":true,\"name\":\"%s\",\"protocol\":\"1.0\",\"firmware\":\"%s\",\"nano\":\"%s\",\"mode\":\"launcher\",\"card\":%s,\"hubOn\":%s,\"paired\":true}",
-        id, info.name, info.firmware, info.nano, info.card ? "true" : "false", power.hubOn ? "true" : "false");
+    m.words(m.find("app"), name, sizeof(name));
+    m.words(m.find("key"), key, sizeof(key));
+    const bool fits = atoi(protocol) == 1;
+    const bool known = from == Link::USB || useKey(key);
+    if (from == Link::BLUETOOTH) {
+      greeted = fits;
+      asking = false;
+    }
+    if (fits && known) take(from, name, ms);
+    else if (open && from == owner) {
+      close(End::STOPPED, ms);
+      open = false;
+    }
+    reply("{\"id\":%d,\"ok\":true,\"name\":\"%s\",\"protocol\":\"1.0\",\"firmware\":\"%s\",\"nano\":\"%s\",\"mode\":\"launcher\",\"card\":%s,\"hubOn\":%s,\"paired\":%s}",
+        id, info.name, info.firmware, info.nano, info.card ? "true" : "false", power.hubOn ? "true" : "false", known ? "true" : "false");
     return "";
   }
-  if (!open) return "not-paired";
-  if (is("ping")) return nullptr;
   if (is("bye")) {
-    say("{\"id\":%d,\"ok\":true}", id);
-    close(End::STOPPED, ms);
-    open = false;
+    reply("{\"id\":%d,\"ok\":true}", id);
+    if (open && from == owner) {
+      close(End::STOPPED, ms);
+      open = false;
+    }
+    if (from == Link::BLUETOOTH) {
+      asking = false;
+      body.hangUp();
+    }
     return "";
   }
+  if (is("pair") && from == Link::BLUETOOTH && !(open && from == owner)) {
+    if (open && !silent) return "busy";
+    if (!greeted) return "not-paired";
+    m.words(m.find("app"), asker, sizeof(asker));
+    asking = true;
+    askedAt = ms;
+    return nullptr;
+  }
+  if (!open || from != owner) return "not-paired";
+  if (is("pair")) {
+    reply("{\"id\":%d,\"ok\":true}", id);
+    say("{\"event\":\"pair\",\"accepted\":true}");
+    return "";
+  }
+  if (is("ping")) return nullptr;
   if (is("usb.speed")) {
+    if (from != Link::USB) return "wrong-mode";
     int baud = 0;
     if (!m.needed("baud", SLOW_USB, FAST_USB, baud) || (baud != SLOW_USB && baud != FAST_USB)) return "bad-value";
-    say("{\"id\":%d,\"ok\":true}", id);
+    reply("{\"id\":%d,\"ok\":true}", id);
     body.usbSpeed(baud);
     fastUsb = baud == FAST_USB;
     return "";
@@ -495,7 +623,7 @@ const char *Live::handle(const Message &m, uint32_t ms) {
     Source s;
     char text[16];
     if ((error = source(m, 0, s)) || (error = value(s, text, sizeof(text), ms))) return error;
-    say("{\"id\":%d,\"ok\":true,\"value\":%s}", id, text);
+    reply("{\"id\":%d,\"ok\":true,\"value\":%s}", id, text);
     return "";
   }
   if (is("watch")) {
@@ -548,6 +676,12 @@ void Live::updateScene(uint32_t ms) {
 }
 
 void Live::loop(uint32_t ms) {
+  if (asking && ms - askedAt >= ANSWER_MS) answer(false, ms);
+  if (asking || (connectedTo() && owner == Link::BLUETOOTH)) idleSince = ms;
+  else if (linked && ms - idleSince >= IDLE_MS) {  // so others can see the hub again
+    idleSince = ms;
+    body.hangUp();
+  }
   if (open && !silent && ms - heard >= SILENCE_MS) {  // the cable is out, or the app stopped
     silent = true;
     stopAll(End::LOST, true, ms);
@@ -619,6 +753,12 @@ void Live::disconnect(uint32_t ms) {
   say("{\"event\":\"disconnected\"}");
   close(End::STOPPED, ms);
   open = false;
+  if (owner != Link::BLUETOOTH) return;
+  if (keyCount) {  // the first key is the one in use
+    memmove(keys[0], keys[1], --keyCount * KEY);
+    body.saveKeys(keys[0], keyCount);
+  }
+  body.hangUp();
 }
 
 }  // namespace MihawkRobot

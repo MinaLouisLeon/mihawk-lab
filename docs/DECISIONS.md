@@ -796,7 +796,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–31)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–39)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -844,3 +844,14 @@ Faces and sensor screens:
 Bluetooth:
 
 31. Bluetooth stays in Kit 1 (owner, 2026-12-24), for live mode without a cable: the robot drives freely, and the computer keeps its own Wi-Fi and internet. Rejected: leaving it for Kit 4 and using only USB and Wi-Fi in Kit 1.
+
+Points 32–39 approved by the owner (2026-12-24). The numbers are start values.
+
+32. Choosing the hub: the app lists the hubs nearby by name, for example "Mihawk-4F2A", with the strongest signal first. "Connect?" appears on the chosen hub.
+33. Recognising a computer: after OK, the hub gives the app a secret key, and the app shows it next time. The computer's own Bluetooth pairing is not used. The messages aren't encrypted; they hold robot actions and the computer's name, no other personal data.
+34. Holding OK on the hub disconnects, and the hub also forgets that computer. It must ask "Connect?" again.
+35. The hub remembers the last 8 computers. A ninth replaces the oldest.
+36. "Connect?" goes away after 30 seconds without an answer, and that counts as no.
+37. The name on the hub: the app sends the computer's own name. A teacher can change it in the app, for example to "Laptop 3".
+38. Lost link: the blocks stop. The app tries to reconnect for 30 seconds without asking again, but the blocks don't restart by themselves. The app never connects by itself in any other case, because kits move between children.
+39. Bluetooth is on whenever the hub is switched on and in the Launcher. Other computers can't see the hub while an app is connected. Programs on the card get Bluetooth later, when that part is built.
