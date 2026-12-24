@@ -20,7 +20,7 @@ export interface Question {
 }
 interface App {
   hub: HubState;
-  screen: "home" | "settings" | "editor";
+  screen: "home" | "settings" | "files" | "editor";
   dialog?: "connect" | "new" | "compiler" | "save" | "hub-newer" | "hub-older" | "restore";
   question?: Question;
   notice?: Sentence;
@@ -31,6 +31,7 @@ interface App {
   wrong: string[]; // blocks to change before Run
   button?: string; // the chosen button of a phone page
   monitor: string;
+  newVersion?: string | null; // of the app
   gettingReady?: boolean; // the first program is compiled in the background
 }
 export const useApp = create<App>()(() => ({ hub: { status: "closed" }, screen: "home", marked: [], wrong: [], monitor: "" }));
@@ -66,6 +67,7 @@ export function start(words: Messages["blocks"]): void {
   window.hub.onText(write);
   window.projects.onSaveError(({ error }) => say(`projects.errors.${error}`));
   void loadProjects();
+  void window.version.newer().then((newVersion) => set({ newVersion }));
   // The compiler files are checked at every start (D-026).
   void compilerReady().then((ready) => (ready ? getReady() : show("compiler")));
 }
@@ -180,6 +182,13 @@ export async function home(): Promise<void> {
   await window.projects.flush(); // a save that fails says so by itself
   set({ screen: "home", open: undefined, notice: undefined });
   await loadProjects();
+}
+
+/** What is on the hub's card. */
+export async function openFiles(): Promise<void> {
+  show();
+  if (get().screen === "editor") await home();
+  set({ screen: "files", notice: undefined });
 }
 
 // ---- Run, Step and Stop ----

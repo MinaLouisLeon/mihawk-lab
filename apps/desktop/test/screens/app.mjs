@@ -17,7 +17,7 @@ mkdirSync(app.getPath("documents"));
 
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
-async function openApp({ lang, compiler = true, ports = ["COM7"], firmware = null, writeFirmware } = {}) {
+async function openApp({ lang, compiler = true, ports = ["COM7"], firmware = null, writeFirmware, releases = async () => [], openPage } = {}) {
   const { startApp } = createRequire(import.meta.url)("../../dist/main/app.js");
   const hub = await pretendHub();
   // The hub's clock runs by itself.
@@ -28,6 +28,8 @@ async function openApp({ lang, compiler = true, ports = ["COM7"], firmware = nul
   const win = await startApp({
     hub: { open: hub.open, list: async () => ports.map((path) => ({ path })), pictures: async () => null, firmwareVersion: async () => firmware, writeFirmware },
     trash: async (file) => renameSync(file, join(folder, basename(file))),
+    releases,
+    openPage,
     hidden: true,
     query: lang && { lang },
   });

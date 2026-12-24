@@ -4,11 +4,15 @@ import path from "node:path";
 import { setUpCompiler } from "./compiler/ipc";
 import { setUpHub } from "./hub/ipc";
 import type { HubSession, SessionOptions } from "./hub/session";
+import { setUpNewVersion } from "./new-version";
 import { setUpProjects } from "./projects/ipc";
 import { Settings } from "./settings";
 
 interface Pretend {
   hub?: Partial<SessionOptions>;
+  /** Instead of GitHub Releases, and of the browser. */
+  releases?: () => Promise<unknown>;
+  openPage?: (url: string) => Promise<void>;
   /** Instead of the recycle bin. */
   trash?: (file: string) => Promise<void>;
   /** Draws the window without showing it. */
@@ -55,6 +59,7 @@ export async function startApp(pretend: Pretend = {}): Promise<BrowserWindow> {
   const hub = setUpHub(settings, pretend.hub);
   setUpCompiler(settings);
   setUpProjects(pretend.trash);
+  setUpNewVersion(pretend.releases, pretend.openPage);
   let said = false;
   // Say bye to the hub before the app goes.
   app.on("before-quit", (event) => {

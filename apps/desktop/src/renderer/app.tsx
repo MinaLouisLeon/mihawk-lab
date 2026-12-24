@@ -3,6 +3,7 @@ import { useTranslations } from "use-intl";
 import { CompilerFiles } from "./compiler";
 import { Connect } from "./connect";
 import { Editor } from "./editor";
+import { HubFiles } from "./files";
 import { HubFirmware } from "./firmware";
 import { Home, NewProject } from "./home";
 import { Button, Dialog } from "./parts";
@@ -18,6 +19,7 @@ export function App() {
     <div className="app">
       {screen === "home" && <Home />}
       {screen === "settings" && <Settings />}
+      {screen === "files" && <HubFiles />}
       {screen === "editor" && (open?.project.info.mode === "phone" ? <PhoneEditor /> : <Editor />)}
       {dialog === "connect" && <Connect />}
       {dialog === "new" && <NewProject />}

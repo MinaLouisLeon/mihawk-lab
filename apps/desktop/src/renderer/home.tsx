@@ -6,7 +6,7 @@ import { ask, connected, copyProject, newProject, openProject, removeProject, re
 
 export function Home() {
   const t = useTranslations();
-  const { hub, projects } = useApp();
+  const { hub, projects, newVersion } = useApp();
   // A damaged file can only be deleted (D-029 point 17).
   const items = (path: string, name?: string): [string, () => Promise<void>][] => {
     const remove = async () => {
@@ -38,6 +38,15 @@ export function Home() {
           <Gear />
         </button>
       </header>
+      {newVersion && (
+        <div className="banner new" role="status">
+          <span>{t("version.new", { version: newVersion })}</span>
+          <Button onClick={() => void window.version.download()}>{t("version.download")}</Button>
+          <button type="button" className="close" aria-label={t("common.close")} onClick={() => useApp.setState({ newVersion: null })}>
+            ✕
+          </button>
+        </div>
+      )}
       <Banners />
       <main className="pad">
         <div className="column">

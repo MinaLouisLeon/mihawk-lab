@@ -311,5 +311,27 @@
     "restoring": "Restoring the hub…",
     "writing": "Writing to the hub. Don’t unplug the cable.",
     "ready": "Your hub is ready."
+  },
+  "files": {
+    "title": "Programs and files",
+    "programs": "Programs on the hub",
+    "noPrograms": "There are no programs yet. Open a project and press “Save to robot”.",
+    "files": "Files",
+    "card": "Memory card",
+    "upload": "Add a file",
+    "download": "Download",
+    "uploading": "Adding…",
+    "downloading": "Downloading…",
+    "own": "The hub’s own files",
+    "empty": "This folder is empty.",
+    "free": "{free} of {size} free",
+    "gone": "“{name}” will be deleted from the hub. You can’t get it back.",
+    "replace": "“{name}” is already there. The new file takes its place.",
+    "badName": "A name can’t have \\ / : * ? \" < > | or ~ in it, or end with a dot.",
+    "noBluetooth": "This doesn’t work over Bluetooth. Connect with a USB cable or Wi-Fi."
+  },
+  "version": {
+    "new": "There is a new version of the app: {version}. Ask a grown-up to download it.",
+    "download": "Download"
   }
 }

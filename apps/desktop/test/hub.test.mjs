@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterEach, before, test } from "node:test";
 import { HubSession } from "../dist/main/hub/session.js";
 import { chooseSlot, folderName } from "../dist/main/hub/files.js";
-import { compareVersions, versionIn } from "../dist/main/hub/version.js";
+import { compareVersions, newestVersion, versionIn } from "../dist/main/hub/version.js";
 import { pretendHub, robotProgram } from "./pretend-hub.mjs";
 
 const ENGLISH = readFileSync(new URL("../../../firmware/card/system/lang/en.json", import.meta.url));
@@ -97,6 +97,34 @@ test("the hub's firmware against the app's copy", async () => {
     const { session } = await start({ firmware });
     assert.equal(session.state().update, update);
   }
+});
+
+test("a newer app: only its own releases count, not the compiler packs", () => {
+  const releases = [{ tag_name: "compiler-v9" }, { tag_name: "v0.3.0", draft: true }, { tag_name: "v0.4.0", prerelease: true }, { tag_name: "v0.2.0" }, { tag_name: "v0.10.0" }, { tag_name: "v0.9.0" }, {}];
+  assert.equal(newestVersion(releases, "0.1.0"), "0.10.0");
+  assert.equal(newestVersion(releases, "0.10.0"), null);
+  assert.equal(newestVersion({ message: "rate limit" }, "0.1.0"), null);
+});
+
+test("files: progress, cancel, and another name for a program", async () => {
+  const { hub, session } = await start();
+  const data = randomBytes(40_000);
+  for (const work of [(p) => session.writeFile("/notes/a.bin", data, p), (p) => session.readFile("/notes/a.bin", p)]) {
+    const parts = [];
+    await work((part) => parts.push(part));
+    assert.ok(parts.length > 10 && parts.at(-1) === 1);
+  }
+  assert.ok((await session.readFile("/notes/a.bin")).equals(data));
+  await fails(session.writeFile("/notes/a.bin", randomBytes(40_000), (part) => part > 0.3 && session.cancelSave()), "cancelled");
+  await fails(session.readFile("/notes/a.bin", (part) => part > 0.3 && session.cancelSave()), "cancelled");
+  await until("dropped", () => !leftovers(hub).length);
+  assert.ok(hub.read("notes/a.bin").equals(data), "the old file stays");
+
+  const { folder } = await save(session);
+  await session.renameSlot(folder, "روبوت سارة");
+  assert.deepEqual(JSON.parse(hub.read(`${LINE}/info.json`)), { name: "روبوت سارة", icon: "line", project: "p1" });
+  await fails(session.renameSlot(folder, "a".repeat(25)), "bad-name");
+  assert.equal((await save(session)).folder, folder, "the project finds its place again");
 });
 
 test("new firmware: the port is free meanwhile, and the app connects again", async () => {

@@ -10,7 +10,7 @@ import { robotProgram } from "./pretend-hub.mjs";
 const electron = createRequire(import.meta.url)("electron");
 const here = (file) => join(import.meta.dirname, "screens", file);
 
-for (const script of ["picture", "blocks", "run", "windows", "phone", "arabic"])
+for (const script of ["picture", "blocks", "run", "windows", "phone", "files", "arabic"])
   test(`the screens: ${script}`, { timeout: 60_000 }, async () => {
     const { MIHAWK_PICTURES: pictures, ELECTRON_RUN_AS_NODE: _, ...env } = process.env;
     const child = spawn(electron, [here("app.mjs"), here(`${script}.mjs`), ...(pictures ? [pictures] : [])], {

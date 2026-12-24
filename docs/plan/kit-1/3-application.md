@@ -84,6 +84,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - view, delete, upload, download and rename files and slots;
   - format the card as FAT32;
   - `/system` is protected.
+  - Built: "Programs and files", from the window that the hub's name opens. A program's files can be downloaded one by one; a program is put on the hub with "Save to robot". Tested over USB with the pretend hub. Left: a real hub, and Wi-Fi.
 - [ ] Saving a program on the hub (D-028 points 40–47): the steps are in `docs/protocol/app-to-hub.md`.
   - Send it packed at 921,600 baud. If that fails, use 115,200; if the hub can't unpack, send it unpacked.
   - The project's hidden ID finds its slot. A new project gets the lowest free number, up to 99.
@@ -118,6 +119,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] Libraries for Kit 1: serialport (USB serial), Electron's built-in Web Bluetooth, and Zustand (app state). Add each to the licence register (D-025).
 - [ ] No code signing at first.
 - [ ] Updates by manual download: the app shows that a new version exists, and the teacher downloads it from GitHub Releases.
+  - Built: a bar on the projects screen that can be closed (D-029 point 19). Left: try it with a real release.
 - [ ] The app offers hub firmware updates over USB; the hub then updates the Nano by itself (D-028).
   - The app compares versions. If the hub is newer, it asks to update the app (D-029 point 10). The hub needs a real version number for this; today it is 0.0.0.
   - Built: "Update your hub" with "Later" (until the app starts again), unless the two no longer understand each other (D-029 point 19). The app also needs its firmware's version, in `hub-version.json` next to the images.

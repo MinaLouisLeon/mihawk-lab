@@ -296,10 +296,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   }
 
   saveProgram(program: ProgramToSave, onProgress?: (fraction: number) => void): Promise<{ slot: number; folder: string }> {
-    const controller = new AbortController();
-    const { signal } = controller;
-    this.saving.add(controller);
-    return this.job(async () => {
+    return this.sending(async (signal) => {
       files.checkProgram(program);
       if (signal.aborted) throw new HubError("cancelled");
       await this.launcher();
@@ -315,7 +312,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
         if (cancelled && made) await files.removeUnfinished(this.open(), made).catch(() => {});
         throw error;
       }
-    }).finally(() => this.saving.delete(controller));
+    });
   }
 
   listSlots() {
@@ -330,18 +327,37 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
     return this.cardJob((client) => files.listFiles(client, path));
   }
 
-  readFile(path: string): Promise<Buffer> {
-    return this.job(async () => {
+  renameSlot(folder: string, name: string): Promise<void> {
+    return this.cardJob((client) => files.renameSlot(client, folder, name));
+  }
+
+  readFile(path: string, onProgress?: (fraction: number) => void): Promise<Buffer> {
+    return this.sending(async (signal) => {
       await this.launcher();
-      return this.fast((client) => files.readFile(client, path));
+      return this.fast((client) => files.readFile(client, path, { signal, onProgress }));
     });
   }
 
-  writeFile(path: string, data: Uint8Array): Promise<void> {
-    return this.job(async () => {
+  writeFile(path: string, data: Uint8Array, onProgress?: (fraction: number) => void): Promise<void> {
+    return this.sending(async (signal) => {
       await this.launcher();
-      await this.fast((client) => files.writeFile(client, path, data, { packed: true }));
+      try {
+        await this.fast((client) => files.writeFile(client, path, data, { signal, onProgress, packed: true }));
+      } catch (error) {
+        if (signal.aborted) await this.startOver().catch(() => {}); // the hub drops the unfinished file
+        throw error;
+      }
     });
+  }
+
+  /** A job that `cancelSave` ends. */
+  private sending<T>(work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+    const controller = new AbortController();
+    this.saving.add(controller);
+    return this.job(async () => {
+      if (controller.signal.aborted) throw new HubError("cancelled");
+      return work(controller.signal);
+    }).finally(() => this.saving.delete(controller));
   }
 
   deleteFile(path: string): Promise<void> {

@@ -3,7 +3,7 @@ import { useTranslations } from "use-intl";
 import type { BluetoothHub, HubState, PortInfo, Result } from "../shared/hub";
 import { Bluetooth, Usb, Wifi } from "./icons";
 import { Button, Dialog, Trouble } from "./parts";
-import { connected, show, useApp } from "./store";
+import { connected, openFiles, show, useApp } from "./store";
 
 export function Connect() {
   const t = useTranslations();
@@ -84,6 +84,7 @@ export function Connect() {
     return (
       <Dialog title={t("connect.connected", { name: hub.hub?.name ?? hub.path ?? "" })} onClose={() => show()}>
         <div className="row">
+          {connected(hub) && <Button onClick={() => void openFiles()}>{t("files.title")}</Button>}
           <Button onClick={() => void window.hub.disconnect()}>{t("connect.disconnect")}</Button>
         </div>
       </Dialog>

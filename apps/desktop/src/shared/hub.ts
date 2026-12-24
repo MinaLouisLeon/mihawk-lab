@@ -157,9 +157,12 @@ export interface HubApi {
   /** For actions that take time: resolves when the hub says `done`. */
   perform(message: OpenMessage, values?: Record<string, unknown>): Promise<Result<Done>>;
   saveProgram(program: ProgramToSave): Promise<Result<{ slot: number; folder: string }>>;
+  /** Also ends readFile and writeFile. */
   cancelSave(): Promise<void>;
   listSlots(): Promise<Result<SlotInfo[]>>;
   runSlot(slot: number): Promise<Result<void>>;
+  /** The name that the hub shows. */
+  renameSlot(folder: string, name: string): Promise<Result<void>>;
   listFiles(path: string): Promise<Result<FileEntry[]>>;
   readFile(path: string): Promise<Result<Uint8Array>>;
   writeFile(path: string, data: Uint8Array): Promise<Result<void>>;

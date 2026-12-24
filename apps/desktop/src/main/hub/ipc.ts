@@ -95,13 +95,15 @@ export function setUpHub(settings: Settings, pretend: Partial<SessionOptions> = 
   };
 
   handle("hub:listPorts", () => session.listPorts());
+  const progress = (fraction: number) => tell("hub:progress", fraction);
+
   // Only a port that is really there.
   const port = async (wanted: unknown): Promise<string> => {
     if (!(await session.listPorts()).some((p) => p.path === wanted)) throw new HubError("port-failed");
     return text(wanted);
   };
   handle("hub:connect", async (wanted: unknown) => session.connect(await port(wanted)));
-  handle("hub:writeFirmware", async (wanted: unknown) => session.writeFirmware(await port(wanted), (fraction) => tell("hub:progress", fraction)));
+  handle("hub:writeFirmware", async (wanted: unknown) => session.writeFirmware(await port(wanted), progress));
   handle("hub:disconnect", () => {
     chooseHub(""); // ends a search
     return session.disconnect();
@@ -121,13 +123,14 @@ export function setUpHub(settings: Settings, pretend: Partial<SessionOptions> = 
     Object.values(program.web ?? {}).forEach(bytes);
     text(program.name);
     text(program.project);
-    return session.saveProgram(program, (fraction) => tell("hub:progress", fraction));
+    return session.saveProgram(program, progress);
   });
   handle("hub:listSlots", () => session.listSlots());
   handle("hub:runSlot", (slot: unknown) => session.runSlot(Number(slot)));
   handle("hub:listFiles", (folder: unknown) => session.listFiles(text(folder)));
-  handle("hub:readFile", (file: unknown) => session.readFile(text(file)));
-  handle("hub:writeFile", (file: unknown, data: unknown) => session.writeFile(text(file), bytes(data)));
+  handle("hub:renameSlot", (folder: unknown, name: unknown) => session.renameSlot(text(folder), text(name)));
+  handle("hub:readFile", (file: unknown) => session.readFile(text(file), progress));
+  handle("hub:writeFile", (file: unknown, data: unknown) => session.writeFile(text(file), bytes(data), progress));
   handle("hub:deleteFile", (file: unknown) => session.deleteFile(text(file)));
   handle("hub:renameFile", (file: unknown, to: unknown) => session.renameFile(text(file), text(to)));
   handle("hub:cardInfo", () => session.cardInfo());

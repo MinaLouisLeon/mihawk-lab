@@ -25,3 +25,14 @@ export function versionIn(json: string): string | null {
     return null;
   }
 }
+
+/** The newest app on GitHub Releases, if it is newer than this one. The compiler packs are releases too, so only tags like "v1.2.0" count. */
+export function newestVersion(releases: unknown, current: string): string | null {
+  let newest: string | null = null;
+  for (const { tag_name: tag, draft, prerelease } of Array.isArray(releases) ? releases : []) {
+    if (draft || prerelease || !/^v\d+(\.\d+)*$/.test(String(tag))) continue;
+    const version = String(tag).slice(1);
+    if (compareVersions(version, newest ?? current) === "hub-newer") newest = version;
+  }
+  return newest;
+}

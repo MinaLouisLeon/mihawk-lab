@@ -32,13 +32,15 @@ async function allParts<T>(client: HubClient, message: string, key: string, valu
 export const listSlots = (client: HubClient) => allParts<SlotInfo>(client, "slot.list", "slots");
 export const listFiles = (client: HubClient, path: string) => allParts<FileEntry>(client, "file.list", "files", { path });
 
-export async function readFile(client: HubClient, path: string): Promise<Buffer> {
+export async function readFile(client: HubClient, path: string, { signal, onProgress }: WriteOptions = {}): Promise<Buffer> {
   const pieces: Buffer[] = [];
   for (let from = 0; ; ) {
+    stopIfCancelled(signal);
     const reply = await card(client, "file.read", { path, from });
     const piece = Buffer.from(String(reply.data), "base64");
     pieces.push(piece);
     from += piece.length;
+    onProgress?.(reply.size ? from / (reply.size as number) : 1);
     if (from >= (reply.size as number)) return Buffer.concat(pieces);
     if (!piece.length) throw new HubError("failed");
   }
@@ -139,6 +141,14 @@ export async function saveProgram(
 
 const PAGE = "index.html.gz";
 
+/** The name that the hub shows. The folder keeps its own, so the project still finds its slot. */
+export async function renameSlot(client: HubClient, folder: string, name: string): Promise<void> {
+  checkName(name);
+  const path = `/slots/${folder}/info.json`;
+  const info = JSON.parse(String(await readFile(client, path))) as object;
+  await writeFile(client, path, Buffer.from(JSON.stringify({ ...info, name: name.trim() })));
+}
+
 /** Deletes a slot folder that got no program and no whole phone page. */
 export async function removeUnfinished(client: HubClient, folder: string): Promise<void> {
   const files = await listFiles(client, `/slots/${folder}`);
@@ -152,6 +162,9 @@ export const letterCount = (text: string) => [...new Intl.Segmenter().segment(te
 
 export function checkProgram({ project, name, icon, program, web }: ProgramToSave): void {
   if (!project || !(program ?? web) || !(PROGRAM_ICONS as readonly string[]).includes(icon)) throw new HubError("bad-value");
+  checkName(name);
+}
+function checkName(name: string): void {
   if (!name.trim() || letterCount(name) > LONGEST_NAME) throw new HubError("bad-name");
 }
 
