@@ -539,7 +539,7 @@ Arduino Uno LOCKED (2026-12-22): Kit 3 includes an Arduino Uno (or clone), progr
   - Lesson: the hub's plug-in helper board (Arduino Nano) uses the same ATmega328P as the Uno.
   - Link CLARIFIED (2026-12-22): I²C only. The Uno plugs into a yellow I²C port and acts as an I²C device, with the hub in charge. This replaces "UART or I²C" in the project split above.
   - The Uno connects to the hub through a yellow I²C port. Carrier requirement: level shifting on the I²C ports (5 V devices vs the 3.3 V ESP32).
-  - Note (corrected 2026-12-22): every kit can upload code over a USB cable, through the 30-pin board's own USB-to-serial chip; live mode over Bluetooth or Wi-Fi is extra.
+  - Note (corrected 2026-12-22): every kit can upload code over a USB cable, through the main board's own USB-to-serial chip (since 2026-12-24 the CH343P on the ESP32-S3 board, D-004; not checked on a real board); live mode over Bluetooth or Wi-Fi is extra.
 
 ## D-021: Kit 4 (IoT expansion) contents
 Status: LOCKED (2026-12-22)
