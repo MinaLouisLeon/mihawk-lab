@@ -558,6 +558,9 @@ test("the radar sweeps by itself, until another action takes its servo", async (
   await r.app("face.show", { face: "wink" });
   assert.deepEqual((await r.cmd("run 4000")).filter((l) => l.startsWith("nano servo ")), []);
   await r.app("face.radar", { servo: 1, port: 2 });
+  await r.app("end");
+  assert.equal((await scene(r)).kind, RADAR, "it goes on when the blocks end");
+  assert.ok((await r.cmd("run 900")).some((l) => l.startsWith("nano servo 0")), "and still moves");
   assert.match((await r.app("stop")).all.join(), /servoOff 0/);
   assert.equal((await scene(r)).kind, NONE);
 });

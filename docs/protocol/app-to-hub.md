@@ -43,7 +43,7 @@ Each message is one short line of JSON text, so it is easy to read and test.
 | `do` | Values |
 |---|---|
 | `stop` | none. Stops motors, servos and sound at once |
-| `end` | none. The blocks ended by themselves: motors and sound stop, the servos hold their position |
+| `end` | none. The blocks ended by themselves: motors and sound stop, the servos hold their position. The radar goes on until `stop` (D-028 point 68) |
 | `motor.drive` | `cm` (negative = backwards), `speed` 1–100 (optional, 50) |
 | `motor.turn` | `deg` (positive = right), `speed` (optional, 50) |
 | `motor.run` | `left`, `right`, each −100 to 100; runs until `motor.stop` |

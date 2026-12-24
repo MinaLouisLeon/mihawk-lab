@@ -72,7 +72,7 @@ class Actions {
 
   void stopAll(End why, bool servosToo, uint32_t ms);
   void close(End why, uint32_t ms);  // also the ports are off
-  void blocksEnded(uint32_t ms);  // in a program: the servos hold and the screen stays (D-028 point 63)
+  void blocksEnded(uint32_t ms);  // in a program: the servos hold; the screen and the radar stay (D-028 points 63, 68)
   void setPower(const Power &p, uint32_t ms);
   void loop(uint32_t ms);         // motors, sounds and servos, about every 10 ms
   void updateScene(uint32_t ms);  // the radar, and the value on the screen

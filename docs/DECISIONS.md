@@ -809,7 +809,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–66)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–68)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -910,15 +910,33 @@ The hub library, for programs on the card. Points 59–66 approved by the owner 
 64. When something is wrong in a program: a missing distance sensor stops the robot, and the hub shows "Check port 2", because the robot could otherwise drive into a wall. Without a working motion sensor, turns are skipped and the hub shows a warning.
 65. The normal Arduino commands are built now, not in Kit 3, because sensor timing must be tested before the board is ordered (D-020). `analogRead` gives 0–1023, like the Arduino Uno.
 66. The first version of the library has no Wi-Fi and no Bluetooth inside programs, until the memory is measured on a real hub (points 39 and 55). The phone car works from the Launcher.
+67. More command names (owner, 2026-12-24), for the blocks that had none (D-029 point 3):
+    - when the robot is moved: `whenPickedUp(dance)`, `whenShaken(dance)` and `whenBumped(dance)`;
+    - a held button: `held(BUTTON_LEFT)`;
+    - degrees turned since the start, right is plus: `robot.turned()`;
+    - a value on the screen: `face.show(sonar)`, `face.show(line)`, `face.showTurned()` and `face.showBattery()`;
+    - the radar: `face.radar(servo1, sonar)`.
+68. The radar when the blocks end (owner, 2026-12-24): it keeps moving until Stop, or until OK is held on the hub, so one "show radar" block is enough for the Radar scanner robot. Motors and sound still stop (point 63). Rejected: ending it with the blocks, so the learner must add "repeat forever".
 
 ## D-029: Kit 1 application gaps
-Status: LOCKED (2026-12-24, owner approved points 1–12, then point 13)
+Status: LOCKED (2026-12-24, owner approved points 1–12, then points 13 and 14)
 
 The app plan was checked against these decisions. These points were missing.
 
 1. Look: Claude draws pictures of the main screens first, and the owner approves them before they are built. Colours and font (Manrope) are the company website's, as on the hub (D-028 point 12). The style of the screens is approved (owner, 2026-12-24). The blocks were redrawn in Scratch style, as D-011 and D-014 say, and the owner approved that style for both modes the same day: Block mode with Blockly's Zelos renderer and coloured categories on the left; Picture mode with picture blocks that join side by side. The blocks and categories shown are samples; the block list is approved separately (point 3).
 2. Picture mode or Block mode (D-011): the learner chooses for each new project. A project can change from Picture to Block mode, but not back.
-3. Kit 1 blocks: Claude writes the full list, for both modes, and the owner approves it.
+3. Kit 1 blocks: Claude writes the full list, for both modes, and the owner approves it. Approved (owner, 2026-12-24): the list in `docs/design/app/blocks.md` and its pictures 12, 13a and 13b, with all its recommendations:
+   - Limits: 500 cm, 360 degrees, 100 repeats, 60 seconds.
+   - Speed: a "set speed" block, only in Block mode. Picture mode always drives at 50 %.
+   - Picture mode: "wait until" is the only condition ("near" is closer than 20 cm); no if and no variables. One "start driving" block with forward, back, curve left and curve right. To test on a real robot: the curve values.
+   - The small piano: 13 keys, C4 to C5, with the black keys.
+   - Only in Block mode: write in the Serial Monitor, degrees turned, random numbers.
+   - Phone buttons: "when pressed" and "when let go". If nothing is under "when let go", the driving stops by itself.
+   - A program ends after its last block. With a button or motion start block, or while the radar is on (D-028 point 68), it goes on until Stop, or until OK is held on the hub.
+   - A new sensor block starts with the last port chosen for that sensor in the project.
+   - Categories: Start, Move, Servo, Face, Sound, Control, and in Block mode also Sense, Numbers, Variables.
+   - Left out of Kit 1: slow servo moves, releasing a servo, stopping a sound, the battery as a number, own blocks.
+   - The commands for robot moved, button held, degrees turned, a value on the screen and the radar: D-028 point 67.
 4. Running: a big "Run" button (live mode) and a separate "Save to robot" button (upload mode). Step-by-step and the Serial Monitor appear only in Block mode.
 5. Connecting by USB: a "Connect" button that shows only our hubs. If there is just one, it connects at once. How the app recognises our hubs depends on the USB chip of the ESP32-S3 board (D-004): check it with the sample.
 6. Cancelling a save: the app has a Cancel button, and it deletes the unfinished program. Holding OK on the hub also cancels (D-028 point 44).
@@ -929,5 +947,6 @@ The app plan was checked against these decisions. These points were missing.
 11. Connecting the computer by Wi-Fi: the learner joins the hub's network in the computer's settings, then presses "Connect by Wi-Fi". The computer has no internet meanwhile.
 12. Phone page builder in Kit 1: buttons only (D-018).
 13. Project files (owner, 2026-12-24): the app packs and opens them with the fflate library (MIT, no dependencies). Their names end in `.mihawkLab`.
+14. Project names (owner, 2026-12-24): the app names a new project by itself, "My robot 1", "My robot 2" and so on, and the learner can rename it at any time. Young children can start without typing.
 
 **Not decided yet:** whether the installer needs a USB driver on Windows; it depends on the ESP32-S3 board (D-004). The wording of the app's error sentences also waits for approval.

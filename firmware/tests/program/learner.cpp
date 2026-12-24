@@ -18,6 +18,7 @@ using namespace MihawkRobot;
 static PretendRobot<Parts> parts;
 static Power power = {true, false, false, 4000, 4000, 80};
 static bool sensor = true, nanoReady = true;
+static float leanX = 0, liftZ = 1;  // g
 
 struct Event {
   uint32_t at;
@@ -86,6 +87,9 @@ static void happen(const Event &e) {
   else if (e.what == "analog") parts.analog[1] = static_cast<uint16_t>(e.value);
   else if (e.what == "pulse") parts.pulseUs = e.value;
   else if (e.what == "bits") parts.bits = static_cast<uint16_t>(e.value);
+  else if (e.what == "x") leanX = e.value / 100.0f;
+  else if (e.what == "z") liftZ = e.value / 100.0f;
+  else if (e.what == "hold") theProgram.holding(static_cast<uint8_t>(e.value));
   else if (e.what == "press") theProgram.pressed(static_cast<ButtonName>(e.value));
   else if (e.what == "hub") power.hubOn = e.value;
   else if (e.what == "battery") power.low = e.value >= 1, power.empty = e.value >= 2;
@@ -102,7 +106,7 @@ static void services() {
       happen(events[i]);
       events.erase(events.begin() + i--);
     }
-  if (sensor) theProgram.motionReading(0, 0, 1, static_cast<float>(parts.drift - parts.turning()), now);
+  if (sensor) theProgram.motionReading(leanX, 0, liftZ, static_cast<float>(parts.drift - parts.turning()), now);
   else theProgram.motionFailed();
   theProgram.loop(nanoReady, now);
   static int view = 0;
@@ -136,6 +140,12 @@ static void tell(const char *what) {
   hub.unlock();
 }
 static void rest(uint32_t ms) { hub.wait(ms); }
+static void tellScene(const char *what) {
+  hub.lock();
+  const auto s = theProgram.locked([](Actions &a, uint32_t) { return a.scene(); });
+  printf("%s kind %d port %d known %d value %d\n", what, s.kind, s.port, s.known, s.value);
+  hub.unlock();
+}
 
 // ---- The learner programs ----
 
@@ -224,6 +234,63 @@ static const std::map<std::string, void (*)()> PROGRAMS = {
     claw.write(200);
     printf("angle %d\n", claw.read());
     claw.detach();
+  }},
+  {"moved", [] {
+    whenPickedUp([] { tell("picked"); });
+    whenShaken([] { tell("shaken"); });
+    whenBumped([] { tell("bumped"); });
+    for (;;) rest(100);
+  }},
+  {"bumped", [] {
+    whenBumped([] { robot.stop(); tell("bumped"); });
+    robot.drive(50, 50);
+    for (;;) rest(100);
+  }},
+  {"held", [] {
+    while (!held(BUTTON_LEFT)) rest(10);
+    tell("down");
+    while (held(BUTTON_LEFT)) rest(10);
+    tell("up");
+  }},
+  {"turned", [] {
+    robot.turnRight(90);
+    printf("right %.0f\n", robot.turned());
+    robot.turnLeft(120);
+    printf("left %.0f\n", robot.turned());
+    rest(100);
+  }},
+  {"values", [] {
+    face.show(sonar);
+    rest(1000);
+    tellScene("distance");
+    face.show(line);
+    rest(500);
+    tellScene("line");
+    robot.turnRight(90);
+    face.showTurned();
+    rest(500);
+    tellScene("turned");
+    face.showBattery();
+    rest(500);
+    tellScene("battery");
+    face.show(HAPPY);
+    tellScene("face");
+  }},
+  {"radar", [] {
+    face.radar(servo1, sonar);
+    rest(8000);
+    tellScene("radar");
+    face.show(HAPPY);
+    rest(4000);
+    tellScene("face");
+  }},
+  {"radarEnd", [] {
+    robot.drive(50, 50);
+    face.radar(servo1, sonar);
+    Mihawk::blocksEnded();
+    rest(8000);
+    tellScene("radar");
+    tell("end");
   }},
   {"nothing", [] { for (;;) rest(100); }},
 };

@@ -1,4 +1,4 @@
-// Tests the hub library (firmware/libraries/Mihawk): learner programs on a pretend robot (D-028 points 59-66).
+// Tests the hub library (firmware/libraries/Mihawk): learner programs on a pretend robot (D-028 points 59-67).
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { before, test } from "node:test";
@@ -104,6 +104,72 @@ test("two commands for the motors: the last one wins", () => {
 test("a button starts its part, and a second press during it does nothing", () => {
   const { told } = run("buttons", "2000:press=2", "2500:press=2", "4000:press=2", "4100:press=1", "8000:end=1");
   assert.deepEqual(told.map((t) => t.what).sort(), ["danced", "sang", "sang", "time"]);
+});
+
+test("picked up, shaken and bumped: each starts its own part", () => {
+  const what = (...events) => run("moved", ...events, "9000:end=1").told.map((t) => t.what);
+  assert.deepEqual(what(), ["time"], "nothing happens to a robot that stands still");
+  assert.deepEqual(what("3000:z=130", "3300:z=80", "3500:z=100"), ["picked", "time"]);
+  const shake = [0, 1, 2, 3, 4, 5].map((i) => `${3000 + i * 80}:x=${i % 2 ? -160 : 160}`);
+  assert.ok(what(...shake, "3480:x=0").includes("shaken"));
+});
+
+test("a bump while driving", () => {
+  const { told } = run("bumped", "3000:x=-150", "3030:x=0", "6000:end=1");
+  assert.equal(told[0].what, "bumped");
+  near(told[0].at, 3010, 30, "at once");
+  assert.equal(told.at(-1).left, 0, "its part stopped the robot");
+});
+
+test("a held button", () => {
+  const { told } = run("held", "2000:hold=2", "3000:hold=1", "4000:hold=0");
+  assert.deepEqual(told.map((t) => t.what), ["down", "up"]);
+  near(told[0].at, 3000, 30, "only the left one counts");
+  near(told[1].at, 4000, 30, "let go");
+});
+
+test("degrees turned count from the start, and right is plus", () => {
+  const value = (lines, what) => +lines.find((l) => l.startsWith(what)).split(" ")[1];
+  const { lines } = run("turned");
+  near(value(lines, "right"), 90, 8, "after turning right");
+  near(value(lines, "left"), -30, 12, "and then left");
+  const without = run("turned", "0:sensor=0");
+  assert.equal(without.views[0].view, VIEW.CANT_TURN);
+  assert.equal(value(without.lines, "right"), 0);
+});
+
+test("values on the screen, kept up to date by the hub", () => {
+  const { lines } = run("values", "0:bits=1");
+  const scene = (what) => lines.find((l) => l.startsWith(`${what} kind`)).match(/\d+(?!.*kind)|-\d+/g).map(Number);
+  assert.deepEqual(scene("distance"), [2, 2, 1, 12]);
+  assert.deepEqual(scene("line"), [3, 1, 1, 1]);
+  const turned = scene("turned");
+  assert.equal(turned[0], 4);
+  near(turned[3], 90, 8, "degrees");
+  assert.deepEqual(scene("battery").filter((_, i) => i !== 1), [5, 1, 80]);
+  assert.equal(scene("face")[0], 1);
+});
+
+test("a sensor on the screen that is missing: the hub names the port", () => {
+  const { views } = run("values", "0:missing=2", "5000:missing=0");
+  assert.deepEqual([views[0].view, views[0].port], [VIEW.CHECK_PORT, 2]);
+});
+
+test("the radar moves its servo until something else is shown", () => {
+  const { lines } = run("radar");
+  const radar = lines.findIndex((l) => l.startsWith("radar kind 6 port 2"));
+  assert.ok(radar > 0, lines.join("\n"));
+  const moves = (part) => part.filter((l) => l.startsWith("nano servo 0")).length;
+  assert.ok(moves(lines.slice(0, radar)) >= 3, "to the start, and there and back");
+  assert.equal(moves(lines.slice(radar)), 0, "it stops with the face");
+  assert.ok(lines.at(-1).startsWith("face kind 1"));
+});
+
+test("the radar goes on when the blocks end; the motors stop", () => {
+  const { lines, last } = run("radarEnd");
+  assert.ok(lines.some((l) => l.startsWith("radar kind 6")));
+  assert.ok(lines.filter((l) => l.startsWith("nano servo 0")).length >= 3);
+  assert.deepEqual([last.left, last.right], [0, 0]);
 });
 
 test("when the blocks end, motors stop, the servo holds and the face stays", () => {

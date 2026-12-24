@@ -42,7 +42,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - **Block mode** for ages 8+: Scratch-style text and icon blocks, using Blockly's Zelos renderer.
 - [ ] The same robots and lessons work in both modes.
 - [ ] The learner chooses the mode for each new project. Picture mode can change to Block mode, but not back (D-029 point 2).
-- [ ] The full list of Kit 1 blocks for both modes, approved by the owner (D-029 point 3).
+- [ ] The full list of Kit 1 blocks for both modes, approved by the owner (D-029 point 3). The list is approved (`docs/design/app/blocks.md`). Left: build the blocks.
 - [ ] One set of block definitions generates three things:
   - C++ for upload;
   - live-mode commands;
@@ -97,6 +97,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - images and sounds;
   - the simulator circuit and snapshots.
 - [ ] The project file's layout matches the card's slot folders, so "Send to hub" writes it straight into a slot. When saving a program, the learner picks its icon for the hub screen, one of the ten in `firmware/art/programs/` (all except `phone`, the Launcher's own), and types a name of up to 24 letters (D-028).
+- [ ] A new project gets a name by itself ("My robot 1"), and the learner can rename it at any time (D-029 point 14).
 - [ ] Projects are saved automatically in `Documents/Mihawk Lab` (D-029 point 8). The format version lets later apps open older projects.
 
 ## 7. Web creator, remote-control mode (D-013, D-018, D-014 stack 8)

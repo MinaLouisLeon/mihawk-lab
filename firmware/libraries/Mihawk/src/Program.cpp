@@ -27,7 +27,7 @@ void Program::setPower(const Power &p, uint32_t ms) {
 }
 
 void Program::motionReading(float x, float y, float z, float turn, uint32_t ms) {
-  actions.motion.add(x, y, z, turn, actions.drive.moving(), ms);
+  startPart(moves[static_cast<uint8_t>(actions.motion.add(x, y, z, turn, actions.drive.moving(), ms))]);
 }
 
 // Looks after the sensors, also while the robot drives and nobody asks for their value.
@@ -105,9 +105,47 @@ bool Program::act(const Action &action) {
 void Program::turn(float degrees, int speed) {
   act([&](Actions &a, int32_t id, uint32_t ms) { return a.turn(id, degrees, speed, ms); });
   Lock lock(host);
+  cantTurn();  // skipped, or it failed on the way
+}
+
+// With the lock. The hub shows a warning (D-028 point 64).
+void Program::cantTurn() {
   if (actions.motion.works() || !actions.powered().hubOn) return;
-  noTurn = true;  // skipped, or it failed on the way
+  noTurn = true;
   noTurnAt = host.now();
+}
+
+float Program::turned() {
+  waitUntilReady();
+  Lock lock(host);
+  cantTurn();
+  return actions.motion.heading();
+}
+
+// With the lock. From now on the hub looks after this sensor.
+void Program::want(uint8_t port, uint8_t kind, uint32_t ms) {
+  if (wanted[port] == kind) return;
+  wanted[port] = kind;
+  goodAt[port] = ms;
+}
+
+void Program::show(int port, uint8_t kind, int radarServo) {
+  if (port < 1 || port > 5) return;
+  for (;;) {
+    waitUntilReady();
+    {
+      Lock lock(host);
+      const uint32_t ms = host.now();
+      want(port, kind, ms);
+      if (canStart() && !actions.portSetup(port, kind, ms)) {
+        const uint8_t at = static_cast<uint8_t>(port);
+        const char *error = radarServo == NO_RADAR ? actions.showValue({kind == PORT_LINE ? READ_LINE : READ_DISTANCE, at}, ms)
+                                                   : actions.showRadar(radarServo, at, ms);
+        if (!error) return;
+      }
+    }
+    host.wait(STEP_MS);
+  }
 }
 
 float Program::read(uint8_t port, uint8_t kind) {
@@ -116,10 +154,7 @@ float Program::read(uint8_t port, uint8_t kind) {
     {
       Lock lock(host);
       const uint32_t ms = host.now();
-      if (wanted[port] != kind) {
-        wanted[port] = kind;
-        goodAt[port] = ms;
-      }
+      want(port, kind, ms);
       float value;
       if (canStart() && !actions.portSetup(port, kind, ms) && !actions.read({kind == PORT_LINE ? READ_LINE : READ_DISTANCE, port}, value, ms))
         return value;
@@ -231,11 +266,23 @@ void Program::whenPressed(ButtonName button, Function run) {
   buttons[button].run = run;
 }
 
-void Program::pressed(ButtonName button) {
-  auto &b = buttons[button];
-  if (!b.run || b.busy) return;
-  b.busy = true;
-  if (!host.start(b.run, b.busy)) b.busy = false;
+void Program::whenMoved(Moved how, Function run) {
+  Lock lock(host);
+  moves[static_cast<uint8_t>(how)].run = run;
 }
+
+bool Program::held(ButtonName button) {
+  Lock lock(host);
+  return down == button;
+}
+
+// Moved::NOTHING and a button without a part have nothing to run.
+void Program::startPart(Part &part) {
+  if (!part.run || part.busy) return;
+  part.busy = true;
+  if (!host.start(part.run, part.busy)) part.busy = false;
+}
+
+void Program::pressed(ButtonName button) { startPart(buttons[button]); }
 
 }  // namespace Mihawk

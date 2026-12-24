@@ -28,6 +28,7 @@ class Program {
   void motionReading(float x, float y, float z, float turn, uint32_t ms);
   void motionFailed() { actions.motion.failed(); }
   void pressed(ButtonName button);
+  void holding(uint8_t button) { down = button; }  // a ButtonName, or 0
   bool switchedOff() const { return off; }  // it was on: the program is over, as without a USB cable
 
   // What the round screen shows now. The most important thing wins.
@@ -41,8 +42,13 @@ class Program {
   bool act(const Action &action);        // waits until the robot can do it, and then until it is done
   void turn(float degrees, int speed);
   float read(uint8_t port, uint8_t kind);  // a distance or a line sensor
+  static const int NO_RADAR = -1;
+  void show(int port, uint8_t kind, int radarServo = NO_RADAR);  // on the screen
+  float turned();
   void together(const Function *all, int count);
   void whenPressed(ButtonName button, Function run);
+  void whenMoved(MihawkRobot::Moved how, Function run);
+  bool held(ButtonName button);
   template <class F> auto locked(F f) {
     Lock lock(host);
     return f(actions, host.now());
@@ -67,6 +73,8 @@ class Program {
   bool canStart() const { return ready && !missing && !actions.powered().empty && actions.powered().hubOn; }
   void checkSensors(uint32_t ms);
   bool usePin(uint8_t pin, MihawkPort::Mode mode);
+  void want(uint8_t port, uint8_t kind, uint32_t ms);
+  void cantTurn();
 
   MihawkRobot::Actions actions;
   Host &host;
@@ -81,10 +89,13 @@ class Program {
   std::atomic<bool> pulsing{false};  // the Nano times one pulse at a time
   bool low = false, noTurn = false;
   uint32_t lowAt = 0, noTurnAt = 0;
-  struct {
+  struct Part {
     Function run = nullptr;
     std::atomic<bool> busy{false};
-  } buttons[4];
+  };
+  void startPart(Part &part);
+  Part buttons[4], moves[4];  // by ButtonName, and by Moved
+  uint8_t down = 0;
 };
 
 Program &program();  // the one that is running: the hub or the test has it

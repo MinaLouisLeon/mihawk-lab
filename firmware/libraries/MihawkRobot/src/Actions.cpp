@@ -243,6 +243,7 @@ const char *Actions::read(const Source &s, float &value, uint32_t ms) {
 void Actions::stopAll(End why, bool servosToo, uint32_t ms) {
   drive.stop(why, ms);
   sound.stop(why);
+  if (!servosToo && radar.on) return;  // it goes on when the blocks end (D-028 point 68)
   radar.on = false;
   shows = Scene();
   if (!servosToo) return;
@@ -263,7 +264,6 @@ void Actions::close(End why, uint32_t ms) {
 void Actions::blocksEnded(uint32_t ms) {
   drive.stop(End::STOPPED, ms);
   sound.stop(End::STOPPED);
-  radar.on = false;
 }
 
 void Actions::setPower(const Power &p, uint32_t ms) {

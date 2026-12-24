@@ -156,7 +156,7 @@ Switching back to live mode needs no re-flashing.
 
 ## 9. Hub library
 
-- [ ] The hub library that the blocks' generated C++ uses (D-011, D-014 stack 6). How it behaves: D-028 points 59–66 (2026-12-24).
+- [ ] The hub library that the blocks' generated C++ uses (D-011, D-014 stack 6). How it behaves: D-028 points 59–68 (2026-12-24).
   - Written (2026-12-24): `firmware/libraries/Mihawk/`. The parts it shares with live mode are in `firmware/libraries/MihawkRobot/src/Actions.cpp`; the hub's real parts moved to `firmware/libraries/MihawkHub/`. 24 tests run learner programs on a pretend robot (`firmware/tests/program.test.mjs`).
   - Left: everything on a real hub, with `firmware/tests/slot-program/`; also the memory that is left for the learner's code.
   - Hub switched off during a program, with the USB cable in: the hub goes back to the Launcher, as it does without the cable (point 3). A program that starts while the hub is off waits for it.

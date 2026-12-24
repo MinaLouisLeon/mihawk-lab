@@ -149,6 +149,7 @@ static void hubTask(void *) {
       const uint32_t now = millis();
       running.setPower({hubOn, battery.gauge.state() != Mihawk::BATTERY_OK, battery.gauge.state() == Mihawk::BATTERY_EMPTY,
                         battery.cell1, battery.cell2, battery.gauge.percent()}, now);
+      running.holding(button);
       if (button != before && button != NO_BUTTON) running.pressed(static_cast<ButtonName>(button));
       view = running.view(now);
       port = running.missingPort();
