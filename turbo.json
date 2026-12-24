@@ -8,6 +8,11 @@
     "typecheck": {
       "dependsOn": ["^build"]
     },
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["MIHAWK_ROBOT", "MIHAWK_SOURCES", "ProgramFiles*"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

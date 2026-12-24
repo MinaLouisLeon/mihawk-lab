@@ -7,7 +7,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from "node:path";
 
 const firmware = resolve(import.meta.dirname, "..");
-const lvgl = resolve(firmware, "..", "downloaded-sources", "arduino-user", "libraries", "lvgl");
+// Only read. MIHAWK_SOURCES: another checkout's downloads, so nothing is downloaded twice.
+const sources = process.env.MIHAWK_SOURCES || resolve(firmware, "..", "downloaded-sources");
+const lvgl = resolve(sources, "arduino-user", "libraries", "lvgl");
 const windows = process.platform === "win32";
 
 const find = (dir, ending) =>
@@ -47,7 +49,7 @@ function compiler(include) {
 }
 
 export function buildRobot(folder = "robot") {  // test files run at the same time, so each has its own
-  const tools = resolve(firmware, "..", "downloaded-sources", "compiler", `${process.platform}-${process.arch}`, "arduino-data", "packages", "esp32", "tools", "esp32-libs");
+  const tools = resolve(sources, "compiler", `${process.platform}-${process.arch}`, "arduino-data", "packages", "esp32", "tools", "esp32-libs");
   if (!existsSync(tools)) throw new Error("The ESP32 tools are missing. Run: pnpm bundle:tools");
   const jsmn = join(tools, readdirSync(tools)[0], "include", "espressif__jsmn", "include");
   const out = join(firmware, "tests", "build", folder);

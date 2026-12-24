@@ -9,7 +9,7 @@
     "build": "tsc -p tsconfig.main.json && node scripts/pack-version.mjs && vite build",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json --noEmit",
     "start": "electron .",
-    "test": "tsc -p tsconfig.main.json && node scripts/pack-version.mjs && node --test --test-timeout=30000 test/*.test.mjs",
+    "test": "tsc -p tsconfig.main.json && node scripts/pack-version.mjs && node test/run.mjs",
     "dist": "node scripts/check-firmware.mjs && pnpm build && electron-builder --publish never"
   },
   "dependencies": {
