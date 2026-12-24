@@ -11,6 +11,7 @@ import { PhoneEditor } from "./phone";
 import { SaveToRobot } from "./save";
 import { Settings } from "./settings";
 import { show, useApp, type Question } from "./store";
+import { TestDrive } from "./test-drive";
 
 export function App() {
   const t = useTranslations();
@@ -26,6 +27,7 @@ export function App() {
       {dialog === "compiler" && <CompilerFiles />}
       {dialog === "save" && <SaveToRobot />}
       {dialog === "hub-older" && <HubFirmware />}
+      {dialog === "test-drive" && <TestDrive />}
       {dialog === "restore" && <HubFirmware restore />}
       {dialog === "hub-newer" && (
         <Dialog title={t("connect.updateApp")}>

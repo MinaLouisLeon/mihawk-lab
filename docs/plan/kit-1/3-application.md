@@ -57,7 +57,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] **Live mode**, the default for Kit 1:
   - blocks run in the app on JS-Interpreter (Apache-2.0), with block highlighting, pause and step;
   - each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi, with the same message list (D-028);
-  - test drive for distances: the learner types in the measured cm (D-028);
+  - test drive for distances: the learner types in the measured cm (D-028). Built, in Settings;
   - before blocks start, the app stops a running program and brings the hub back to the Launcher (D-028);
   - Bluetooth (D-028 points 32–39): a list of hubs nearby, the ones this computer knows first, then by name; the secret key of each hub kept on the computer; the computer's name, changeable in the settings; 30 seconds of reconnecting after a lost link, then blocks wait for the learner;
   - friendly messages for a motion sensor that doesn't work and for a turn that got stuck (D-028).

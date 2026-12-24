@@ -24,7 +24,9 @@ test("every sentence comes out as written", () => {
   }
 });
 
-test("every language has the same sentences, with the same places in them", () => {
+test("a draft language has no other sentences than English, and the same places in them", () => {
   const places = (locale) => Object.fromEntries(sentences(JSON.parse(file(`locales/${locale}.json`))).map(([key, sentence]) => [key, (sentence.match(/\{\w+\}|%\d/g) ?? []).sort()]));
-  assert.deepEqual(places("ar"), places("en"));
+  const english = places("en");
+  // It may miss some (D-029 point 25).
+  for (const [key, inIt] of Object.entries(places("ar"))) assert.deepEqual(inIt, english[key], key);
 });

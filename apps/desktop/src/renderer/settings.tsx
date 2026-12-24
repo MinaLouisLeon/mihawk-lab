@@ -70,6 +70,15 @@ export function Settings() {
             </div>
           </section>
           <section className="card setting">
+            <h3>{t("testDrive.title")}</h3>
+            <p>{t("testDrive.sub")}</p>
+            <div className="row">
+              <Button disabled={!connected(hub)} onClick={() => show("test-drive")}>
+                {t("testDrive.title")}
+              </Button>
+            </div>
+          </section>
+          <section className="card setting">
             <h3>{t("settings.wifi")}</h3>
             <p>{t("settings.wifiSub")}</p>
             <div className="row">

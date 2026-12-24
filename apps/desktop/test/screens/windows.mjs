@@ -93,9 +93,34 @@ export default async function (openApp) {
   await click("COM7");
   await closed();
 
-  // Restore hub: here it fails first.
   await click("Back");
   await click("Settings");
+
+  // The test drive (D-028 point 5): the hub is still switched off, then it drives.
+  await click("Test drive");
+  await sees("Mark where its front is.");
+  await shot("test-drive");
+  await click("Drive");
+  await sees("Turn it on to use motors, servos and sensors.");
+  await hub.cmd("hub 1");
+  await click("Drive");
+  await sees("Driving…");
+  await click("Stop");
+  await sees("Mark where its front is.");
+  await click("Drive");
+  await sees("How far did it drive?");
+  await app.type("3");
+  await click("OK");
+  await sees("Type a number from 5 to 500.");
+  await js(`document.querySelector("dialog input").focus()`);
+  await app.type("7,5");
+  await shot("test-drive-measure");
+  await click("OK");
+  await sees("Your robot knows how far it drives.");
+  await closed();
+  assert.equal(hub.sent.findLast((m) => m.do === "motor.setDistance").cm, 37.5);
+
+  // Restore hub: here it fails first.
   await click("Restore hub");
   await sees("Restoring the hub…");
   await until(`document.querySelector("[role=progressbar]").ariaValueNow > 20`);

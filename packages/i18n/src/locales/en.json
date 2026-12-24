@@ -333,5 +333,17 @@
   "version": {
     "new": "There is a new version of the app: {version}. Ask a grown-up to download it.",
     "download": "Download"
+  },
+  "testDrive": {
+    "title": "Test drive",
+    "sub": "Teach your robot how far it drives. Do this again when the wheels or the floor change.",
+    "ready": "Put the robot on the floor, with 2 metres free in front of it. Mark where its front is. It will drive for 2 seconds.",
+    "start": "Drive",
+    "driving": "Driving…",
+    "measure": "How far did it drive?",
+    "measureText": "Measure from your mark to the front of the robot. Type the cm.",
+    "again": "Drive again",
+    "wrong": "Type a number from {shortest} to {longest}.",
+    "done": "Your robot knows how far it drives."
   }
 }

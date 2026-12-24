@@ -21,7 +21,7 @@ export interface Question {
 interface App {
   hub: HubState;
   screen: "home" | "settings" | "files" | "editor";
-  dialog?: "connect" | "new" | "compiler" | "save" | "hub-newer" | "hub-older" | "restore";
+  dialog?: "connect" | "new" | "compiler" | "save" | "hub-newer" | "hub-older" | "restore" | "test-drive";
   question?: Question;
   notice?: Sentence;
   projects?: ProjectEntry[];
