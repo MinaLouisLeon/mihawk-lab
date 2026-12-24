@@ -1,18 +1,18 @@
 # Kit 1 blocks
 
-Status: **waiting for the owner's approval** (D-029 point 3). No block here is built before that. The block style is approved (2026-12-24); the blocks in the pictures are samples.
+Status: **approved by the owner on 2026-12-24** (D-029 point 3), with all the recommendations at the end of this file. The names of five commands of the hub library are still open (answer 1).
 
-Pictures of every block: `12-blocks-picture-mode.png`, `13a-blocks-block-mode.png` and `13b-blocks-block-mode.png` (made by `draw_blocks.py`). The category colours and the small pictures on the Picture mode blocks are part of the proposal.
+Pictures of every block: `12-blocks-picture-mode.png`, `13a-blocks-block-mode.png` and `13b-blocks-block-mode.png` (made by `draw_blocks.py`). The category colours and the small pictures on the Picture mode blocks are approved with them.
 
-The list comes from the Kit 1 skills, hardware and robots (D-018), the hub messages (`docs/protocol/app-to-hub.md`) and the commands of the hub library (D-028 points 59–66). Where those leave something open, the block names a question (Q1, Q2, …) from the end of this file.
+The list comes from the Kit 1 skills, hardware and robots (D-018), the hub messages (`docs/protocol/app-to-hub.md`) and the commands of the hub library (D-028 points 59–66). Where those left something open, the block names the answer (Q1, Q2, …) at the end of this file.
 
 How to read the tables:
 
 - **Modes:** P = Picture mode, B = Block mode.
 - **Live:** what happens when the learner presses Run. The words in `code` are the hub messages.
-- **C++:** what "Save to robot" makes. **No name yet** = the hub library has no approved command for it (Q1).
+- **C++:** what "Save to robot" makes. **No name yet** = the hub library has no approved command for it (Q1): Run works, "Save to robot" says which block it can't save yet.
 - **In brackets** = the value a new block starts with.
-- The numbers' limits are proposals (Q2). The hub itself accepts more: up to 10,000 cm and 36,000 degrees.
+- A number over a limit changes to the limit (Q2).
 
 ## Start
 
@@ -148,21 +148,21 @@ Under them: the Move, Servo, Face and Sound blocks of the project's mode (Q10).
 
 Robots 3, 4 and 10 were only checked on paper, not on a real robot.
 
-## Questions for the owner
+## What was open, and the approved answers
 
-Each has a recommendation, not a decision.
+Approved by the owner on 2026-12-24.
 
-1. **Commands with no name yet.** The hub library needs approved names before "Save to robot" works for: when picked up, shaken or bumped; a value on the screen; the radar; a held button; and degrees turned. Recommended: the firmware side proposes the names. Until then these blocks work with Run, and "Save to robot" says which block it can't save yet.
-2. **Limits.** Are the numbers in the tables right for children: 500 cm, 360 degrees, 100 repeats, 60 seconds? Recommended: yes. A bigger number changes to the limit.
-3. **Speed.** The decisions make speed optional, but don't say how a child chooses it. Recommended: one block, "set speed", only in Block mode; Picture mode always uses 50 %. The other way: a speed field in each move block, which makes four blocks longer.
-4. **Curves in Picture mode.** The line follower and the obstacle avoider need a robot that keeps driving. Recommended: one block with four pictures. The curve values (one wheel 50, the other 20) are start values, to test on a real robot.
-5. **The small piano.** Its size isn't decided. Recommended: one octave with the black keys, C4 to C5 (13 keys), in both modes, and note names only in Block mode.
-6. **How much Picture mode has.** Recommended: "wait until" as its only condition, with "near" meaning closer than 20 cm, and no if, no variables and no numbers inside numbers. A child who needs more changes the project to Block mode. This leaves "simple variables" to Block mode.
-7. **A block for the Serial Monitor.** The Serial Monitor is decided for Block mode, but not a block that writes in it. Recommended: yes, because otherwise it stays empty in live mode.
-8. **Degrees turned.** The hub measures it, and can show it on the screen. Is it also a block value? Recommended: yes, only in Block mode, for "gyro feedback" (D-018). Without it, one block less.
-9. **Random numbers.** Not named in the decisions. Recommended: yes, only in Block mode, for games and the pet.
-10. **Phone buttons.** Recommended: "when pressed" and "when let go", so a car drives only while the finger is down. If nothing is under "when let go", the driving stops by itself, for safety.
-11. **When does a program end?** Recommended: with only "when Run" blocks, at the end of the last one. With a button or motion start block, it goes on until Stop, or until OK is held on the hub.
-12. **The categories and their names.** Recommended for Block mode: Start, Move, Servo, Face, Sound, Control, Sense, Numbers, Variables. For Picture mode: Start, Move, Servo, Face, Sound, Control. The approved pictures show samples with 6 and 4.
-13. **Blocks left out on purpose.** The hub can also move a servo slowly, release a servo and stop a sound, and read the battery as a number. Recommended: leave them out of Kit 1; Stop already releases the servos, and the battery can be shown on the screen. Own blocks ("my blocks") aren't in the Kit 1 skills either.
-14. **The port in a new block.** The block starts with port 1. Recommended: the app remembers the last port chosen for that sensor in the project, so the child sets it once.
+1. **Commands with no name yet**: when picked up, shaken or bumped; a value on the screen; the radar; a held button; degrees turned. The owner gets proposals for their names. Until then these blocks work with Run, and "Save to robot" says which block it can't save yet.
+2. **Limits:** the numbers in the tables. A bigger number changes to the limit.
+3. **Speed:** one block, "set speed", only in Block mode. Picture mode always uses 50 %.
+4. **Curves in Picture mode:** one block with four pictures. The curve values (one wheel 50, the other 20) are start values, to test on a real robot.
+5. **The small piano:** C4 to C5 with the black keys (13 keys), in both modes. Note names only in Block mode.
+6. **How much Picture mode has:** "wait until" is its only condition, with "near" meaning closer than 20 cm. No if, no variables and no numbers inside numbers. A child who needs more changes the project to Block mode.
+7. **A block for the Serial Monitor:** yes, only in Block mode.
+8. **Degrees turned** as a value: yes, only in Block mode.
+9. **Random numbers:** yes, only in Block mode.
+10. **Phone buttons:** "when pressed" and "when let go". If nothing is under "when let go", the driving stops by itself, for safety.
+11. **When a program ends:** with only "when Run" blocks, at the end of the last one. With a button or motion start block, it goes on until Stop, or until OK is held on the hub.
+12. **Categories:** in Block mode Start, Move, Servo, Face, Sound, Control, Sense, Numbers, Variables. In Picture mode the first six.
+13. **Left out on purpose:** moving a servo slowly, releasing a servo, stopping a sound, the battery as a number, and own blocks.
+14. **The port in a new block:** port 1. After that, the app remembers the last port chosen for that sensor in the project.

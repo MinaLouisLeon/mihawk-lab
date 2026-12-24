@@ -1,12 +1,11 @@
-# Pictures of the proposed Kit 1 block list (blocks.md), for the owner to approve (D-029 point 3).
+# Pictures of the Kit 1 block list (blocks.md), approved by the owner on 2026-12-24 (D-029 point 3).
 # Run: python docs/design/app/draw_blocks.py [12 13a 13b]   (needs the same as draw.py)
 import json
-from draw import BLUE, EDGE, GOLD, GREEN, GREY, INK, L, NAVY, ORANGE, PURPLE, back, draw, flag, fwd, note, smile, svg, turn
+from draw import BLUE, EDGE, GREEN, GREY, INK, L, NAVY, ORANGE, PURPLE, back, draw, flag, fwd, note, smile, svg, turn
 
 RED_, TEAL, OLIVE, SLATE, BROWN = '#b84a62', '#1f8a94', '#64771a', '#56677f', '#8a5a3c'
 COLOURS = {'Start': ORANGE, 'Move': BLUE, 'Servo': OLIVE, 'Face': PURPLE, 'Sound': GREEN, 'Control': RED_,
            'Sense': TEAL, 'Numbers': SLATE, 'Variables': BROWN, 'Phone page buttons': ORANGE}
-MARK = f'<div style="background:{GOLD};border-radius:18px;padding:16px 26px;font-size:36px;font-weight:800;margin:18px 0 6px">Proposal, waiting for approval</div>'
 
 def heading(name):
     return (f'<div style="display:flex;align-items:center;gap:18px;margin:40px 0 20px;font-size:42px;font-weight:800">'
@@ -198,7 +197,7 @@ def words(category):
 
 FIRST = ('Start', 'Move', 'Servo', 'Face', 'Sound', 'Phone page buttons')
 SECOND = ('Control', 'Sense', 'Numbers', 'Variables')
-def page(html): return [('', '', MARK + html)]
+def page(html): return [('', '', html)]
 PICTURES = [
     ('12-blocks-picture-mode', '12. Blocks in Picture mode', 'Every block of the Kit 1 list. The words beside a block are only for this picture.',
      page(''.join(heading(c) + ''.join(b) for c, b in PICTURE.items()))),
