@@ -13,6 +13,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
     | Slot program, full animations | 1,718 KB | 202 KB |
     | Slot program, lighter faces | 1,458 KB | 462 KB |
 
+  - The real Launcher (2026-12-24), with live mode, Bluetooth, Wi-Fi and saving: 1,869 KB of 1,920 KB, 51 KB free (97% full). **Not decided yet:** how to make room for what is still to come.
   - The free space must hold our own code, the learner's code and the Kit 4 additions, so check the size again as the firmware grows.
 - [ ] Check on a real ESP32 that the working memory (RAM) is enough with Wi-Fi and Bluetooth both on *(verify by testing)*.
 
