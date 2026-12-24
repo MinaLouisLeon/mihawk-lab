@@ -65,6 +65,7 @@ int main() {
     else if (c == "clear") programs.list.clear();
     else if (c == "changed") launcher.programsChanged(number(1));
     else if (c == "stopped") launcher.programStopped();
+    else if (c == "broken") launcher.programBroken();
     else if (c == "hub") facts.hubOn = number(1);
     else if (c == "card") facts.card = number(1);
     else if (c == "updating") facts.updatingNano = number(1);

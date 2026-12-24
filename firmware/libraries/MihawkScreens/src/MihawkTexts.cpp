@@ -18,6 +18,7 @@ static const struct {
   {"switchOn", "Switch me on"},
   {"insertCard", "Insert card"},
   {"programStopped", "Program stopped"},
+  {"sendAgain", "Send it again"},
   {"checkPort", "Check port {port}"},
   {"distanceSensor", "Distance sensor"},
   {"lineSensor", "Line sensor"},

@@ -25,7 +25,8 @@ class Launcher {
   Launcher(MihawkScreens::Items &programs, ShowPhone showPhone) : programs(programs), showPhone(showPhone) {}
 
   void programsChanged(int select);  // the card was read again; select = the last used program, or 0
-  void programStopped() { stopped = true; }  // it crashed, or its file is broken
+  void programStopped() { stopped = true; }  // it crashed
+  void programBroken() { broken = true; }    // its file is broken
   Do loop(const Facts &facts, Mihawk::Button pressed, uint32_t ms);
   void drawAgain() { shown = NONE; }
 
@@ -33,7 +34,7 @@ class Launcher {
 
  private:
   enum View : uint8_t {
-    NONE, HUB_OFF, UPDATING, EMPTY, ASK, STOPPED, LOW_WARNING, CONNECTED, PHONE, NO_CARD, CHOOSE
+    NONE, HUB_OFF, UPDATING, EMPTY, ASK, STOPPED, BROKEN, LOW_WARNING, CONNECTED, PHONE, NO_CARD, CHOOSE
   };
   static const uint32_t LOW_WARNING_MS = 4000;
   View choose(const Facts &facts, uint32_t ms) const;
@@ -43,7 +44,7 @@ class Launcher {
   ShowPhone showPhone;
   int at = 0;
   View shown = NONE;
-  bool stopped = false, phoneOpen = false, warning = false;
+  bool stopped = false, broken = false, phoneOpen = false, warning = false;
   uint32_t warnedAt = 0;
   Mihawk::BatteryState before = Mihawk::BATTERY_OK;
   uint8_t percentShown = 0;

@@ -33,7 +33,7 @@ static void runSelected() {
   MihawkScreens::starting(card.item(i).name, card.item(i).icon);
   showProgress(0);
   startProgram(card.folder(i), showProgress);
-  launcher.programStopped();  // only when its file is broken
+  launcher.programBroken();  // startProgram() only comes back when the file is broken
   launcher.drawAgain();
 }
 

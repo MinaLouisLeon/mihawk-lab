@@ -234,6 +234,20 @@ test("hub switched off, updating, and a stopped program", async () => {
   assert.deepEqual(await h.press(OK), { todo: START, selected: 1 });
 });
 
+test("a broken program file says to send it again, not that the program stopped", async () => {
+  const h = await withPrograms();
+  await h.send("stopped");
+  await h.run(20);
+  const stopped = await h.look("stopped");
+  await h.press(OK);
+  await h.send("broken");
+  await h.run(20);
+  assert.ok(!same(stopped, await h.look("broken")));
+  assert.equal((await h.press(LEFT)).todo, NOTHING);
+  assert.equal((await h.press(OK)).todo, NOTHING, "OK only closes the message");
+  assert.deepEqual(await h.press(OK), { todo: START, selected: 1 });
+});
+
 test("starting a program, and a wrong port", async () => {
   const h = await withPrograms();
   await h.send("starting", "Line follower", "line");

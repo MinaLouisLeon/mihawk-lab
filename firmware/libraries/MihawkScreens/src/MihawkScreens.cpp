@@ -354,12 +354,14 @@ void insertCard() {
   words(184, text(TEXT_INSERT_CARD), &mihawk_title);
 }
 
-void programStopped() {
+static void warning(Text message) {
   clear();
   picture(root, picture_stopped);
-  words(164, text(TEXT_PROGRAM_STOPPED), &mihawk_text);
+  words(164, text(message), &mihawk_text);
   okButton(198);
 }
+void programStopped() { warning(TEXT_PROGRAM_STOPPED); }
+void programBroken() { warning(TEXT_SEND_AGAIN); }
 
 void checkPort(int port, const char *device) {
   clear();

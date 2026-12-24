@@ -46,6 +46,7 @@ void batteryEmpty();
 void switchOn();
 void insertCard();
 void programStopped();
+void programBroken();  // its file is broken: send it again from the app
 void checkPort(int port, const char *device);
 
 }  // namespace MihawkScreens

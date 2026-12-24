@@ -62,7 +62,8 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 - [x] Which QR code library the hub uses: the one inside the ESP32 tools (D-028).
 - [x] The two message lists in `docs/protocol/` (D-028).
 - [x] The program icons a learner can choose from: ten, one per Kit 1 robot (D-028).
-- [ ] The hub's message for a broken program file, and the longest program name (D-028).
+- [x] The hub's message for a broken program file (D-028).
+- [ ] The longest program name (D-028).
 - [x] The Nano's board setting and bootloader (D-006).
 - [x] Which signal carries the HC-SR04's trigger and echo (D-006).
 - [ ] Kit 3 mechanics and structure, after advice from the 3D printing and mechanical team (D-020).

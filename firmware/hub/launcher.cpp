@@ -15,6 +15,7 @@ Launcher::View Launcher::choose(const Facts &f, uint32_t ms) const {
   if (f.battery == BATTERY_EMPTY) return EMPTY;
   if (f.asksToConnect) return ASK;
   if (stopped) return STOPPED;
+  if (broken) return BROKEN;
   if (warning && ms - warnedAt < LOW_WARNING_MS) return LOW_WARNING;
   if (f.connected) return CONNECTED;
   if (!f.card) return NO_CARD;
@@ -29,6 +30,7 @@ void Launcher::draw(View view, const Facts &f) {
     case EMPTY: batteryEmpty(); break;
     case ASK: connect(f.asksToConnect); break;
     case STOPPED: MihawkScreens::programStopped(); break;
+    case BROKEN: MihawkScreens::programBroken(); break;
     case LOW_WARNING: batteryLow(); break;
     case CONNECTED: MihawkScreens::connected(f.connected); break;
     case PHONE: showPhone(); break;
@@ -60,6 +62,9 @@ Do Launcher::loop(const Facts &f, Button pressed, uint32_t ms) {
         break;
       case STOPPED:
         if (pressed == OK_BUTTON) stopped = false;
+        break;
+      case BROKEN:
+        if (pressed == OK_BUTTON) broken = false;
         break;
       case LOW_WARNING: warning = false; break;
       case PHONE: phoneOpen = false; break;
