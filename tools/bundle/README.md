@@ -2,7 +2,7 @@
 
 Pinned versions of the compiler files, and the scripts that build the compiler pack (D-014, D-025, D-026). The installer does not include these files: the app downloads the pack from GitHub Releases on first use, or installs it from a file.
 
-- `versions.json`: exact versions, download links and SHA-256 checksums of arduino-cli and clangd, the ESP32 and AVR core versions, and the list of core parts we keep (only what the classic ESP32, the ESP32-CAM and the ATmega328P need)
+- `versions.json`: exact versions, download links and SHA-256 checksums of arduino-cli and clangd, the ESP32 and AVR core versions, and the list of core parts we keep (only what the classic ESP32, the ESP32-CAM and the ATmega328P need). It also pins the Arduino libraries of our firmware, which ship inside the app and are not in the pack
 - `fetch.mjs`: builds the compiler files for one platform into `downloaded-sources/compiler/<platform>/`; with `--pack`, also packs them into `downloaded-sources/packs/`
 - `check-updates.mjs`: shows whether new releases exist, and changes nothing unless you pass `--switch <name>`
 

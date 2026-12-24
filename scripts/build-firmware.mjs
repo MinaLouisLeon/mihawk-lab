@@ -7,10 +7,12 @@
 // Needs the compiler files first: pnpm bundle:tools
 // Usage: pnpm firmware:build [--platform win32-x64|darwin-arm64|darwin-x64|linux-x64]
 
-import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { execFile } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import { writeNanoImage } from "./nano-image.mjs";
+import { launcherFirst } from "./start-choice.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const argIndex = process.argv.indexOf("--platform");
@@ -26,23 +28,46 @@ if (!existsSync(exe) || !existsSync(config)) {
 
 const buildDir = join(root, "firmware", "build");
 const imagesDir = join(buildDir, "images");
-rmSync(buildDir, { recursive: true, force: true });
+rmSync(imagesDir, { recursive: true, force: true });
 mkdirSync(imagesDir, { recursive: true });
 
+const run = promisify(execFile);
 const { images } = JSON.parse(readFileSync(join(root, "firmware", "boards.json"), "utf8"));
-for (const { name, sketch, fqbn } of images) {
-  console.log(`Compiling ${name} (${fqbn})`);
+
+async function build({ name, sketch, fqbn }) {
   const out = join(buildDir, name);
-  execFileSync(
+  rmSync(out, { recursive: true, force: true });
+  // LVGL looks for our settings (lv_conf.h) in this folder.
+  const lvgl = `"-I${join(root, "firmware", "lvgl").replaceAll("\\", "/")}"`;
+  const settings = fqbn.startsWith("esp32:") ? ["compiler.c.extra_flags", "compiler.cpp.extra_flags"].flatMap((k) => ["--build-property", `${k}=${lvgl}`]) : [];
+  const from = Date.now();
+  // The work folder is kept, so only changed files are compiled again.
+  const { stdout } = await run(
     exe,
-    ["--config-file", config, "compile", "--fqbn", fqbn, "--libraries", join(root, "firmware", "libraries"), "--output-dir", out, join(root, sketch)],
-    { stdio: "inherit" },
-  );
-  for (const file of readdirSync(out).filter((f) => /\.(bin|hex)$/.test(f) && !f.includes("with_bootloader"))) {
+    ["--config-file", config, "compile", "--fqbn", fqbn, "--jobs", "0", "--libraries", join(root, "firmware", "libraries"), ...settings,
+      "--build-path", join(buildDir, "work", name), "--output-dir", out, join(root, sketch)],
+    { maxBuffer: 64 * 1024 * 1024 },
+  ).catch((e) => {
+    throw new Error(`${name} doesn't compile:\n${e.stderr}`);
+  });
+  console.log(`${name} (${fqbn}, ${Math.round((Date.now() - from) / 1000)} s)\n${stdout.trim()}`);
+  // The hub's "merged" file is left out: it puts the Launcher where programs belong.
+  for (const file of readdirSync(out).filter((f) => /\.(bin|hex)$/.test(f) && !f.includes("with_bootloader") && !(name === "hub" && f.includes("merged")))) {
     copyFileSync(join(out, file), join(imagesDir, `${name}-${file}`));
   }
   // The hub updates the Nano by itself, so the hub firmware carries the Nano's image (D-028).
   if (name === "atmega") writeNanoImage(join(out, "atmega.ino.hex"), join(root, "firmware", "hub", "nano_image.h"));
+}
+
+try {
+  // The Nano first, because its image goes inside the hub firmware. The others don't wait for each other.
+  await build(images.find((i) => i.name === "atmega"));
+  await Promise.all(images.filter((i) => i.name !== "atmega").map(build));
+  // Makes a new or restored hub start in the Launcher.
+  writeFileSync(join(imagesDir, "hub-otadata.bin"), launcherFirst());
+} catch (e) {
+  console.error(e.message);
+  process.exit(1);
 }
 
 console.log(`\nFirmware images in ${imagesDir}:`);

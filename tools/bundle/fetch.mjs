@@ -3,7 +3,8 @@
 //   1. downloads arduino-cli and clangd and checks their SHA-256 checksums;
 //   2. installs the pinned ESP32 and AVR cores with that arduino-cli;
 //   3. removes the parts for chips we do not use (versions.json: cores.keep);
-//   4. with --pack, packs the result into one file for a GitHub Release.
+//   4. installs the pinned Arduino libraries of our firmware (not part of the pack);
+//   5. with --pack, packs the result into one file for a GitHub Release.
 //
 // Everything goes into downloaded-sources/ (git-ignored). Downloads are kept there
 // and reused, so nothing is downloaded again until versions.json changes.
@@ -117,6 +118,23 @@ function installCores() {
   }
 }
 
+/** Our firmware's Arduino libraries, at the pinned versions. They are not part of the pack (D-026). */
+function installLibraries() {
+  const exe = join(outDir, "arduino-cli", platform.startsWith("win32") ? "arduino-cli.exe" : "arduino-cli");
+  const config = join(sources, `arduino-cli-${platform}.yaml`);
+  const wanted = Object.entries(versions.libraries).filter(([name]) => !name.startsWith("$"));
+  const missing = wanted.filter(([name, { version }]) => {
+    const info = join(sources, "arduino-user", "libraries", name, "library.properties");
+    return !existsSync(info) || !readFileSync(info, "utf8").split(/\r?\n/).includes(`version=${version}`);
+  });
+  if (missing.length) {
+    const cli = (...args) => execFileSync(exe, ["--config-file", config, "lib", ...args], { stdio: "inherit" });
+    cli("update-index");
+    cli("install", "--no-deps", ...missing.map(([name, { version }]) => `${name}@${version}`));
+  }
+  console.log(`Arduino libraries: ${wanted.map(([name, { version }]) => `${name} ${version}`).join(", ")}`);
+}
+
 /** Removes every core tool that is not on the keep list (D-026: only the chips our boards use). */
 function prune() {
   const packages = join(outDir, "arduino-data", "packages");
@@ -177,6 +195,7 @@ async function main() {
     );
   }
 
+  installLibraries();
   if (makePack) await pack();
   console.log("Done.");
 }

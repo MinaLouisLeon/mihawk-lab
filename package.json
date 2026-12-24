@@ -13,13 +13,17 @@
     "bundle:tools": "node tools/bundle/fetch.mjs",
     "bundle:check": "node tools/bundle/check-updates.mjs",
     "firmware:build": "node scripts/build-firmware.mjs",
-    "firmware:test": "node --test firmware/tests/nano.test.mjs firmware/tests/hub-nano.test.mjs",
+    "firmware:art": "node scripts/make-screen-art.mjs",
+    "firmware:test": "node --test firmware/tests/nano.test.mjs firmware/tests/hub-nano.test.mjs firmware/tests/screens.test.mjs firmware/tests/start-choice.test.mjs",
     "courses:upload": "node scripts/upload-courses.mjs"
   },
   "devDependencies": {
+    "@fontsource/manrope": "^5.3.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@supabase/supabase-js": "^2.121.0",
     "@types/node": "^26.6.12",
     "avr8js": "^0.21.1",
+    "lv_font_conv": "^1.5.3",
     "turbo": "^2.11.17",
     "typescript": "^7.1.2"
   }

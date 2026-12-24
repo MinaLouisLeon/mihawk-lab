@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <HubNano.h>
 #include <HubPins.h>
+#include <HubSpi.h>
 #include <NanoUpdater.h>
 #include <Preferences.h>
 #include <SPI.h>
@@ -12,13 +13,6 @@ using namespace MihawkPort;
 // The update wires are the SPI wires of the screen and the card, plus the Nano's reset wire (D-006).
 class Isp : public NanoProgrammer {
  public:
-  void begin() {
-    // Everything else on these wires must not listen. A missing face gets no signals at all (D-022).
-    for (uint8_t pin : {HubPins::CARD_CS, HubPins::WIDE_CS, HubPins::WIDE_CS2}) off(pin);
-    if (digitalRead(HubPins::FACE_DETECT) == LOW) off(HubPins::SCREEN_CS);
-    SPI.begin(HubPins::SPI_SCK, HubPins::SPI_MISO, HubPins::SPI_MOSI);
-  }
-  void end() { SPI.end(); }
   void hold(bool inReset) override { digitalWrite(HubPins::NANO_RESET, inReset ? LOW : HIGH); }
   void transfer(uint8_t *four) override {
     SPI.beginTransaction(SPISettings(250000, MSBFIRST, SPI_MODE0));
@@ -32,10 +26,6 @@ class Isp : public NanoProgrammer {
   }
 
  private:
-  static void off(uint8_t pin) {
-    digitalWrite(pin, HIGH);
-    ::pinMode(pin, OUTPUT);
-  }
   uint8_t shown = 255;
 };
 
@@ -58,26 +48,26 @@ static void setWritten(uint32_t check) {
   store.end();
 }
 
-void nanoUpdateLoop() {
-  static NanoKeeper::State before = NanoKeeper::HUB_OFF;
+static NanoKeeper::State before = NanoKeeper::HUB_OFF;
+
+bool nanoUpdateDue() {
   const NanoKeeper::State state = Mihawk::nanoKeeper.state();
-  if (state == before) return;
+  if (state == before) return false;
   before = state;
   if (state == NanoKeeper::HUB_OFF) tries = 0;
   const bool wrong = state == NanoKeeper::NEEDS_UPDATE || state == NanoKeeper::SILENT ||
                      (state == NanoKeeper::READY && written() != NANO_IMAGE_CHECK);
-  if (!wrong) return;
-  if (tries >= TRIES) {
-    Serial.println("Nano: the update didn't work");
-    return;
-  }
+  if (wrong && tries >= TRIES) Serial.println("Nano: the update didn't work");
+  return wrong && tries < TRIES;
+}
+
+void nanoUpdate() {
   tries++;
-  if (state != NanoKeeper::SILENT) Mihawk::nanoLink.stop();
+  if (before != NanoKeeper::SILENT) Mihawk::nanoLink.stop();
   setWritten(0);
+  Mihawk::spiBegin();
   Isp isp;
-  isp.begin();
   const UpdateResult result = updateNano(isp, NANO_IMAGE_SIZE);
-  isp.end();
   Serial.printf("Nano update: result %u\n", result);
   if (result == UPDATED) setWritten(NANO_IMAGE_CHECK);
   Mihawk::nanoKeeper.startAgain();

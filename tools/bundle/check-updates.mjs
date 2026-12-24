@@ -5,9 +5,9 @@
 //   pnpm bundle:check                     list pinned and latest versions
 //   pnpm bundle:check --switch <name>     pin the latest release of <name>
 //
-// <name> is arduino-cli, clangd, esp32:esp32 or arduino:avr. Switching updates the
-// version and checksums in versions.json and raises the pack version, so the next
-// `pnpm bundle:tools` builds a new pack. Set GITHUB_TOKEN to avoid API rate limits.
+// <name> is arduino-cli, clangd, esp32:esp32, arduino:avr, LovyanGFX, lvgl or NimBLE-Arduino.
+// Switching updates the version and checksums in versions.json and raises the pack version, so
+// the next `pnpm bundle:tools` builds a new pack. The three libraries are not in the pack. Set GITHUB_TOKEN to avoid API rate limits.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -22,6 +22,9 @@ const repos = {
   clangd: "clangd/clangd",
   "esp32:esp32": "espressif/arduino-esp32",
   "arduino:avr": "arduino/ArduinoCore-avr",
+  LovyanGFX: "lovyan03/LovyanGFX",
+  lvgl: "lvgl/lvgl",
+  "NimBLE-Arduino": "h2zero/NimBLE-Arduino",
 };
 
 async function github(path) {
@@ -36,7 +39,7 @@ const latest = (name) => github(`repos/${repos[name]}/releases/latest`);
 const clean = (tag) => tag.replace(/^v/, "");
 
 function pinned(name) {
-  return versions.tools[name]?.version ?? versions.cores.platforms[name]?.version;
+  return versions.tools[name]?.version ?? versions.cores.platforms[name]?.version ?? versions.libraries[name]?.version;
 }
 
 async function newArduinoCli(release) {
@@ -90,6 +93,14 @@ async function switchTo(name) {
   const release = await latest(name);
   const next = clean(release.tag_name);
   if (next === pinned(name)) return console.log(`${name} is already on ${next}.`);
+
+  // The libraries ship inside the app, so the compiler pack stays the same (D-026).
+  if (versions.libraries[name]) {
+    versions.libraries[name].version = next;
+    writeFileSync(versionsFile, JSON.stringify(versions, null, 2) + "\n");
+    console.log(`${name}: switched to ${next}.`);
+    return console.log("Next: pnpm bundle:tools, pnpm firmware:build, pnpm firmware:test, then commit versions.json.");
+  }
 
   if (name === "arduino-cli") {
     versions.tools[name].downloads = await newArduinoCli(release);

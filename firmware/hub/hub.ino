@@ -1,23 +1,106 @@
 // Mihawk hub firmware: the Launcher and system services (D-025).
-// So far: the hub power check, the link to the Nano, and the Nano's updates.
+// So far: choosing and starting programs, the hub power check, the battery, the link to the Nano,
+// and the Nano's updates. Live mode, Bluetooth and Wi-Fi come next.
+#include <BatteryGauge.h>
+#include <HubButtons.h>
 #include <HubNano.h>
+#include <HubPins.h>
+#include <HubScreen.h>
+#include <HubSleep.h>
 #include <Mihawk.h>
+#include <lvgl.h>
+#include "card.h"
+#include "identity.h"
+#include "launcher.h"
 #include "nano_update.h"
+#include "start_program.h"
+
+using namespace Mihawk;
+
+static const uint32_t BATTERY_EVERY_MS = 1000;
+static const uint32_t EMPTY_SHOWN_MS = 10000;  // then the hub sleeps and beeps (start value)
+
+static Launcher launcher(card, showPhoneScreen);
+static BatteryGauge battery;
+
+static void showProgress(int percent) {
+  MihawkScreens::progress(percent);
+  screenDrawNow();
+}
+
+static void runSelected() {
+  const int i = launcher.selected();
+  MihawkScreens::starting(card.item(i).name, card.item(i).icon);
+  showProgress(0);
+  startProgram(card.folder(i), showProgress);
+  launcher.programStopped();  // only when its file is broken
+  launcher.drawAgain();
+}
+
+static void readBattery(bool hubOn) {
+  static uint32_t last = 0;
+  if (!hubOn) battery.hubSwitchedOff();
+  if (nanoKeeper.state() != MihawkPort::NanoKeeper::READY || millis() - last < BATTERY_EVERY_MS) return;
+  last = millis();
+  uint16_t cell1, cell2;
+  if (nanoLink.battery(cell1, cell2) == MihawkPort::OK) battery.add(cell1, cell2);
+}
+
+static void sleepWhenEmpty() {
+  static uint32_t since = 0;
+  if (battery.state() != BATTERY_EMPTY) {
+    since = 0;
+    return;
+  }
+  if (!since) {
+    since = millis();
+    nanoLink.stop();
+  }
+  if (millis() - since < EMPTY_SHOWN_MS) return;
+  nanoLink.sleep();
+  screenDark();
+  beepAndSleep();
+}
+
+static void reportNano() {
+  static uint8_t shown = 255;
+  const uint8_t state = nanoKeeper.state();
+  if (state == shown) return;
+  const char *names[] = {"hub switched off", "starting", "ready", "needs an update", "no answer"};
+  Serial.printf("Nano: %s\n", names[shown = state]);
+}
 
 void setup() {
+  // The motors stay still, also when a program left them running.
+  for (uint8_t pin : {HubPins::MOTOR_A1, HubPins::MOTOR_A2, HubPins::MOTOR_B1, HubPins::MOTOR_B2}) {
+    digitalWrite(pin, LOW);
+    pinMode(pin, OUTPUT);
+  }
+  if (wokeToBeep() && hubSwitchedOn()) beepAndSleep();
   Serial.begin(115200);
-  Serial.printf("Mihawk hub %s\n", Mihawk::version());
-  Mihawk::nanoBegin();
+  Serial.printf("Mihawk hub %s\n", version());
+  identity();
+  screenBegin();
+  MihawkScreens::begin();
+  nanoBegin();
+  if (lastProgramCrashed()) launcher.programStopped();
 }
 
 void loop() {
-  Mihawk::nanoLoop();
-  nanoUpdateLoop();
-  static uint8_t shown = 255;
-  const uint8_t state = Mihawk::nanoKeeper.state();
-  if (state != shown) {
-    const char *names[] = {"hub switched off", "starting", "ready", "needs an update", "no answer"};
-    Serial.printf("Nano: %s\n", names[shown = state]);
+  const bool hubOn = hubSwitchedOn();
+  nanoLoop();
+  reportNano();
+  readBattery(hubOn);
+  sleepWhenEmpty();
+  if (card.loop(hubOn) && card.in()) launcher.programsChanged(card.find(lastProgram()));
+
+  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), nullptr, nullptr};
+  const Do todo = launcher.loop(facts, buttonPressed(), millis());
+  if (facts.updatingNano) {
+    screenDrawNow();
+    nanoUpdate();
   }
-  delay(5);
+  if (todo == Do::START_PROGRAM) runSelected();
+  screenLoop();
+  delay(2);
 }

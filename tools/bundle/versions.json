@@ -86,6 +86,12 @@
       "builtin": "*"
     }
   },
+  "libraries": {
+    "$comment": "Arduino libraries used by our hub firmware (D-014 stack 9). They ship inside the app with our own libraries, not in the compiler pack (D-026), so they don't change the pack version. Installed by arduino-cli, which checks each archive against the Arduino library index.",
+    "LovyanGFX": { "version": "1.3.2", "licence": "BSD-2-Clause", "source": "https://github.com/lovyan03/LovyanGFX" },
+    "lvgl": { "version": "9.6.1", "licence": "MIT", "source": "https://github.com/lvgl/lvgl" },
+    "NimBLE-Arduino": { "version": "2.6.1", "licence": "Apache-2.0", "source": "https://github.com/h2zero/NimBLE-Arduino" }
+  },
   "insideApp": {
     "$comment": "Pinned here (D-025) but shipped inside the app, never downloaded by it (D-026).",
     "ngspice": {

@@ -1,0 +1,51 @@
+// What the Launcher shows and does (D-014 stack 9, D-028). It draws with MihawkScreens and knows
+// nothing about the ESP32, so it is tested on a computer (firmware/tests).
+#pragma once
+#include <BatteryGauge.h>
+#include <ButtonReader.h>
+#include <MihawkScreens.h>
+
+// What is true right now.
+struct Facts {
+  bool hubOn;
+  bool card;
+  bool updatingNano;
+  Mihawk::BatteryState battery;
+  uint8_t batteryPercent;
+  const char *asksToConnect;  // the computer that wants to connect, or nullptr
+  const char *connected;      // the app that is connected, or nullptr
+};
+
+enum class Do : uint8_t { NOTHING, START_PROGRAM, ALLOW, REFUSE };
+
+class Launcher {
+ public:
+  // Draws the Wi-Fi QR code with MihawkScreens::phone().
+  typedef void (*ShowPhone)();
+  Launcher(MihawkScreens::Items &programs, ShowPhone showPhone) : programs(programs), showPhone(showPhone) {}
+
+  void programsChanged(int select);  // the card was read again; select = the last used program, or 0
+  void programStopped() { stopped = true; }  // it crashed, or its file is broken
+  Do loop(const Facts &facts, Mihawk::Button pressed, uint32_t ms);
+  void drawAgain() { shown = NONE; }
+
+  int selected() const { return at; }
+
+ private:
+  enum View : uint8_t {
+    NONE, HUB_OFF, UPDATING, EMPTY, ASK, STOPPED, LOW_WARNING, CONNECTED, PHONE, NO_CARD, CHOOSE
+  };
+  static const uint32_t LOW_WARNING_MS = 4000;
+  View choose(const Facts &facts, uint32_t ms) const;
+  void draw(View view, const Facts &facts);
+
+  MihawkScreens::Items &programs;
+  ShowPhone showPhone;
+  int at = 0;
+  View shown = NONE;
+  bool stopped = false, phoneOpen = false, warning = false;
+  uint32_t warnedAt = 0;
+  Mihawk::BatteryState before = Mihawk::BATTERY_OK;
+  uint8_t percentShown = 0;
+  bool lowShown = false;
+};

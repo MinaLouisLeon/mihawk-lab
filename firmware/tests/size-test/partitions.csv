@@ -1,3 +1,5 @@
+# The hub's 4 MB flash (D-014 stack 9, D-028). Programs come first, where the Arduino IDE writes,
+# so an upload from the Arduino IDE never touches the Launcher.
 # Name,   Type, SubType, Offset,   Size
 nvs,      data, nvs,     0x9000,   0x5000
 otadata,  data, ota,     0xe000,   0x2000

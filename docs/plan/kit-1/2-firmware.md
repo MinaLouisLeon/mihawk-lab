@@ -40,6 +40,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - LovyanGFX as the screen driver (FreeBSD licence, checked 2026-12-24; check the licence of each bundled font we use);
   - LVGL (MIT) for the UI and animations;
   - LVGL draws in partial buffers, because there is no PSRAM.
+  - Written (2026-12-24): `HubScreen` in the Mihawk library, and our LVGL settings in `firmware/lvgl/`. Left: colours, direction and speed on a real screen.
 - [ ] Networking: the ESP-IDF HTTP server with WebSockets, NimBLE-Arduino for Bluetooth LE, and ESP-IDF mDNS.
 - [ ] Storage: LittleFS on flash, and FAT32 on the microSD card.
 - [ ] The ESP32 reprograms the ATmega by ISP, over the shared SPI wires plus one reset pin. After a hub update, the hub updates the ATmega by itself (D-028).
@@ -61,7 +62,15 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - The Launcher also runs live mode.
   - Screen drawings: `docs/design/launcher/`, approved with version B for choosing (D-028).
   - Without a card, only the Launcher and live mode work, and the screen shows "Insert card".
+  - Written (2026-12-24): choosing, starting and leaving programs, and all the approved screens (`firmware/hub/`, `firmware/libraries/MihawkScreens/`). 16 tests run the real screens on the computer (`pnpm firmware:test`); pictures: `docs/design/launcher/real-1.png` and `real-2.png`.
+  - A program never stays the "good" firmware, so the ESP32's own start-up code returns to the Launcher after a crash, a switch-off or OK held for 1.5 s (start value). Compiled only, not run on a hub.
+  - The "Updating" ring stays still: during a Nano update the Nano listens on the screen's wires, so nothing may be drawn.
+  - Left: live mode, saving programs to the card, the Wi-Fi network behind the QR code, and tests on a real hub: crash and return (`firmware/tests/slot-program/`), copying time, screen and card on the same wires.
+  - **Not decided yet:** the icons a learner can choose from. Drawn so far: car, line follower and radar (`firmware/art/programs/`).
+  - **Not decided yet:** the message for a broken program file. For now it shows "Program stopped".
+  - **Not decided yet:** the longest program name. The screen shows about 14 letters, then dots, and only English and Western European letters.
 - [ ] Flash order: slot programs sit where the Arduino IDE writes, and the Launcher after them, so an Arduino IDE upload doesn't erase the Launcher (D-028).
+  - Written (2026-12-24): `firmware/hub/partitions.csv`, and `hub-otadata.bin`, which makes a new or restored hub start in the Launcher. Left: test an Arduino IDE upload on a real hub.
 - [ ] Safe saving: write a new copy, then replace the old one. Warn before a low-battery shutdown.
 
 ## 5. System services (D-014 stack 6)
@@ -87,6 +96,7 @@ Switching back to live mode needs no re-flashing.
 
 - [ ] Every hub has a unique Wi-Fi name and password from the factory (for example "Mihawk-4F2A"). The hub creates them at its first start and keeps them in its own memory, not on the card (D-028).
 - [ ] The name and password are shown on the hub screen, with a QR code to connect. The QR code uses the library inside the ESP32 tools (Apache-2.0) (D-028).
+  - Name, password and QR screen written (2026-12-24): `firmware/hub/identity.cpp`. Left: the Wi-Fi network itself.
 - [ ] Setup must be very simple for young kids.
 - [ ] The hub serves the web creator pages (D-013). Pages are compressed and stored on the microSD card (D-014 stack 8).
 
@@ -96,8 +106,10 @@ Switching back to live mode needs no re-flashing.
 - [ ] The radar view on the screen, for robot 6 (D-018).
 - [ ] Re-initialise the screen when the face module is plugged back in, using the detect wire and the screen's software reset command (D-022).
 - [ ] Send nothing to the screen, and keep its signal pins quiet, until the detect wire shows a face is plugged in. Stop again when it is removed (D-022).
+  - Written (2026-12-24): this and the re-initialising above. Left: test by plugging a real face in and out.
 - [ ] Buzzer sounds and melodies (D-018).
 - [ ] The 3 buttons (left, OK, right) (D-018).
+  - Written and tested on the computer (2026-12-24): `HubButtons`. Left: the real voltages on a hub.
 - [ ] A wrong-port warning on the hub screen, when an expected device is missing or the wrong kind of device is plugged in (D-006). Simple sensors have no ID chip, and learners choose the port number in code (D-006).
 - [ ] TT motors through the MX1508 (D-007):
   - turns and straight driving corrected with the MPU6050 gyro;
@@ -110,7 +122,8 @@ Switching back to live mode needs no re-flashing.
   - at 3.4 V, show a warning on the screen;
   - at 3.2 V, stop the motors and servos, save open files and put the hub into deep sleep;
   - then beep now and then until someone switches the hub off (D-028);
-  - confirm the final values by bench testing.
+  - confirm the final values by bench testing;
+  - written for the Launcher (2026-12-24): the warning, and after 10 s of "Battery empty" deep sleep with a beep every 30 s (start values). A limit counts only after 5 readings in a row, so a short dip doesn't trigger it. Left: the same inside programs, saving open files, and a real hub.
 - [ ] Hub switched off while USB is connected (D-009, 2026-12-23):
   - read ESP32 pin 34 at startup and while running; the switching voltage comes from the bench test (written 2026-12-24 with start values: on above 1.8 V, off below 1.2 V; the Nano's wires are off and updates are refused while the hub is off);
   - until 5 V is present, keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates;
@@ -118,6 +131,7 @@ Switching back to live mode needs no re-flashing.
   - tell the app, so it can show its warning;
   - return to normal when the hub is turned on.
 - [ ] Hub screen messages come from a language file on the card (`/system/lang/en.json`), so a new language needs no firmware change. Use icons wherever possible (D-014 stack 10).
+  - Written (2026-12-24): `firmware/hub/card.cpp`; a missing word stays English. Left: the files that go on the card.
 
 ## 9. Hub library
 
