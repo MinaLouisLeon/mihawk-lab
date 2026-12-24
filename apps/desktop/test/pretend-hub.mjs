@@ -77,6 +77,7 @@ export async function pretendHub() {
       const speed = line.match(/^usb (\d+)$/);
       if (speed) hub.baud = Number(speed[1]);
       if (line.startsWith("<< ")) toBluetooth(line.slice(3));
+      if (line.startsWith("0< ")) hub.toPhone?.(line.slice(3)); // the first Wi-Fi link
       // The hub gives its last message a moment before it ends the link.
       if (line === "hang up") {
         const down = hub.btDown;
@@ -176,6 +177,17 @@ export async function pretendHub() {
       },
       close: async () => {},
     };
+  };
+
+  // What arrives over Wi-Fi, one message at a time.
+  hub.fromPhone = (json) => {
+    hub.sent.push(JSON.parse(json));
+    void hub.cmd(`phone 0 ${json}`);
+    const timer = setTimeout(async () => {
+      timers.delete(timer);
+      await hub.cmd("work");
+    }, 3);
+    timers.add(timer);
   };
 
   hub.radio = {

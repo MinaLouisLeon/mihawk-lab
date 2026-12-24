@@ -7,7 +7,7 @@ export const HUB_ERRORS = [
   "unknown", "bad-value", "busy", "not-paired", "hub-off", "battery-low", "no-card", "bad-card",
   "card-full", "cancelled", "not-found", "protected", "no-device", "wrong-mode", "failed",
   "timeout", "lost", "no-answer", "port-failed", "needs-update", "too-long", "no-free-slot", "bad-name",
-  "no-bluetooth", "not-allowed",
+  "no-bluetooth", "not-allowed", "wifi-failed",
 ] as const;
 export type HubErrorCode = (typeof HUB_ERRORS)[number];
 
@@ -140,6 +140,8 @@ export interface HubApi {
   /** Searches, waits for chooseBluetoothHub, and connects. Call it from a click. */
   connectBluetooth(): Promise<Result<HubState>>;
   chooseBluetoothHub(id: string): Promise<void>;
+  /** After the learner has joined the hub's network in the computer's settings (D-029 point 11). */
+  connectWifi(): Promise<Result<HubState>>;
   onBluetoothHubs(listener: (hubs: BluetoothHub[]) => void): () => void;
   computerName(): Promise<string>;
   setComputerName(name: string): Promise<Result<void>>;

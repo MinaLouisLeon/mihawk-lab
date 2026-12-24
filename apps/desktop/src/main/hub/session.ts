@@ -9,12 +9,14 @@ import { framed, type MessageLink } from "./link";
 import type { BluetoothRadio } from "./radio";
 import { FAST, SLOW, type UsbLink } from "./usb";
 import { compareVersions } from "./version";
+import type { WifiLink } from "./wifi";
 
 export interface SessionOptions {
   open(path: string): Promise<UsbLink>;
   list(): Promise<PortInfo[]>;
   computerName(): string; // shown on the hub
   bluetooth?: BluetoothRadio;
+  wifi?(): Promise<WifiLink>;
   keys?: { key(hub: string): string | undefined; setKey(hub: string, key: string): void };
   pictures(): Promise<Uint8Array | null>; // the app's copy of card-pictures.bin
   firmwareVersion(): Promise<string | null>; // of the app's hub firmware, from hub-version.json
@@ -134,6 +136,24 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
     });
   }
 
+  /** The computer is already on the hub's network (D-029 point 11). */
+  connectWifi(): Promise<HubState> {
+    this.stopTrying();
+    return this.job(async () => {
+      await this.end();
+      if (!this.options.wifi) throw new HubError("wifi-failed");
+      const link = await this.options.wifi();
+      this.attach("wifi", link, undefined, () => link.close());
+      try {
+        if (!(await this.greet())) throw new HubError("no-answer");
+      } catch (error) {
+        await this.end();
+        throw error;
+      }
+      return this.state();
+    });
+  }
+
   disconnect(): Promise<void> {
     this.cancelSave();
     this.stopTrying();
@@ -150,7 +170,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
     }
   }
 
-  private attach(via: Via, link: MessageLink, path: string, close: () => Promise<void>): HubClient {
+  private attach(via: Via, link: MessageLink, path: string | undefined, close: () => Promise<void>): HubClient {
     const client = new HubClient(link, this.timing);
     this.client = client;
     this.via = via;
@@ -169,7 +189,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
       if (status === "closed") {
         void close().catch(() => {});
         // Only a link that was lost, never one the hub or the learner ended (D-028 point 38).
-        if (via === "bluetooth" && reason === "lost" && (before === "connected" || before === "silent")) this.reconnect(path);
+        if (via === "bluetooth" && reason === "lost" && (before === "connected" || before === "silent")) this.reconnect(path!);
       }
       this.changed();
     });

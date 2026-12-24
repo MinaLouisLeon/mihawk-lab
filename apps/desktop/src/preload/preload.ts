@@ -18,6 +18,7 @@ const hub: HubApi = {
   connectBluetooth: () => call("connectBluetooth"),
   chooseBluetoothHub: (id) => call("chooseBluetoothHub", id),
   onBluetoothHubs: on("bluetoothHubs"),
+  connectWifi: () => call("connectWifi"),
   computerName: () => call("computerName"),
   setComputerName: (name) => call("setComputerName", name),
   disconnect: () => call("disconnect"),

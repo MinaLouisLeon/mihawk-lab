@@ -10,6 +10,7 @@ import { HubSession } from "./session";
 import { Settings } from "./settings";
 import { listPorts, openUsb } from "./usb";
 import { versionIn } from "./version";
+import { openWifi } from "./wifi";
 
 // Firmware images ship inside the app (D-026).
 function image(name: string): string {
@@ -26,6 +27,7 @@ export function setUpHub(): HubSession {
     list: listPorts,
     computerName: () => settings.computerName(),
     bluetooth: radio,
+    wifi: () => openWifi(),
     keys: settings,
     pictures: () => readFile(image("card-pictures.bin")).catch(() => null),
     firmwareVersion: () => readFile(image("hub-version.json"), "utf8").then(versionIn, () => null),
@@ -88,6 +90,7 @@ export function setUpHub(): HubSession {
     return session.disconnect();
   });
   handle("hub:connectBluetooth", () => session.connectBluetooth());
+  handle("hub:connectWifi", () => session.connectWifi());
   ipcMain.handle("hub:chooseBluetoothHub", (_event, id: unknown) => chooseHub(String(id)));
   ipcMain.handle("hub:computerName", () => settings.computerName());
   handle("hub:setComputerName", (name: unknown) => settings.setComputerName(text(name)));

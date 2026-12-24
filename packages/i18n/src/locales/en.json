@@ -35,6 +35,7 @@
       "bad-name": "Give your program a name of 1 to 24 letters.",
       "no-bluetooth": "This computer can't use Bluetooth now. Check that Bluetooth is on.",
       "not-allowed": "The hub didn't allow the connection. Try again and press OK on the hub.",
+      "wifi-failed": "The app can't reach the hub. Join the hub's Wi-Fi network first, then try again.",
       "motion-sensor": "The motion sensor isn't working, so the robot can't turn by degrees.",
       "face-no-card": "Faces need the memory card. Put it in the hub.",
       "face-no-pictures": "The memory card has no faces yet. Connect the hub with a USB cable."
