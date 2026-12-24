@@ -79,6 +79,13 @@ export function Settings() {
               {password && <strong role="status">{t("settings.wifiDone", { password })}</strong>}
             </div>
           </section>
+          <section className="card setting">
+            <h3>{t("firmware.restore")}</h3>
+            <p>{t("firmware.restoreSub")}</p>
+            <div className="row">
+              <Button onClick={() => show("restore")}>{t("firmware.restore")}</Button>
+            </div>
+          </section>
         </div>
       </main>
     </>

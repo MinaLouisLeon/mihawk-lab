@@ -21,7 +21,8 @@ These are not in the installer: they are in the compiler pack, published on GitH
 - **arduino-cli** 1.6.1: GPL-3.0. https://github.com/arduino/arduino-cli. Commercial use: yes. Shipped as a separate program; source must be offered. Status: checked (LICENSE.txt in the release archive).
 - **arduino-esp32 core** 4.0.0: LGPL-2.1. https://github.com/espressif/arduino-esp32. Commercial use: yes. Status: to check.
 - **ArduinoCore-avr** 1.8.8: LGPL-2.1. https://github.com/arduino/ArduinoCore-avr. Commercial use: yes. Status: to check.
-- **esptool** (version set by the ESP32 core): GPL-2.0-or-later. https://github.com/espressif/esptool. Commercial use: yes. Separate program; source must be offered. Status: to check.
+- **esptool** (version set by the ESP32 core): GPL-2.0-or-later. https://github.com/espressif/esptool. Commercial use: yes. Separate program; source must be offered. Status: checked (2026-12-24).
+  - **esptool 5.3.1** also ships inside the app, alone and as a separate program, so "Restore hub" and hub updates work without the compiler pack (D-029 point 9). Its licence file and the address of its source are next to it, in `resources/esptool`. It is GPL-2.0-or-later: checked (LICENSE and README.md in the release archive, 2026-12-24). It carries Espressif's small flasher program, https://github.com/espressif/esp-flasher-stub.
 - **avrdude** (version set by the AVR core): GPL-2.0-or-later. https://github.com/avrdudes/avrdude. Commercial use: yes. Separate program; source must be offered. Status: to check.
 - **clangd** 23.1.0: Apache-2.0 WITH LLVM-exception. https://github.com/clangd/clangd. Commercial use: yes. Status: to check.
 - **ngspice** (version not pinned yet): BSD-3-Clause. Compiled to WebAssembly and shipped inside the app, not in the compiler pack (D-026). https://ngspice.sourceforge.io. Commercial use: yes. Status: to check.

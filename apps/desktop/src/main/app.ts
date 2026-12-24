@@ -3,7 +3,7 @@ import { hostname } from "node:os";
 import path from "node:path";
 import { setUpCompiler } from "./compiler/ipc";
 import { setUpHub } from "./hub/ipc";
-import type { SessionOptions } from "./hub/session";
+import type { HubSession, SessionOptions } from "./hub/session";
 import { setUpProjects } from "./projects/ipc";
 import { Settings } from "./settings";
 
@@ -16,7 +16,7 @@ interface Pretend {
   query?: Record<string, string>;
 }
 
-function createWindow({ query, hidden }: Pretend): BrowserWindow {
+function createWindow({ query, hidden }: Pretend, hub: HubSession): BrowserWindow {
   const win = new BrowserWindow({
     show: !hidden,
     width: 1280,
@@ -31,6 +31,9 @@ function createWindow({ query, hidden }: Pretend): BrowserWindow {
       preload: path.join(__dirname, "..", "preload", "preload.js"),
     },
   });
+
+  // Not while the hub's firmware is being written: the hub couldn't start.
+  win.on("close", (event) => hub.writing && event.preventDefault());
 
   const devServer = process.env.VITE_DEV_SERVER_URL;
   if (devServer) {
@@ -55,13 +58,13 @@ export async function startApp(pretend: Pretend = {}): Promise<BrowserWindow> {
   let said = false;
   // Say bye to the hub before the app goes.
   app.on("before-quit", (event) => {
-    if (said || hub.state().status === "closed") return;
+    if (said || (hub.state().status === "closed" && !hub.writing)) return;
     event.preventDefault();
     said = true;
     void hub.disconnect().finally(() => app.quit());
   });
   app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow(pretend);
+    if (BrowserWindow.getAllWindows().length === 0) createWindow(pretend, hub);
   });
-  return createWindow(pretend);
+  return createWindow(pretend, hub);
 }

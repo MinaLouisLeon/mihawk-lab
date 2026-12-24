@@ -3,7 +3,17 @@ import assert from "node:assert/strict";
 import { b, run } from "../blocks-program.mjs";
 
 export default async function (openApp) {
-  const app = await openApp({ compiler: false, ports: ["COM7", "COM9"] });
+  const written = [];
+  let broken = true;
+  const writeFirmware = async (port, onProgress) => {
+    written.push(port);
+    for (let part = 0; part <= 1; part += 0.1) {
+      onProgress(part);
+      await new Promise((done) => setTimeout(done, 100));
+      if (broken && part > 0.4) throw new Error("the cable");
+    }
+  };
+  const app = await openApp({ compiler: false, ports: ["COM7", "COM9"], firmware: "0.0.1", writeFirmware });
   const { hub, js, click, sees, until, shot } = app;
   const closed = () => until(`!document.querySelector("dialog[open]")`);
 
@@ -43,6 +53,11 @@ export default async function (openApp) {
   await sees("COM9");
   await shot("two-hubs");
   await click("COM7");
+
+  // The app has a newer version for the hub (D-029 point 19).
+  await sees("There is a newer version for your hub.");
+  await shot("hub-update");
+  await click("Later");
   await closed();
 
   // The hub's switch is off.
@@ -73,6 +88,45 @@ export default async function (openApp) {
   await sees(`Connected to ${name}`);
   await click("Disconnect");
   await sees("Plug the hub into the computer.");
+  // "Later" is for as long as the app is open.
+  await click("Connect");
+  await click("COM7");
+  await closed();
+
+  // Restore hub: here it fails first.
+  await click("Back");
+  await click("Settings");
+  await click("Restore hub");
+  await sees("Restoring the hub…");
+  await until(`document.querySelector("[role=progressbar]").ariaValueNow > 20`);
+  await shot("restoring");
+  app.win.close(); // not now: the hub would be half written
+  await sees("That didn't work. Try again.");
+  await shot("restore-failed");
+  broken = false;
+  // It isn't connected any more, so the app asks which hub.
+  await click("Restore hub");
+  await click("COM9");
+  await sees("Restoring the hub…");
+  await sees("Your hub is ready.");
+  await closed();
+  await shot("restored");
+  assert.deepEqual(written, ["COM7", "COM9"]);
+
+  // The hub and the app don't understand each other: no "Later".
+  hub.onReply = (reply) => (reply.protocol ? { ...reply, protocol: "0.9" } : undefined);
+  await click(await js(`document.querySelector(".pill").innerText.trim()`));
+  await click("Disconnect");
+  await click("Connect");
+  await click("COM7");
+  await sees("The hub needs an update before you can use it with this app.");
+  await shot("hub-must-update");
+  assert.ok(!(await js(`document.body.innerText.includes("Later")`)));
+  hub.onReply = undefined;
+  await click("Update hub");
+  await sees("Updating the hub…");
+  await sees("Your hub is ready.");
+  await closed();
   assert.deepEqual(app.errors, []);
   await app.close();
 }

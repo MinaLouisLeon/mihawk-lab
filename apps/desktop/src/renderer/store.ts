@@ -21,7 +21,7 @@ export interface Question {
 interface App {
   hub: HubState;
   screen: "home" | "settings" | "editor";
-  dialog?: "connect" | "new" | "compiler" | "save" | "hub-newer";
+  dialog?: "connect" | "new" | "compiler" | "save" | "hub-newer" | "hub-older" | "restore";
   question?: Question;
   notice?: Sentence;
   projects?: ProjectEntry[];
@@ -46,13 +46,20 @@ const write = (text: string) => set(({ monitor }) => ({ monitor: (monitor + text
 let live: LiveRun | undefined;
 let yesNo = { yes: "", no: "" };
 
+let waits = false;
+/** The hub's update waits until the app starts again (D-029 point 19). */
+export const later = () => void (waits = true);
+
 export function start(words: Messages["blocks"]): void {
   yesNo = { yes: words.yes, no: words.no };
   window.hub.onState((hub) => {
     const before = get().hub;
     set({ hub });
     if (live && !connected(hub)) live.lost();
-    if (hub.update === "hub-newer" && before.update !== "hub-newer") show("hub-newer");
+    if (hub.update === before.update) return;
+    if (hub.update === "hub-newer") show("hub-newer");
+    // Updates need the cable. Without one, the app only asks when it can't use this hub.
+    if (hub.update === "hub-older" && (hub.status === "needs-update" || (hub.via === "usb" && !waits))) show("hub-older");
   });
   void window.hub.state().then((hub) => set({ hub }));
   window.hub.onEvent((event) => live?.event(event));

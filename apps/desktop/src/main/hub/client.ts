@@ -13,6 +13,7 @@ export interface Timing {
   quietMs: number; // silence that sends the hub back to 115,200
   helloMs: number; // one try of hello
   startMs: number; // all tries together, for example while the hub restarts
+  updateMs: number; // the same, while the hub also updates its Nano
   resetMs: number; // how long the reset wire is held
   askMs: number; // for "Connect?"; the hub counts 30 seconds as no
   reconnectMs: number; // after a lost Bluetooth link (D-028 point 38)
@@ -29,6 +30,7 @@ export const TIMING: Timing = {
   quietMs: 2500,
   helloMs: 700,
   startMs: 7000,
+  updateMs: 30_000,
   resetMs: 100,
   askMs: 35_000,
   reconnectMs: 30_000,

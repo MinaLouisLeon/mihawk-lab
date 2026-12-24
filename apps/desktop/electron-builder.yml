@@ -24,6 +24,9 @@ extraResources:
   # The hub's words for its screens, which the app puts on the card (D-029 point 23)
   - from: ../../firmware/card/system/lang
     to: lang
+  # Writes the hub's firmware, without the compiler pack (D-029 point 9): node scripts/get-esptool.mjs
+  - from: ../../downloaded-sources/esptool/${platform}-${arch}
+    to: esptool
 win:
   target: nsis
 mac:

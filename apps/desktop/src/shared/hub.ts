@@ -138,6 +138,8 @@ export type OpenMessage = (typeof OPEN_MESSAGES)[number];
 export interface HubApi {
   listPorts(): Promise<Result<PortInfo[]>>;
   connect(path: string): Promise<Result<HubState>>;
+  /** Puts the app's own firmware on the hub, then connects: "Restore hub" and hub updates. */
+  writeFirmware(path: string): Promise<Result<HubState>>;
   /** Searches, waits for chooseBluetoothHub, and connects. Call it from a click. */
   connectBluetooth(): Promise<Result<HubState>>;
   chooseBluetoothHub(id: string): Promise<void>;

@@ -299,5 +299,17 @@
     "saved": "Saved. Now choose “Phone” on the hub, and scan the codes with a phone.",
     "busy": "Someone else is driving",
     "tapToConnect": "Tap here to connect again."
+  },
+  "firmware": {
+    "title": "Update your hub",
+    "text": "There is a newer version for your hub.",
+    "update": "Update hub",
+    "later": "Later",
+    "updating": "Updating the hub…",
+    "restore": "Restore hub",
+    "restoreSub": "Puts the Mihawk program back on the hub. USB cable only. No internet needed.",
+    "restoring": "Restoring the hub…",
+    "writing": "Writing to the hub. Don’t unplug the cable.",
+    "ready": "Your hub is ready."
   }
 }

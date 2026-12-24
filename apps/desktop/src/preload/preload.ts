@@ -17,6 +17,7 @@ function on<T>(channel: string) {
 const hub: HubApi = {
   listPorts: () => call("listPorts"),
   connect: (path) => call("connect", path),
+  writeFirmware: (path) => call("writeFirmware", path),
   connectBluetooth: () => call("connectBluetooth"),
   chooseBluetoothHub: (id) => call("chooseBluetoothHub", id),
   onBluetoothHubs: on("bluetoothHubs"),

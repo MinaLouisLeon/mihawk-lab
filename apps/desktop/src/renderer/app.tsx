@@ -3,6 +3,7 @@ import { useTranslations } from "use-intl";
 import { CompilerFiles } from "./compiler";
 import { Connect } from "./connect";
 import { Editor } from "./editor";
+import { HubFirmware } from "./firmware";
 import { Home, NewProject } from "./home";
 import { Button, Dialog } from "./parts";
 import { PhoneEditor } from "./phone";
@@ -22,6 +23,8 @@ export function App() {
       {dialog === "new" && <NewProject />}
       {dialog === "compiler" && <CompilerFiles />}
       {dialog === "save" && <SaveToRobot />}
+      {dialog === "hub-older" && <HubFirmware />}
+      {dialog === "restore" && <HubFirmware restore />}
       {dialog === "hub-newer" && (
         <Dialog title={t("connect.updateApp")}>
           <p>{t("hub.appOld")}</p>

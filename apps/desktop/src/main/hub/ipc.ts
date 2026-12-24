@@ -4,6 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { OPEN_MESSAGES, type ProgramToSave, type RadioResult, type Result } from "../../shared/hub";
 import { errorCode, HubError } from "./errors";
+import { writeFirmware } from "./firmware";
 import { Radio, sortHubs } from "./radio";
 import { HubSession, type SessionOptions } from "./session";
 import type { Settings } from "../settings";
@@ -12,9 +13,15 @@ import { versionIn } from "./version";
 import { openWifi } from "./wifi";
 
 // Firmware images ship inside the app (D-026).
-function image(name: string): string {
-  const images = app.isPackaged ? path.join(process.resourcesPath, "firmware") : path.join(app.getAppPath(), "..", "..", "firmware", "build", "images");
-  return path.join(images, name);
+const images = () => (app.isPackaged ? path.join(process.resourcesPath, "firmware") : path.join(app.getAppPath(), "..", "..", "firmware", "build", "images"));
+const image = (name: string) => path.join(images(), name);
+
+// So does the program that writes them to the hub (D-029 point 9).
+function esptool(): string {
+  const folder = app.isPackaged
+    ? path.join(process.resourcesPath, "esptool")
+    : path.join(app.getAppPath(), "..", "..", "downloaded-sources", "esptool", `${process.platform}-${process.arch}`);
+  return path.join(folder, process.platform === "win32" ? "esptool.exe" : "esptool");
 }
 
 // The hub's words for its screens: en.json and, later, the other languages.
@@ -37,6 +44,7 @@ export function setUpHub(settings: Settings, pretend: Partial<SessionOptions> = 
     pictures: () => readFile(image("card-pictures.bin")).catch(() => null),
     languages,
     firmwareVersion: () => readFile(image("hub-version.json"), "utf8").then(versionIn, () => null),
+    writeFirmware: (port, onProgress) => writeFirmware({ esptool: esptool(), images: images() }, port, onProgress),
     ...pretend,
   });
   const tell = (channel: string, value: unknown) => {
@@ -87,11 +95,13 @@ export function setUpHub(settings: Settings, pretend: Partial<SessionOptions> = 
   };
 
   handle("hub:listPorts", () => session.listPorts());
-  handle("hub:connect", async (wanted: unknown) => {
-    // Only a port that is really there.
+  // Only a port that is really there.
+  const port = async (wanted: unknown): Promise<string> => {
     if (!(await session.listPorts()).some((p) => p.path === wanted)) throw new HubError("port-failed");
-    return session.connect(text(wanted));
-  });
+    return text(wanted);
+  };
+  handle("hub:connect", async (wanted: unknown) => session.connect(await port(wanted)));
+  handle("hub:writeFirmware", async (wanted: unknown) => session.writeFirmware(await port(wanted), (fraction) => tell("hub:progress", fraction)));
   handle("hub:disconnect", () => {
     chooseHub(""); // ends a search
     return session.disconnect();

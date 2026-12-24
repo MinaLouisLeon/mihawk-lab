@@ -23,10 +23,8 @@ export function Connect() {
     setStep(next);
     const result = await job();
     if (!result.ok) return failed(result.error === "cancelled" ? undefined : t(`hub.errors.${result.error}`));
-    const { status, update } = result.value;
-    if (status === "no-answer") return failed(t("hub.errors.no-answer"));
-    if (status === "needs-update" && update !== "hub-newer") return failed(t("hub.errors.needs-update"));
-    if (useApp.getState().dialog === "connect") show(); // "hub-newer" may have taken its place
+    if (result.value.status === "no-answer") return failed(t("hub.errors.no-answer"));
+    if (useApp.getState().dialog === "connect") show(); // a window about an update may have taken its place
   };
   const usb = async () => {
     const found = await window.hub.listPorts();

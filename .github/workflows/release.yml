@@ -99,7 +99,7 @@ jobs:
         working-directory: apps/desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: node scripts/check-firmware.mjs && pnpm exec electron-builder ${{ matrix.args }} --publish never
+        run: node scripts/check-firmware.mjs && node scripts/get-esptool.mjs --platform ${{ matrix.platform }} && pnpm exec electron-builder ${{ matrix.args }} --publish never
 
       - uses: actions/upload-artifact@v4
         with:

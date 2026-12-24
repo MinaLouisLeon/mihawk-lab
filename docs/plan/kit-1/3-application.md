@@ -120,7 +120,10 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] Updates by manual download: the app shows that a new version exists, and the teacher downloads it from GitHub Releases.
 - [ ] The app offers hub firmware updates over USB; the hub then updates the Nano by itself (D-028).
   - The app compares versions. If the hub is newer, it asks to update the app (D-029 point 10). The hub needs a real version number for this; today it is 0.0.0.
+  - Built: "Update your hub" with "Later" (until the app starts again), unless the two no longer understand each other (D-029 point 19). The app also needs its firmware's version, in `hub-version.json` next to the images.
+  - Tested with the real esptool and a pretend ESP32-S3. Left: a real hub, and its Nano update after that.
 - [ ] A "Restore hub" button puts the Launcher back on the hub (D-028). It works without the compiler pack and without internet: esptool ships inside the app (D-029 point 9).
+  - Built, in Settings. It keeps the program, the hub's settings and the card. Left: try it on a real hub.
 
 ## 9. Faces and melodies (D-018)
 

@@ -21,6 +21,7 @@ export interface SessionOptions {
   pictures(): Promise<Uint8Array | null>; // the app's copy of card-pictures.bin
   languages?(): Promise<Record<string, Uint8Array>>; // the app's copies of the hub's words, by language
   firmwareVersion(): Promise<string | null>; // of the app's hub firmware, from hub-version.json
+  writeFirmware?(port: string, onProgress?: (fraction: number) => void): Promise<void>;
   timing?: Partial<Timing>;
   sleep?: (ms: number) => Promise<unknown>;
 }
@@ -69,6 +70,8 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   private speed = SLOW;
   private switching: Promise<unknown> = Promise.resolve();
   private jobs: Promise<unknown> = Promise.resolve();
+  /** The app must not close now: the hub would be left half written. */
+  writing = false;
   private saving = new Set<AbortController>();
   private timing: Timing;
   private sleep: (ms: number) => Promise<unknown>;
@@ -98,15 +101,35 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   /** Opens the port without restarting the hub, so a running program goes on. */
   connect(path: string): Promise<HubState> {
     this.stopTrying();
+    return this.job(() => this.connectUsb(path));
+  }
+
+  private async connectUsb(path: string, waitMs?: number): Promise<HubState> {
+    await this.end();
+    const usb = await this.options.open(path);
+    this.usb = usb;
+    this.speed = SLOW;
+    this.attach("usb", framed(usb), path, () => usb.close());
+    await this.greet(waitMs);
+    await this.checkPicturesAfterHello();
+    return this.state();
+  }
+
+  /** Puts the app's own firmware on the hub, then connects to it: "Restore hub" and hub updates. */
+  writeFirmware(path: string, onProgress?: (fraction: number) => void): Promise<HubState> {
+    this.cancelSave();
+    this.stopTrying();
     return this.job(async () => {
-      await this.end();
-      const usb = await this.options.open(path);
-      this.usb = usb;
-      this.speed = SLOW;
-      this.attach("usb", framed(usb), path, () => usb.close());
-      await this.greet();
-      await this.checkPicturesAfterHello();
-      return this.state();
+      await this.end(); // esptool needs the port
+      if (!this.options.writeFirmware) throw new HubError("failed");
+      this.writing = true;
+      try {
+        await this.options.writeFirmware(path, onProgress);
+      } finally {
+        this.writing = false;
+      }
+      // First the hub updates its Nano, and answers after that (D-028).
+      return this.connectUsb(path, this.timing.updateMs);
     });
   }
 
@@ -380,9 +403,9 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   }
 
   // Tries hello until the hub answers: it may be starting.
-  private async greet(): Promise<boolean> {
+  private async greet(waitMs = this.timing.startMs): Promise<boolean> {
     const client = this.open();
-    const until = Date.now() + this.timing.startMs;
+    const until = Date.now() + waitMs;
     const key = this.via === "bluetooth" ? this.options.keys?.key(this.path!) : undefined;
     do {
       try {

@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json --noEmit",
     "start": "electron .",
     "test": "pnpm build && node test/run.mjs",
-    "dist": "node scripts/check-firmware.mjs && pnpm build && electron-builder --publish never"
+    "dist": "node scripts/check-firmware.mjs && node scripts/get-esptool.mjs && pnpm build && electron-builder --publish never"
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",

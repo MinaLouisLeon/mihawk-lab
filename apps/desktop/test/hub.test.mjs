@@ -99,6 +99,34 @@ test("the hub's firmware against the app's copy", async () => {
   }
 });
 
+test("new firmware: the port is free meanwhile, and the app connects again", async () => {
+  const { hub, session, seen } = await start({ firmware: "0.1.0" });
+  assert.equal(session.state().update, "hub-older");
+  let closed = false;
+  const link = await hub.open();
+  session.options.open = async () => ({ ...link, close: async () => void (closed = true) });
+  await session.connect("USB");
+  const parts = [];
+  session.options.writeFirmware = async (port, onProgress) => {
+    assert.deepEqual([port, closed, session.state().status, session.writing], ["USB", true, "closed", true]);
+    onProgress(0.5);
+    session.options.firmwareVersion = async () => "0.0.0"; // the hub's own version now
+    // The new firmware starts, and works on its Nano before it answers.
+    let silent = 3;
+    hub.onSend = (message) => (message.do === "hello" && silent-- > 0 ? "drop" : undefined);
+  };
+  const state = await session.writeFirmware("USB", (part) => parts.push(part));
+  assert.deepEqual([state.status, state.update, session.writing], ["connected", "same", false]);
+  assert.deepEqual(parts, [0.5]);
+  // It fails: the hub isn't connected, and Restore hub can be pressed again.
+  session.options.writeFirmware = async () => {
+    throw Object.assign(new Error(), { code: "x" });
+  };
+  await assert.rejects(session.writeFirmware("USB"));
+  assert.deepEqual([session.state().status, session.writing], ["closed", false]);
+  assert.ok(seen.states.length);
+});
+
 test("one controller: a phone that drives makes hello busy", async () => {
   const { hub, session } = await start({ connect: false });
   await hub.cmd('phone 0 {"do":"hello","id":1,"app":"Phone","protocol":"1.0"}');
