@@ -17,6 +17,7 @@ courses/
 
 # Firmware build output
 firmware/**/build/
+firmware/hub/nano_image.h
 
 # Secrets
 .env
@@ -26,3 +27,7 @@ firmware/**/build/
 # OS and editor files
 .DS_Store
 Thumbs.db
+
+# KiCad local files
+*.kicad_prl
+*-backups/

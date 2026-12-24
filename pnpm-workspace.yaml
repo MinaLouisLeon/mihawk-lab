@@ -3,5 +3,6 @@ packages:
   - "packages/*"
 
 allowBuilds:
+  "@serialport/bindings-cpp": false # ships ready-built
   electron: true
   electron-winstaller: false

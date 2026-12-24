@@ -43,7 +43,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 - Keep a licence register for every third-party tool, library, font, image and model we adopt. Each entry has the name, licence, link and whether commercial use is allowed. Start it with the software decisions (D-002).
 - Every tool we distribute, inside the app or in the compiler pack, must have a licence that allows redistribution. GPL tools need their source offered (D-014, D-026).
 - The desktop app never depends on tools installed on the user's machine. Everything ships inside it, except the compiler files: the app downloads the compiler pack, or installs it from a file, on first use (D-014, D-026).
-- English first, ready for RTL languages. There is no hard-coded user-facing text: everything goes through the localization files. Code stays in English (D-016).
+- English first, ready for RTL languages. Version 1 is in English only (D-029 point 25). There is no hard-coded user-facing text: everything goes through the localization files. Code stays in English (D-016).
 - Personal data rules for the whole platform (D-021):
   - no personal data collected by default;
   - no accounts for learners;
@@ -57,8 +57,15 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 ## Owner items (decided by the owner, not by the plan)
 
 - [ ] Licences for software, hardware and courses, before the first public release (D-002).
-- [ ] The external 2-slot USB Li-ion charger model (D-009).
+- [ ] The external 2-slot USB Li-ion charger model (D-009). The owner chooses the model when making the contract with the kit provider (2026-12-24).
 - [ ] Prices and the bill of materials (D-010).
+- [x] Which QR code library the hub uses: the one inside the ESP32 tools (D-028).
+- [x] The two message lists in `docs/protocol/` (D-028).
+- [x] The program icons a learner can choose from: ten, one per Kit 1 robot (D-028).
+- [x] The hub's message for a broken program file (D-028).
+- [x] The longest program name: 24 letters (D-028).
+- [x] The Nano's board setting and bootloader (D-006).
+- [x] Which signal carries the HC-SR04's trigger and echo (D-006).
 - [ ] Kit 3 mechanics and structure, after advice from the 3D printing and mechanical team (D-020).
 - [ ] Company site changes before launch (D-014):
   - a `beforeFiles` rewrite in `next.config.ts` for `/:locale/lab/...`;
@@ -84,8 +91,21 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 | Item | Decision | Checked in |
 |---|---|---|
 | Screen SPI clock over the face cable | D-022 | `kit-1/1-hardware.md` |
+| Face power switch: screen current, voltage loss and delay | D-022 | `kit-1/1-hardware.md` |
+| Buzzer: clear notes and loud enough | D-018 | `kit-1/1-hardware.md` |
+| Button caps stay on when pulled | D-018 | `kit-1/1-hardware.md` |
+| microSD card and screen together on the shared SPI bus; card reachable | D-021 | `kit-1/1-hardware.md` |
+| Level converter has 4 two-way channels | D-006 | `kit-1/1-hardware.md` |
+| 5 V logic supply: steady at 6.4 V input, and total current | D-009 | `kit-1/1-hardware.md` |
+| USB back-feed diode: ESP32 board current and voltage | D-009 | `kit-1/1-hardware.md` |
+| Long pins between boards 2 and 3 reach across the gap | D-022 | `kit-1/1-hardware.md` |
+| Hub power check: leakage with USB on and the hub off, and ESP32-S3 pin 6 reading | D-009 | `kit-1/1-hardware.md` |
+| Servo supply: 5 V at 3 A with 6.4 V input, and heat | D-009 | `kit-1/1-hardware.md` |
+| Fuse and on/off switch: battery current and heat at full load | D-009 | `kit-1/1-hardware.md` |
+| Nano update from the ESP32: reliable, and safe voltage on pin 16 | D-006 | `kit-1/1-hardware.md` |
+| Reversed cells: one, then both, on a current-limited supply | D-009 | `kit-1/1-hardware.md` |
 | Slot load time (about 5–15 s) | D-014 | `kit-1/2-firmware.md` |
-| LovyanGFX licence | D-014 | `kit-1/2-firmware.md` |
+| LovyanGFX licence (code checked 2026-12-24; fonts still to check) | D-014 | `kit-1/2-firmware.md` |
 | Pre-compiled hub core: first upload compiles in seconds | D-014 | `kit-1/3-application.md` |
 | Supabase free-tier limits and pausing | D-014 | `kit-1/4-courses.md` |
 | Egypt's Personal Data Protection Law requirements | D-021 | `kit-1/4-courses.md` |

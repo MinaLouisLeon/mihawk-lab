@@ -36,7 +36,7 @@ Principles (D-021):
 - **Kit 4 power board** (our own, D-021):
   - [ ] battery input, fuse and switch;
   - [ ] 5 V outputs for the pump, fan, relay and LED ring;
-  - [ ] a Grove socket that joins its ground to the hub's and passes the control signals from a sensor port.
+  - [ ] a JST XH 4-pin socket (D-006) that joins its ground to the hub's and passes the control signals from a sensor port.
   - [ ] **Not decided yet:** the battery type. The owner decides when Kit 4 work starts. Kit 4 can't assume Kit 2's 9 V battery or MB102.
 - **Displays and storage:**
   - [ ] A DS3231 real-time clock module (I²C, coin-cell backup), so data logs have the correct time without internet. Its address is 0x68; the hub's MPU6050 is at 0x69.

@@ -38,7 +38,7 @@ The lesson structure, writing, screenshots and website delivery are the same as 
 
 Projects 14, 15, 16 and 18 depend on the deferred mechanics point and may change with it (D-020).
 
-Lesson link: the hub's socketed helper chip is the same ATmega328P as the Uno's (D-020).
+Lesson link: the hub's plug-in helper board (Arduino Nano) uses the same ATmega328P as the Uno (D-020, D-006).
 
 Soldering may be an optional, supervised lesson, using a school's or parent's equipment (D-020).
 

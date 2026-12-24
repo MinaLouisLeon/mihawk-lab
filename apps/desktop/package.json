@@ -6,16 +6,26 @@
   "description": "Mihawk Lab desktop app",
   "main": "dist/main/main.js",
   "scripts": {
-    "build": "tsc -p tsconfig.main.json && vite build",
+    "build": "tsc -p tsconfig.main.json && node scripts/pack-version.mjs && vite build",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json --noEmit",
     "start": "electron .",
-    "dist": "node scripts/check-firmware.mjs && pnpm build && electron-builder --publish never"
+    "test": "pnpm build && node test/run.mjs",
+    "dist": "node scripts/check-firmware.mjs && node scripts/get-esptool.mjs && pnpm build && electron-builder --publish never"
   },
   "dependencies": {
+    "@dnd-kit/core": "6.3.1",
+    "@fontsource/cairo": "5.3.1",
+    "@fontsource/manrope": "5.3.2",
+    "@mihawk/blocks": "workspace:*",
     "@mihawk/i18n": "workspace:*",
     "@mihawk/ui": "workspace:*",
+    "blockly": "13.5.1",
+    "fflate": "0.8.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "serialport": "^13.0.0",
+    "use-intl": "^4.16.2",
+    "zustand": "5.1.1"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

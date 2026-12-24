@@ -1,0 +1,6 @@
+(footprint "Wire_Pad_Small" (version 20241229) (generator "mihawk") (layer "F.Cu") (descr "Solder pad for one signal wire") (attr through_hole)
+(property "Reference" "REF**" (at 0 -1.9 0) (layer "F.SilkS") (hide yes) (uuid "e8a441c9-7a3a-5e8d-831c-9895d95ef31b") (effects (font (size 0.7 0.7) (thickness 0.12))))
+(property "Value" "Wire_Pad_Small" (at 0 1.9 0) (layer "F.Fab") (hide yes) (uuid "4b56b70d-06bd-5db8-965b-49458a162cc8") (effects (font (size 0.7 0.7) (thickness 0.12))))
+(fp_rect (start -1.27 -1.27) (end 1.27 1.27) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "f85cc40c-fafa-5f61-81cb-312250ba1633"))
+(pad "1" thru_hole circle (at 0 0) (size 2.2 2.2) (drill 1.1) (layers "*.Cu" "*.Mask") (uuid "5144a122-3635-5997-acfe-8d5f05594488"))
+)

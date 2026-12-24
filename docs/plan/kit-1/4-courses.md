@@ -7,12 +7,12 @@ All 10 robots are built on the same chassis. Each works in Picture mode (ages 6â
 1. **Hello Robot:** hub only; faces, sounds, button games.
 2. **Driver car:** drive shapes with gyro turns.
 3. **Obstacle avoider:** ultrasonic sensor.
-4. **Line follower:** 2-channel line follower.
+4. **Line follower:** one line sensor; the robot follows the edge of the line (D-018, 2026-12-23).
 5. **Robot pet:** servo head, ultrasonic sensor, MPU6050 pick-up and shake, face reactions.
 6. **Radar scanner:** a servo sweeps the ultrasonic sensor, with a radar on the screen.
 7. **Gripper bot:** 2 servos, for the claw and the lift.
 8. **Dancing robot:** servos, motors, buzzer and screen, synced to music.
-9. **Phone remote car:** web creator mode.
+9. **Phone remote car:** web creator mode. The lesson says to tap "Stay connected" when the phone says there is no internet (D-028 point 53).
 10. **Final challenge:** robot sumo or rescue.
 
 A getting-started note explains how to install the app and allow it past the Windows and macOS warnings, because the installers are not signed at first (D-025).
@@ -67,7 +67,7 @@ The first target is classroom, teacher-led teaching. Kit sharing, session length
 ## 5. Writing and screenshots (D-014 stack 10, D-024)
 
 - [ ] Lessons live in the git-ignored `courses/kit-1/` folder, one folder per lesson (D-025). They are written once in MDX, in English first and RTL-ready (D-016).
-- [ ] Each lesson folder holds `index.mdx` (the 10 class sections and the teacher notes), `starter.mihawk`, `solution.mihawk`, `media/` and `screenshots/` (D-025).
+- [ ] Each lesson folder holds `index.mdx` (the 10 class sections and the teacher notes), `starter.mihawkLab`, `solution.mihawkLab`, `media/` and `screenshots/` (D-025).
 - [ ] `courses/kit-1/` also holds `curriculum-map.mdx`, `rubric.mdx`, the certificate and `competitions/` (D-025).
 - [ ] Screenshots are captured with Playwright on the owner's machine, from the Windows build of the app. They are never made in CI (D-025, D-014).
 - [ ] The Kit 1 UI should be stable before its lessons are written (D-024).

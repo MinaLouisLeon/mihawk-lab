@@ -1,9 +1,9 @@
 {
   "$comment": "Exact versions and SHA-256 checksums of the compiler files (D-014, D-025, D-026). They are not in the installer: they go into a compiler pack that the app downloads from GitHub Releases or installs from a file. Change versions only with `pnpm bundle:check --switch <name>`, after the owner confirms.",
   "pack": {
-    "version": "1",
+    "version": "2",
     "$comment": "Raise this whenever anything below changes. The app keeps one folder per pack version.",
-    "releaseTag": "compiler-v1"
+    "releaseTag": "compiler-v2"
   },
   "tools": {
     "arduino-cli": {
@@ -54,7 +54,7 @@
     }
   },
   "cores": {
-    "$comment": "Installed by the bundled arduino-cli, which checks each archive against the checksum in the board index. esptool and avrdude come with these cores at the versions the cores pin. Only the tools listed in keep stay in the pack: the classic ESP32 (hub, ESP32-CAM) and the ATmega328P (D-026).",
+    "$comment": "Installed by the bundled arduino-cli, which checks each archive against the checksum in the board index. esptool and avrdude come with these cores at the versions the cores pin. Only the tools listed in keep stay in the pack: the ESP32-S3 (hub), the classic ESP32 (ESP32-CAM) and the ATmega328P (D-026).",
     "additionalUrls": [
       "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
     ],
@@ -78,13 +78,30 @@
       "esp32": [
         "esp-x32",
         "esp32-libs",
+        "esp32s3-libs",
         "esptool_py",
         "mklittlefs",
         "mkspiffs"
       ],
       "arduino": "*",
       "builtin": "*"
-    }
+    },
+    "remove": {
+      "$comment": "Files taken out of the kept tools, because their paths are too long for Windows (D-026). None of our builds use them: the header files of Matter, and one mbedtls header with a very long name. Matter's library file stays, because the ESP32 tools always name it when they build. `*` stands for any part of one name.",
+      "esp32": [
+        "*-libs/*/include/esp_matter*",
+        "*-libs/*/include/espressif__esp_matter",
+        "*-libs/*/include/esp-idf/espressif__esp_matter",
+        "*-libs/*/include/mbedtls/mbedtls/tf-psa-crypto/drivers/everest/include/tf-psa-crypto/private/everest/kremlib/FStar_UInt64_*"
+      ]
+    },
+    "longestPath": 180
+  },
+  "libraries": {
+    "$comment": "Arduino libraries used by our hub firmware (D-014 stack 9). They ship inside the app with our own libraries, not in the compiler pack (D-026), so they don't change the pack version. Installed by arduino-cli, which checks each archive against the Arduino library index.",
+    "LovyanGFX": { "version": "1.3.2", "licence": "BSD-2-Clause", "source": "https://github.com/lovyan03/LovyanGFX" },
+    "lvgl": { "version": "9.6.1", "licence": "MIT", "source": "https://github.com/lvgl/lvgl" },
+    "NimBLE-Arduino": { "version": "2.6.1", "licence": "Apache-2.0", "source": "https://github.com/h2zero/NimBLE-Arduino" }
   },
   "insideApp": {
     "$comment": "Pinned here (D-025) but shipped inside the app, never downloaded by it (D-026).",

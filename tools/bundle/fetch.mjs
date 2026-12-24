@@ -2,8 +2,10 @@
 // Builds the compiler files for one platform (D-014, D-025, D-026):
 //   1. downloads arduino-cli and clangd and checks their SHA-256 checksums;
 //   2. installs the pinned ESP32 and AVR cores with that arduino-cli;
-//   3. removes the parts for chips we do not use (versions.json: cores.keep);
-//   4. with --pack, packs the result into one file for a GitHub Release.
+//   3. removes the parts for chips we do not use and the files whose paths are too long
+//      for Windows (versions.json: cores.keep and cores.remove);
+//   4. installs the pinned Arduino libraries of our firmware (not part of the pack);
+//   5. with --pack, packs the result into one file for a GitHub Release.
 //
 // Everything goes into downloaded-sources/ (git-ignored). Downloads are kept there
 // and reused, so nothing is downloaded again until versions.json changes.
@@ -12,7 +14,7 @@
 
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -117,6 +119,23 @@ function installCores() {
   }
 }
 
+/** Our firmware's Arduino libraries, at the pinned versions. They are not part of the pack (D-026). */
+function installLibraries() {
+  const exe = join(outDir, "arduino-cli", platform.startsWith("win32") ? "arduino-cli.exe" : "arduino-cli");
+  const config = join(sources, `arduino-cli-${platform}.yaml`);
+  const wanted = Object.entries(versions.libraries).filter(([name]) => !name.startsWith("$"));
+  const missing = wanted.filter(([name, { version }]) => {
+    const info = join(sources, "arduino-user", "libraries", name, "library.properties");
+    return !existsSync(info) || !readFileSync(info, "utf8").split(/\r?\n/).includes(`version=${version}`);
+  });
+  if (missing.length) {
+    const cli = (...args) => execFileSync(exe, ["--config-file", config, "lib", ...args], { stdio: "inherit" });
+    cli("update-index");
+    cli("install", "--no-deps", ...missing.map(([name, { version }]) => `${name}@${version}`));
+  }
+  console.log(`Arduino libraries: ${wanted.map(([name, { version }]) => `${name} ${version}`).join(", ")}`);
+}
+
 /** Removes every core tool that is not on the keep list (D-026: only the chips our boards use). */
 function prune() {
   const packages = join(outDir, "arduino-data", "packages");
@@ -130,6 +149,36 @@ function prune() {
         console.log(`  removed ${vendor}/${tool} (not used by our boards)`);
       }
     }
+  }
+}
+
+/** The files and folders below `folder` that match a path in which `*` stands for any part of one name. */
+function matching(folder, pattern) {
+  const [first, ...rest] = pattern.split("/");
+  const name = new RegExp(`^${first.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`);
+  const found = (existsSync(folder) ? readdirSync(folder) : []).filter((n) => name.test(n)).map((n) => join(folder, n));
+  return rest.length ? found.flatMap((f) => (statSync(f).isDirectory() ? matching(f, rest.join("/")) : [])) : found;
+}
+
+/** Removes the files we do not use whose paths are too long for Windows (D-026). */
+function removeLongPaths() {
+  for (const [vendor, patterns] of Object.entries(versions.cores.remove)) {
+    if (vendor.startsWith("$")) continue;
+    const toolsDir = join(outDir, "arduino-data", "packages", vendor, "tools");
+    for (const pattern of patterns) {
+      const found = matching(toolsDir, pattern);
+      for (const f of found) rmSync(f, { recursive: true, force: true });
+      console.log(`  removed ${found.length} × ${vendor}/${pattern}`);
+    }
+  }
+}
+
+/** Stops when a path is too long: with the app's folder in front, Windows could not write the file (D-026). */
+function checkLongestPath() {
+  const longest = readdirSync(outDir, { recursive: true }).reduce((a, b) => (b.length > a.length ? b : a), "");
+  console.log(`Longest path inside: ${longest.length} letters`);
+  if (longest.length > versions.cores.longestPath) {
+    throw new Error(`A path has ${longest.length} letters; at most ${versions.cores.longestPath} are allowed:\n  ${longest}`);
   }
 }
 
@@ -157,6 +206,8 @@ async function main() {
     await installTools();
     installCores();
     prune();
+    removeLongPaths();
+    checkLongestPath();
     writeFileSync(
       stamp,
       JSON.stringify(
@@ -177,6 +228,7 @@ async function main() {
     );
   }
 
+  installLibraries();
   if (makePack) await pack();
   console.log("Done.");
 }

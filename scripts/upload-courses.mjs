@@ -23,7 +23,7 @@ const contentTypes = {
   ".mdx": "text/markdown",
   ".md": "text/markdown",
   ".json": "application/json",
-  ".mihawk": "application/octet-stream",
+  ".mihawklab": "application/octet-stream", // .mihawkLab: endings are compared in small letters
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",

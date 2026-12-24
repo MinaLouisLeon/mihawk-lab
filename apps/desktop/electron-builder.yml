@@ -4,6 +4,8 @@ appId: com.mihawksolutions.lab
 productName: Mihawk Lab
 directories:
   output: out
+# serialport ships ready-built files, so nothing is compiled while packing.
+npmRebuild: false
 files:
   - dist/**
   - package.json
@@ -16,6 +18,15 @@ extraResources:
     to: libraries
   - from: ../../firmware/build/images
     to: firmware
+  # The ready-made hub library for learners' programs: pnpm firmware:build --ready
+  - from: ../../firmware/build/ready
+    to: ready
+  # The hub's words for its screens, which the app puts on the card (D-029 point 23)
+  - from: ../../firmware/card/system/lang
+    to: lang
+  # Writes the hub's firmware, without the compiler pack (D-029 point 9): node scripts/get-esptool.mjs
+  - from: ../../downloaded-sources/esptool/${platform}-${arch}
+    to: esptool
 win:
   target: nsis
 mac:

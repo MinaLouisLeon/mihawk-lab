@@ -1,8 +1,8 @@
 {
-  "$comment": "Board for each firmware image, used by the release workflow. The exact ATmega328P board settings (clock, bootloader) are not decided yet; arduino:avr:uno is a stand-in for the stub.",
+  "$comment": "Board for each firmware image, used by the release workflow. The Nano is built first, because its image goes inside the hub firmware. It has no bootloader (D-006).",
   "images": [
-    { "name": "hub", "sketch": "firmware/hub", "fqbn": "esp32:esp32:esp32" },
-    { "name": "atmega", "sketch": "firmware/atmega", "fqbn": "arduino:avr:uno" },
+    { "name": "atmega", "sketch": "firmware/atmega", "fqbn": "arduino:avr:nano" },
+    { "name": "hub", "sketch": "firmware/hub", "fqbn": "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB" },
     { "name": "camera", "sketch": "firmware/camera", "fqbn": "esp32:esp32:esp32cam" }
   ]
 }

@@ -9,7 +9,7 @@ This step builds on the Kit 1 hub and ATmega firmware.
 
 ## 2. Kit 2 parts through the sensor ports (D-006, D-019)
 
-- [ ] Hub-controlled circuits connect through the 2 Grove breakouts on the sensor ports, which are run by the ATmega.
+- [ ] Hub-controlled circuits connect through the 2 breakout boards on the sensor ports, which are run by the ATmega.
 - [ ] Port features used by Kit 2 (D-006):
   - analog or digital on signal 1 of ports 1–4;
   - digital with PWM on signal 2;

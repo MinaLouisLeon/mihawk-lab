@@ -1,0 +1,2 @@
+#VRML V2.0 utf8
+Transform { translation 0.0000 0.0000 0.0000  children [ Shape { appearance Appearance { material Material { diffuseColor 0.09 0.09 0.10 specularColor .4 .4 .4 shininess 0.25 ambientIntensity .3 } } geometry IndexedFaceSet { coord Coordinate { point [ -1.2700 -1.2700 0.0000, 1.2700 -1.2700 0.0000, -1.2700 1.2700 0.0000, 1.2700 1.2700 0.0000, -1.2700 -1.2700 2.5000, 1.2700 -1.2700 2.5000, -1.2700 1.2700 2.5000, 1.2700 1.2700 2.5000 ] } coordIndex [ 0,2,3,1,-1, 4,5,7,6,-1, 0,1,5,4,-1, 2,6,7,3,-1, 0,4,6,2,-1, 1,3,7,5,-1 ] solid TRUE } } ] }

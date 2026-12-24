@@ -8,6 +8,7 @@ These rules apply in every session. The owner sets them; follow them exactly.
 - Discuss one point at a time. The owner decides; Claude never decides for the owner.
 - **Every new decision** is recorded in `docs/DECISIONS.md` first, then the plan files are updated to match in the same piece of work.
 - **Don't invent anything.** If something is needed that the decisions don't cover, or any issue is found or met while working, stop and ask the owner. Write the answer into `docs/DECISIONS.md`, then into the plan. Until then, mark it **Not decided yet** in the plan.
+- **Parts in Chrome.** Whenever part options are offered to the owner, open each option's store page in the owner's Chrome browser (one tab each) and list the same links in the answer, so the owner can see them.
 
 ## Before each implementation phase
 

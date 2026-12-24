@@ -1,32 +1,5 @@
-import { app, BrowserWindow } from "electron";
-import path from "node:path";
+import { app } from "electron";
+import { startApp } from "./app";
 
-function createWindow(): void {
-  const win = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  });
-
-  const devServer = process.env.VITE_DEV_SERVER_URL;
-  if (devServer) {
-    void win.loadURL(devServer);
-  } else {
-    void win.loadFile(path.join(__dirname, "..", "renderer", "index.html"));
-  }
-}
-
-app.whenReady().then(() => {
-  createWindow();
-  app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
-  });
-});
-
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") app.quit();
-});
+// --lang=ar shows the Arabic draft, to check the mirrored screens.
+void startApp({ query: app.commandLine.getSwitchValue("lang") === "ar" ? { lang: "ar" } : undefined });

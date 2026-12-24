@@ -36,8 +36,8 @@ mihawk-lab/                       public monorepo (pnpm workspaces + Turborepo, 
     kit-1/ … kit-4/
       NN-lesson-name/
         index.mdx                 10 class sections + teacher notes (D-015)
-        starter.mihawk
-        solution.mihawk
+        starter.mihawkLab
+        solution.mihawkLab
         media/
         screenshots/              made on the owner's machine (D-025)
       curriculum-map.mdx
