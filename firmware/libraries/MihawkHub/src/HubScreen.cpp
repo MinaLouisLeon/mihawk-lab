@@ -10,7 +10,7 @@
 namespace Mihawk {
 
 static const int SIZE = 240;
-static const int LINES = 24;  // LVGL draws the screen in pieces of this height, because there is no PSRAM
+static const int LINES = 24;  // LVGL draws the screen in pieces of this height, from the fast inside memory
 static const uint32_t STEADY_MS = 100;  // a plug that is still moving doesn't count
 
 // GC9A01, 240 x 240. The speed is a start value, to test on the samples: these are not the ESP32's
@@ -23,7 +23,7 @@ class RoundScreen : public lgfx::LGFX_Device {
  public:
   RoundScreen() {
     auto b = bus.config();
-    b.spi_host = SPI3_HOST;  // the same one as Arduino's SPI, so the driver shares it with the card
+    b.spi_host = SPI2_HOST;  // the same one as Arduino's SPI, so the driver shares it with the card
     b.freq_write = 40000000;
     b.pin_sclk = HubPins::SPI_SCK;
     b.pin_mosi = HubPins::SPI_MOSI;

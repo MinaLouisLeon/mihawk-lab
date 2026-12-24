@@ -21,7 +21,7 @@ test("the hub's file chooses the second space, and marks the Launcher as good", 
   assert.equal(file.readUInt32LE(24), 2);
 });
 
-test("the flash layout: programs where the Arduino IDE writes, everything inside 4 MB, no overlaps", () => {
+test("the flash layout: programs where the Arduino IDE writes, everything inside 16 MB, no overlaps", () => {
   const rows = readFileSync(resolve(import.meta.dirname, "../hub/partitions.csv"), "utf8")
     .split(/\r?\n/).filter((l) => l && !l.startsWith("#")).map((l) => l.split(",").map((c) => c.trim()));
   const parts = Object.fromEntries(rows.map(([name, , , at, size]) => [name, { at: Number(at), size: Number(size) }]));
@@ -32,5 +32,5 @@ test("the flash layout: programs where the Arduino IDE writes, everything inside
     assert.ok(at >= end);
     end = at + size;
   }
-  assert.ok(end <= 4 * 1024 * 1024);
+  assert.ok(end <= 16 * 1024 * 1024);
 });

@@ -32,6 +32,8 @@ enum Text {
   TEXT_OPEN_PAGE,
   TEXT_CHOOSE_PAGE,  // these two are on the phone
   TEXT_NO_PAGES,
+  TEXT_MOTION_SENSOR,
+  TEXT_CANT_TURN,
   TEXT_COUNT
 };
 

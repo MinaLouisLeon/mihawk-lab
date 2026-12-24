@@ -1,13 +1,13 @@
 // Mihawk hub firmware: the Launcher and system services (D-025).
 // So far: choosing and starting programs, the hub power check, the battery, the link to the Nano,
 // the Nano's updates, live mode over USB, Bluetooth and Wi-Fi, and saving programs to the card.
-#include <BatteryGauge.h>
+#include <HubBattery.h>
 #include <HubButtons.h>
 #include <HubNano.h>
 #include <HubPins.h>
 #include <HubScreen.h>
 #include <HubSleep.h>
-#include <Mihawk.h>
+#include <HubVersion.h>
 #include <lvgl.h>
 #include "card.h"
 #include "card_files.h"
@@ -20,12 +20,8 @@
 
 using namespace Mihawk;
 
-static const uint32_t BATTERY_EVERY_MS = 1000;
-static const uint32_t EMPTY_SHOWN_MS = 10000;  // then the hub sleeps and beeps (start value)
-
 static Launcher launcher(card, showPhoneScreen);
-static BatteryGauge battery;
-static uint16_t cell1, cell2;  // mV, 0 = not measured yet
+static HubBattery battery;
 
 static void showProgress(int percent) {
   MihawkScreens::progress(percent);
@@ -40,33 +36,6 @@ static void run(int i) {
   liveProgramFailed();
   launcher.programBroken();  // startProgram() only comes back when the file is broken
   launcher.drawAgain();
-}
-
-static void readBattery(bool hubOn) {
-  static uint32_t last = 0;
-  if (!hubOn) {
-    battery.hubSwitchedOff();
-    cell1 = cell2 = 0;
-  }
-  if (nanoKeeper.state() != MihawkPort::NanoKeeper::READY || millis() - last < BATTERY_EVERY_MS) return;
-  last = millis();
-  if (nanoLink.battery(cell1, cell2) == MihawkPort::OK) battery.add(cell1, cell2);
-}
-
-static void sleepWhenEmpty() {
-  static uint32_t since = 0;
-  if (battery.state() != BATTERY_EMPTY) {
-    since = 0;
-    return;
-  }
-  if (!since) {
-    since = millis();
-    nanoLink.stop();
-  }
-  if (millis() - since < EMPTY_SHOWN_MS) return;
-  nanoLink.sleep();
-  screenDark();
-  beepAndSleep();
 }
 
 static void reportNano() {
@@ -98,9 +67,8 @@ void loop() {
   const bool hubOn = hubSwitchedOn();
   nanoLoop();
   reportNano();
-  readBattery(hubOn);
-  sleepWhenEmpty();
-  if (battery.state() == BATTERY_EMPTY) filesCancel();
+  battery.loop(hubOn);
+  if (battery.gauge.state() == BATTERY_EMPTY) filesCancel();
   if (card.loop(hubOn)) {
     if (card.in()) launcher.programsChanged(card.find(lastProgram()));
     launcher.drawAgain();  // with or without pictures
@@ -115,8 +83,8 @@ void loop() {
   if (did.start && card.find(did.start) >= 0) run(card.find(did.start));
 
   const Button pressed = buttonPressed();
-  liveLoop(hubOn, card.in(), battery, cell1, cell2);
-  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), liveAsks(), liveApp(), liveScene(),
+  liveLoop(hubOn, card.in(), battery.gauge, battery.cell1, battery.cell2);
+  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.gauge.state(), battery.gauge.percent(), liveAsks(), liveApp(), liveScene(),
                  card.bad(), filesSaving(), filesIcon(), filesPercent(),
                  wifiOn(), wifiJoined()};
   const Do todo = launcher.loop(facts, pressed, millis());
@@ -127,7 +95,7 @@ void loop() {
   if (todo == Do::START_PROGRAM) run(launcher.selected());
   if (todo == Do::ALLOW || todo == Do::REFUSE) liveAnswer(todo == Do::ALLOW);
   if (todo == Do::WIFI_ON) liveWifi(true);
-  if (wifiOn() && (todo == Do::WIFI_OFF || !hubOn || battery.state() == BATTERY_EMPTY)) liveWifi(false);
+  if (wifiOn() && (todo == Do::WIFI_OFF || !hubOn || battery.gauge.state() == BATTERY_EMPTY)) liveWifi(false);
   if (liveNewPassword()) {
     if (wifiOn()) {  // everyone joins again, with the new one
       liveWifi(false);

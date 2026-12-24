@@ -42,24 +42,33 @@ function compiler(include) {
     windows
       ? ["/nologo", "/c", "/MP", "/O2", "/W3", "/utf-8", "/D_CRT_SECURE_NO_WARNINGS", "/DLV_CONF_INCLUDE_SIMPLE", ...(cpp ? ["/std:c++20", "/EHsc"] : ["/std:c11"]), ...include.map((i) => `/I${i}`)]
       : ["-c", "-O2", "-Wall", "-DLV_CONF_INCLUDE_SIMPLE", cpp ? "-std=c++20" : "-std=c11", ...include.map((i) => `-I${i}`)];
-  const link = (objects, exe, cwd) => run(cxx, windows ? ["/nologo", ...objects, `/Fe:${exe}`] : [...objects, "-lm", "-o", exe], cwd);
+  const link = (objects, exe, cwd) => run(cxx, windows ? ["/nologo", ...objects, `/Fe:${exe}`] : [...objects, "-lm", "-pthread", "-o", exe], cwd);
   return { run, flags, link };
 }
 
-export function buildRobot(folder = "robot") {  // test files run at the same time, so each has its own
+// The robot's code with one test program around it. Test files run at the same time, so each has its own folder.
+export function buildRobot(folder = "robot", test = ["robot", "robot.cpp"], more = []) {
   const tools = resolve(firmware, "..", "downloaded-sources", "compiler", `${process.platform}-${process.arch}`, "arduino-data", "packages", "esp32", "tools", "esp32-libs");
   if (!existsSync(tools)) throw new Error("The ESP32 tools are missing. Run: pnpm bundle:tools");
   const jsmn = join(tools, readdirSync(tools)[0], "include", "espressif__jsmn", "include");
   const out = join(firmware, "tests", "build", folder);
+  rmSync(out, { recursive: true, force: true }); // no leftovers of files that are gone
   mkdirSync(out, { recursive: true });
-  const robot = join(firmware, "libraries", "MihawkRobot", "src");
-  const { run, flags, link } = compiler([robot, join(firmware, "libraries", "MihawkPort", "src"), join(firmware, "libraries", "MihawkScreens", "src"), jsmn, resolve(lvgl, "..", "LovyanGFX", "src")]);
+  const libraries = join(firmware, "libraries");
+  const robot = join(libraries, "MihawkRobot", "src");
+  const { run, flags, link } = compiler([robot, join(libraries, "Mihawk", "src"), join(libraries, "MihawkPort", "src"), join(libraries, "MihawkScreens", "src"), jsmn, resolve(lvgl, "..", "LovyanGFX", "src")]);
   // The unpacker that is built into the ESP32 chip, as LovyanGFX also has it.
   run(cc, [...flags(false), "-DMINIZ_NO_STDIO", "-DMINIZ_NO_TIME", "-DMINIZ_NO_ARCHIVE_APIS", join(lvgl, "..", "LovyanGFX", "src", "lgfx", "utility", "lgfx_miniz.c")], out);
-  run(cxx, [...flags(true), ...find(robot, ".cpp"), join(firmware, "tests", "robot", "robot.cpp")], out);
+  run(cxx, [...flags(true), ...find(robot, ".cpp"), ...more, join(firmware, "tests", ...test)], out);
   const exe = join(out, windows ? "robot.exe" : "robot");
   link(find(out, object), exe, out);
   return exe;
+}
+
+// The hub library: a program from the card on the pretend robot.
+export function buildProgram() {
+  const library = join(firmware, "libraries", "Mihawk", "src");
+  return buildRobot("program", ["program", "learner.cpp"], [join(library, "Program.cpp"), join(library, "Commands.cpp"), join(library, "Ports.cpp")]);
 }
 
 export function buildScreens() {
@@ -69,7 +78,7 @@ export function buildScreens() {
   rmSync(join(out, "ours"), { recursive: true, force: true }); // no leftovers of files that are gone
   mkdirSync(join(out, "ours"), { recursive: true });
   const screens = join(firmware, "libraries", "MihawkScreens", "src");
-  const { run, flags, link } = compiler([join(firmware, "lvgl"), lvgl, screens, join(firmware, "libraries", "Mihawk", "src"), join(firmware, "hub")]);
+  const { run, flags, link } = compiler([join(firmware, "lvgl"), lvgl, screens, join(firmware, "libraries", "MihawkHub", "src"), join(firmware, "hub")]);
 
   // LVGL is large, so it is compiled again only when its version or our settings change.
   const stamp = join(out, "lvgl.txt");

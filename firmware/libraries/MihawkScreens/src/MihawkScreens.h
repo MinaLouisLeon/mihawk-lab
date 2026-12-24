@@ -61,6 +61,8 @@ void badCard();  // the hub can't read it: the app can format it
 void programStopped();
 void programBroken();  // its file is broken: send it again from the app
 void checkPort(int port, const char *device);
+void cantTurn();  // the motion sensor doesn't work (D-028 point 64)
+void blank();
 
 // A face, a sensor value or the radar. Call it as often as you like: it draws only what changed.
 void show(const Scene &scene);

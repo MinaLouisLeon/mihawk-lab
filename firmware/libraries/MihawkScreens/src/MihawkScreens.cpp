@@ -485,6 +485,14 @@ static void warning(Text message) {
 void programStopped() { warning(TEXT_PROGRAM_STOPPED); }
 void programBroken() { warning(TEXT_SEND_AGAIN); }
 
+void cantTurn() {
+  clear();
+  mainPicture(picture_stopped, 50);
+  words(164, text(TEXT_CANT_TURN), &mihawk_title);
+  words(188, text(TEXT_MOTION_SENSOR), &mihawk_small, MIST);
+}
+void blank() { clear(); }
+
 void checkPort(int port, const char *device) {
   clear();
   box(root, 78, 34, 84, 84, 20, PORT_BLUE);
