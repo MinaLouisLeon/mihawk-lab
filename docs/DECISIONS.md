@@ -732,6 +732,7 @@ Locked (2026-12-22):
 - At every launch the app checks for the compiler files and uses them if they are there and complete. If they are missing, it opens a dialog with two choices:
   - Download: the app downloads the pinned files, checks every checksum and free disk space, and can resume an interrupted download.
   - Install from file: the app installs a compiler pack file, for example from a USB stick, with no internet. A teacher downloads the pack once and installs it on every computer in the lab.
+- Closing the dialog (owner, 2026-12-24): the learner can close it and still use Run. It opens again at the next launch, when they press "Save to robot" while the files are missing, and from a "Get the compiler files" button in Settings, under "Compiler files folder". Rejected: only when they press "Save to robot".
 - Settings has a "Compiler files folder" option for advanced users and teachers. When it is set, the app checks and uses that folder every time; when it is not set, the app uses its default folder.
 - The files are stored per version, so an app update that needs newer compiler files does not break the older ones.
 - The app still never depends on tools the user installed themselves (for example an Arduino IDE install): it uses only files it downloaded or installed itself, checked against our pinned checksums.

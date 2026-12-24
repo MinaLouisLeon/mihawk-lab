@@ -71,6 +71,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] Compiler files on first use (D-026):
   - at every launch, check for the compiler files and use them if they are there and complete;
   - if they are missing, a dialog offers **Download** (from the GitHub release named after the pack version, with checksum and free-space checks and resume) or **Install from file** (a pack file, for example from a USB stick);
+  - the learner can close that window and still use Run; it opens again at the next launch, when they press "Save to robot" while the files are missing, and from a "Get the compiler files" button in Settings, under "Compiler files folder" (2026-12-24);
   - Settings: a "Compiler files folder" option; when it is not set, use the default folder (Windows: `C:\Users\<name>\AppData\Local\Mihawk Lab\compiler\<pack version>`; macOS: `~/Library/Application Support/Mihawk Lab/compiler/<pack version>`; Linux: `~/.local/share/mihawk-lab/compiler/<pack version>`, or under `$XDG_DATA_HOME` when it is set);
   - one folder per pack version, so an app update does not break older files;
   - check a chosen folder and explain problems: admin rights needed, drive not connected, Arabic letters in the path, Windows' 260-character path limit.
