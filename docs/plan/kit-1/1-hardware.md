@@ -23,30 +23,25 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Main board: an ESP32-S3 board with 16 MB flash and 8 MB PSRAM (N16R8), 475–490 EGP (D-004, changed 2026-12-24; was the classic ESP32 30-pin board, 325 EGP).
   - [ ] Buy one sample, and check its chip, memory, size and pins. **Not decided yet:** which store.
   - [x] New pin map for the S3 and the hub board for it, approved by the owner (2026-12-24): in `hardware/carrier/single-layer-v2/pin-map.md`, with the circuit and both boards (2026-12-24). KiCad finds no short circuits, no missing connections and no gaps that are too small. 86 pins join the two boards, in 20 strips and 3 single pins (73 pins, 17 strips and 1 single pin before). The check on a real board is a separate item.
-  - [ ] Change the schematic and the hub version 2 boards to the new board and pins. Don't order the boards before this.
+  - [x] Change the schematic and the hub version 2 boards to the new board and pins (2026-12-24).
+  - [ ] Check the pins, size and USB ports on a real ESP32-S3 board. Don't order the hub boards before this (D-004).
 - [ ] Carrier board: our own open-source carrier, with the ESP32 board plugged into it. The carrier provides the keyed ports, power, buttons and feedback. A fully custom PCB may come later (D-004).
 - [ ] Helper board: an Arduino Nano (ATmega328P, 5 V, 16 MHz), plugged into header sockets on the carrier, so it can be swapped if a wiring mistake damages it (D-006, 2026-12-23; was a DIP chip in a socket). Listing: ElectroHub Nano, CH340, USB-C, 195.00 EGP; confirm the chip is an ATmega328P before buying in bulk. The case covers its USB port; take the Nano out of its socket before using that port (D-006, 2026-12-23). **Not decided yet:** the firmware board setting and the bootloader. It runs our own fixed firmware, and kids never program it (D-004, D-006).
 - [ ] Job split (D-004):
-  - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons use an ESP32 input-only analog pin.
+  - **The ESP32 runs:** the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, the MPU6050, the MX1508 motors and the buzzer. The buttons use an ESP32-S3 pin that measures voltage while Wi-Fi is on.
   - **The ATmega runs:** the 5 V sensor ports, the servo sockets and the Kit 3 speed sensors (hardware interrupts). It also protects the ESP32 from kids' wiring mistakes.
 - [ ] The ESP32 must be able to reprogram the ATmega by ISP, over the shared SPI wires plus one reset pin (D-014 stack 9).
 - [ ] Two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V for ESP32-S3 pin 10; values from the schematic (D-006, 2026-12-23).
 - [ ] One 330 Ω resistor on each of the other two update wires (MOSI, SCK), to protect the ESP32 if a new Nano sends 5 V on them (D-006, 2026-12-23).
 - [ ] Test the Nano update: the ESP32 updates it reliably, and the voltage on ESP32-S3 pin 10 stays at or below 3.3 V *(verify by testing)* (D-006).
 - [ ] Check the approved pin map (D-004, changed 2026-12-24 with hub version 2) against the real board's pinout image and datasheet, before the carrier is designed. Bring any change back to the owner.
-  - ESP32:
-    - SPI: SCK 25, MOSI 27, MISO 16.
-    - Screen: CS 26, DC 5, backlight 21.
-    - microSD: CS 13.
-    - Wide port: CS 15, DC 4, CS2 14.
-    - ATmega reset: 32.
-    - I²C: SDA 23, SCL 22.
-    - Motors: A = 33, 17; B = 19, 18.
-    - Buzzer: 12.
-    - Hub power check: 34 (input-only) (D-009, 2026-12-23).
-    - Spare: 2.
-    - Inputs: buttons 39, face detect 36, ATmega event 35.
-    - USB: 1, 3.
+  - ESP32-S3:
+    - SPI: SCK 18, MOSI 9, MISO 10.
+    - Screen: CS 8, DC 40, backlight 42. microSD: CS 13.
+    - Wide port: CS 21, DC 11, second CS 47.
+    - Nano reset 16, "new event" line 15. I²C: SDA 1, SCL 2.
+    - Motor A: 17, 38. Motor B: 41, 39. Buzzer: 12.
+    - Hub power check 6, buttons 7, face detect 5. Spare: 4, 14.
   - ATmega328P:
     - Port signal 1: port 1 = A1, port 2 = A3, port 3 = A2, port 4 = A0.
     - Port signal 2: D2 (software PWM), D3, D5, D6.
