@@ -220,7 +220,7 @@ Locked (2026-12-22):
   - Cell model (2026-12-23): chosen by the owner later, before kit assembly.
   - Per-cell reading (2026-12-23): the firmware reads each cell's voltage separately, through the ATmega328P (it reads the point between the cells and the total), so the warning and the shutdown act on the weakest cell. The protection circuit stays as the last backstop. Pins (2026-12-23): A6 and A7 of the Arduino Nano (D-006). The ESP32's pin 34 is not used for the battery (2026-12-23): only the two Nano pins read it, so the ESP32 can't see the battery level while the Nano isn't answering.
   - Consequence: a cell outside the hub has no protection of its own, so the storage case and the battery safety card carry that job.
-- An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit (model to be chosen).
+- An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit. The owner chooses the model when making the contract with the kit provider (owner, 2026-12-24).
 - No USB desk power: the hub always runs from its battery. USB-C is for code upload only. Design note: the dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate with a diode or switch).
   - USB back-feed part (2026-12-23): one 1N5817 Schottky diode (1 A, through-hole; RAM, 1.00 EGP) between the hub's 5 V logic line and the ESP32 board's 5 V pin.
     - Rejected: 1N5819 (loses slightly more voltage) and SR360 (3 A, bigger; kept as the backup if the ESP32 board needs more current).

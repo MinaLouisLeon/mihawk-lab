@@ -57,7 +57,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 ## Owner items (decided by the owner, not by the plan)
 
 - [ ] Licences for software, hardware and courses, before the first public release (D-002).
-- [ ] The external 2-slot USB Li-ion charger model (D-009).
+- [ ] The external 2-slot USB Li-ion charger model (D-009). The owner chooses the model when making the contract with the kit provider (2026-12-24).
 - [ ] Prices and the bill of materials (D-010).
 - [x] Which QR code library the hub uses: the one inside the ESP32 tools (D-028).
 - [x] The two message lists in `docs/protocol/` (D-028).
