@@ -17,7 +17,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - The free space must hold our own code, the learner's code and the Kit 4 additions, so check the size again as the firmware grows.
 - [ ] Check on a real ESP32 that the working memory (RAM) is enough with Wi-Fi and Bluetooth both on *(verify by testing)*.
 
-- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Done (2026-12-24): it builds for the S3 with the new pins and fills 54% of its program space, and all tests pass on the computer. The pin map and the flash layout are approved. Left: tests on a real board.
+- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Done (2026-12-24): it builds for the S3 with the new pins and fills 54% of its program space, and all tests pass on the computer. The pin map and the flash layout are approved. The firmware's 22 pins match the KiCad boards, and one program with every Kit 1 block builds for the S3 and fills 24% of its program space (2026-12-24). Left: tests on a real board.
 
 ## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
 
