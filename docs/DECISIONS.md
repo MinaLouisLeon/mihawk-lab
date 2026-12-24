@@ -877,3 +877,7 @@ Wi-Fi in the Launcher. Points 48–55 approved by the owner (2026-12-24):
 53. The phone's "No internet" message is accepted, because the hub has no internet. The lesson tells the child to tap "Stay connected". To test on real Android phones and iPhones.
 54. The app has a "New Wi-Fi password" button. It works only over USB.
 55. Wi-Fi inside programs on the card comes later, with the program library. Until then Wi-Fi works only in the Launcher.
+
+Room in the hub's flash (the Launcher is 97% full):
+
+56. The hub's pictures move to the card (owner, 2026-12-24). Rejected: packing them inside the firmware, and leaving it as it is. **Not decided yet:** which pictures stay in the hub for the moments when it can't read the card, what the face blocks do without a card, and how the pictures on the card stay up to date.
