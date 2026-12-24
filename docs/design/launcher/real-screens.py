@@ -44,3 +44,10 @@ sheet("real-2.png", "Real hub screens: messages", [
     ("switch-on", "Hub off, USB plugged in"), ("insert-card", "No memory card"),
     ("battery-empty", "Battery empty"), ("stopped", "Program crashed"),
     ("port-2", "Wrong or missing sensor"), ("updating", "Updating the Nano")])
+FACES = ["calm", "happy", "laughing", "sad", "angry", "surprised", "sleepy", "love", "dizzy", "wink"]
+sheet("../faces/real-faces.png", "Real hub screens: faces", [(f"face-{n}", n.capitalize()) for n in FACES])
+sheet("../faces/real-values.png", "Real hub screens: sensors", [
+    ("radar", "Radar"), ("value-distance", "Distance"),
+    ("value-distance-nothing", "Nothing in range"), ("value-line", "Line sensor: on the line"),
+    ("value-no-line", "Line sensor: off the line"), ("value-motion-90", "Motion"),
+    ("value-battery-80", "Battery"), ("blink-calm", "Calm, while it blinks")])

@@ -130,3 +130,8 @@ const char *liveApp() {
   const char *app = live.connectedTo();
   return app ? strlcpy(name, app, sizeof(name)), name : nullptr;
 }
+
+MihawkScreens::Scene liveScene() {
+  Turn turn;
+  return live.scene();
+}

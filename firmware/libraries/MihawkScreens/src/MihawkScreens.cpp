@@ -13,6 +13,7 @@ namespace MihawkScreens {
 #define SOFT lv_color_hex(0x203048)
 #define EDGE lv_color_hex(0x45526a)
 #define GOLD lv_color_hex(0xd9b653)
+#define MINT lv_color_hex(0xa8d5ba)
 #define IVORY lv_color_hex(0xf6f4ee)
 #define MIST lv_color_hex(0x9aa3b5)
 #define RED lv_color_hex(0xe8604f)
@@ -23,6 +24,7 @@ static const int MIDDLE = SIZE / 2;
 
 static lv_obj_t *root;
 static lv_obj_t *ring;
+static Scene shown;  // NONE: another screen is on
 
 // ---- Small helpers ----
 
@@ -129,6 +131,7 @@ static void progressRing() {
 static void clear() {
   lv_obj_clean(root);
   ring = nullptr;
+  shown.kind = Scene::NONE;
 }
 
 // ---- Choosing a program ----
@@ -385,11 +388,307 @@ void checkPort(int port, const char *device) {
   box(root, 78, 34, 84, 84, 20, PORT_BLUE);
   char number[4], line[64];
   snprintf(number, sizeof(number), "%d", port);
-  words(97, number, &mihawk_port, WHITE);
+  words(97, number, &mihawk_number, WHITE);
   const char *t = text(TEXT_CHECK_PORT), *hole = strstr(t, "{port}");
   if (hole) snprintf(line, sizeof(line), "%.*s%d%s", (int)(hole - t), t, port, hole + 6);
   words(156, hole ? line : t, &mihawk_title);
   words(180, device, &mihawk_small, MIST);
+}
+
+// ---- Faces ----
+
+static const int BLINK_MS = 110;                             // closing; opening takes as long again
+static const int BLINK_FROM_MS = 1800, BLINK_TO_MS = 6000;  // start values
+
+static lv_obj_t *lids;  // the eyes are inside this box; it gets lower while they close
+
+static void closeEyes(void *, int32_t closed) {
+  const mihawk_picture_t &eyes = *mihawk_faces[shown.face].eyes;
+  const int h = eyes.image.header.h, open = LV_MAX(h - (h - 6) * closed / 256, 6), above = (h - open) / 2;
+  lv_obj_set_y(lids, eyes.y + above);
+  lv_obj_set_height(lids, open);
+  lv_obj_set_y(lv_obj_get_child(lids, 0), -above);
+}
+
+static void blinkLater(lv_anim_t *) {
+  lv_anim_t a;
+  lv_anim_init(&a);
+  lv_anim_set_var(&a, lids);
+  lv_anim_set_exec_cb(&a, closeEyes);
+  lv_anim_set_values(&a, 0, 256);
+  lv_anim_set_duration(&a, BLINK_MS);
+  lv_anim_set_reverse_duration(&a, BLINK_MS);
+  lv_anim_set_early_apply(&a, false);
+  lv_anim_set_delay(&a, lv_rand(BLINK_FROM_MS, BLINK_TO_MS));
+  lv_anim_set_completed_cb(&a, blinkLater);
+  lv_anim_start(&a);
+}
+
+static void floatUp(void *z, int32_t v) {
+  lv_obj_t *o = (lv_obj_t *)z;
+  lv_obj_set_y(o, (int)(intptr_t)lv_obj_get_user_data(o) + 7 - v * 14 / 256);
+  lv_obj_set_style_image_opa(o, v < 64 ? v * 4 : v > 192 ? (256 - v) * 4 - 1 : 255, 0);
+}
+
+static void sleepyZ(const mihawk_picture_t &p, int delay) {
+  lv_obj_t *o = picture(root, p);
+  lv_obj_set_user_data(o, (void *)(intptr_t)p.y);
+  lv_obj_set_style_image_opa(o, 0, 0);
+  lv_anim_t a;
+  lv_anim_init(&a);
+  lv_anim_set_var(&a, o);
+  lv_anim_set_exec_cb(&a, floatUp);
+  lv_anim_set_values(&a, 0, 256);
+  lv_anim_set_duration(&a, 2600);
+  lv_anim_set_delay(&a, delay);
+  lv_anim_set_repeat_count(&a, LV_ANIM_REPEAT_INFINITE);
+  lv_anim_start(&a);
+}
+
+static void drawFace() {
+  const mihawk_face_t &f = mihawk_faces[shown.face];
+  picture(root, *f.still);
+  if (f.still == &face_sleepy) {
+    sleepyZ(face_sleepy_z1, 0);
+    sleepyZ(face_sleepy_z2, 700);
+  }
+  if (!f.eyes) return;
+  lids = lv_obj_create(root);
+  lv_obj_set_scrollable(lids, false);
+  place(lids, f.eyes->x, f.eyes->y, f.eyes->image.header.w, f.eyes->image.header.h);
+  picture(lids, *f.eyes, -f.eyes->x, -f.eyes->y);
+  blinkLater(nullptr);
+}
+
+// ---- Sensor values and the radar ----
+
+static const int FAR_CM = 100, NEAR_CM = 50;  // the edge of the radar and of the ring; red dots (start values)
+
+static struct {
+  lv_obj_t *number, *unit, *picture;
+} value;
+
+static void drawPort(int port) {
+  char number[4];
+  snprintf(number, sizeof(number), "%d", port);
+  box(root, 103, 29, 34, 34, 9, PORT_BLUE);
+  words(54, number, &mihawk_text, WHITE);
+}
+
+// A dial that starts at the top and ends with an arrow, on the side the robot turned to.
+static void drawTurn(lv_event_t *e) {
+  static const int RADIUS = 101, WIDTH = 10;
+  lv_layer_t *layer = lv_event_get_layer(e);
+  const int turned = LV_CLAMP(-360, shown.value, 360);
+  lv_draw_arc_dsc_t arc;
+  lv_draw_arc_dsc_init(&arc);
+  arc.center = {MIDDLE, MIDDLE};
+  arc.radius = RADIUS;
+  arc.width = WIDTH;
+  arc.color = SOFT;
+  arc.start_angle = 0;
+  arc.end_angle = 360;
+  lv_draw_arc(layer, &arc);
+  if (!turned) return;
+  arc.color = GOLD;
+  arc.start_angle = turned > 0 ? 270 : 270 + turned;
+  arc.end_angle = turned > 0 ? 270 + turned : 270;
+  lv_draw_arc(layer, &arc);
+  // The arrow: a triangle that points along the circle.
+  const int at = 270 + turned, middle = RADIUS - WIDTH / 2, way = turned > 0 ? 1 : -1;
+  const auto x = [&](int radius, int along) { return MIDDLE + (radius * lv_trigo_cos(at) - way * along * lv_trigo_sin(at)) / LV_TRIGO_SIN_MAX; };
+  const auto y = [&](int radius, int along) { return MIDDLE + (radius * lv_trigo_sin(at) + way * along * lv_trigo_cos(at)) / LV_TRIGO_SIN_MAX; };
+  lv_draw_triangle_dsc_t arrow;
+  lv_draw_triangle_dsc_init(&arrow);
+  arrow.color = GOLD;
+  arrow.p[0] = {(lv_value_precise_t)x(middle - 15, -4), (lv_value_precise_t)y(middle - 15, -4)};
+  arrow.p[1] = {(lv_value_precise_t)x(middle + 15, -4), (lv_value_precise_t)y(middle + 15, -4)};
+  arrow.p[2] = {(lv_value_precise_t)x(middle, 20), (lv_value_precise_t)y(middle, 20)};
+  lv_draw_triangle(layer, &arrow);
+}
+
+static const int RADAR_Y = 150, RADAR_SIZE = 110;
+static const int STEP = 3;  // degrees between two dots
+static const uint32_t FADE_MS = 6000;
+static struct {
+  uint8_t cm[180 / STEP + 1];  // 0 = nothing there
+  uint32_t at[180 / STEP + 1];
+} seen;
+
+static void drawRadar(lv_event_t *e) {
+  lv_layer_t *layer = lv_event_get_layer(e);
+  lv_draw_arc_dsc_t arc;
+  lv_draw_arc_dsc_init(&arc);
+  arc.center = {MIDDLE, RADAR_Y};
+  arc.start_angle = 180;
+  arc.end_angle = 360;
+  arc.radius = arc.width = RADAR_SIZE;
+  arc.color = SOFT;
+  arc.opa = 150;
+  lv_draw_arc(layer, &arc);
+  // The light behind the sweep: slices on top of each other, brightest at the front.
+  arc.color = MINT;
+  arc.opa = 24;
+  for (int slice = 40; slice > 0; slice -= 6) {
+    const int from = shown.angle, to = shown.toLeft ? LV_MAX(from - slice, 0) : LV_MIN(from + slice, 180);
+    if (from == to) break;
+    arc.start_angle = 360 - LV_MAX(from, to);
+    arc.end_angle = 360 - LV_MIN(from, to);
+    lv_draw_arc(layer, &arc);
+  }
+  arc.opa = LV_OPA_COVER;
+  arc.start_angle = 180;
+  arc.end_angle = 360;
+  arc.width = 2;
+  arc.color = EDGE;
+  for (int k = 1; k < 4; k++) {
+    arc.radius = RADAR_SIZE * k / 4;
+    lv_draw_arc(layer, &arc);
+  }
+  arc.radius = RADAR_SIZE;
+  arc.width = 3;
+  arc.color = MIST;
+  lv_draw_arc(layer, &arc);
+
+  const auto x = [](int angle, int far) { return MIDDLE + far * lv_trigo_cos(angle) / LV_TRIGO_SIN_MAX; };
+  const auto y = [](int angle, int far) { return RADAR_Y - far * lv_trigo_sin(angle) / LV_TRIGO_SIN_MAX; };
+  lv_draw_line_dsc_t line;
+  lv_draw_line_dsc_init(&line);
+  line.color = EDGE;
+  line.width = 2;
+  line.p1 = {MIDDLE - RADAR_SIZE, RADAR_Y};
+  line.p2 = {MIDDLE + RADAR_SIZE, RADAR_Y};
+  lv_draw_line(layer, &line);
+  line.color = GOLD;
+  line.width = 5;
+  line.p1 = {MIDDLE, RADAR_Y};
+  line.p2 = {(lv_value_precise_t)x(shown.angle, RADAR_SIZE - 3), (lv_value_precise_t)y(shown.angle, RADAR_SIZE - 3)};
+  line.round_end = 1;
+  lv_draw_line(layer, &line);
+
+  lv_draw_rect_dsc_t dot;
+  lv_draw_rect_dsc_init(&dot);
+  dot.radius = LV_RADIUS_CIRCLE;
+  const auto circle = [&](int cx, int cy, int r) {
+    const lv_area_t a = {cx - r, cy - r, cx + r, cy + r};
+    lv_draw_rect(layer, &dot, &a);
+  };
+  for (int i = 0; i <= 180 / STEP; i++) {
+    const uint32_t old = lv_tick_elaps(seen.at[i]);
+    if (!seen.cm[i] || old >= FADE_MS) continue;
+    dot.bg_color = seen.cm[i] < NEAR_CM ? RED : MINT;
+    dot.bg_opa = 255 - 215 * old / FADE_MS;
+    const int far = (RADAR_SIZE - 6) * seen.cm[i] / FAR_CM;
+    circle(x(i * STEP, far), y(i * STEP, far), 5);
+  }
+  dot.bg_color = IVORY;
+  dot.bg_opa = LV_OPA_COVER;
+  circle(MIDDLE, RADAR_Y, 8);
+}
+
+static lv_obj_t *ownDrawing(int x, int y, int w, int h, lv_event_cb_t draw) {
+  lv_obj_t *o = lv_obj_create(root);
+  place(o, x, y, w, h);
+  lv_obj_add_event_cb(o, draw, LV_EVENT_DRAW_MAIN, nullptr);
+  return o;
+}
+
+static void drawValueScreen() {
+  switch (shown.kind) {
+    case Scene::DISTANCE:
+      progressRing();
+      drawPort(shown.port);
+      value.number = words(142, "", &mihawk_huge);
+      value.unit = words(178, "", &mihawk_title, MIST);
+      break;
+    case Scene::LINE:
+      drawPort(shown.port);
+      value.picture = lv_obj_create(root);
+      place(value.picture, 0, 70, SIZE, 110);
+      value.unit = words(204, "", &mihawk_title);
+      break;
+    case Scene::MOTION:
+      value.picture = ownDrawing(0, 0, SIZE, SIZE, drawTurn);
+      value.number = words(134, "", &mihawk_number);
+      value.unit = words(164, "", &mihawk_title, MIST);
+      break;
+    case Scene::BATTERY:
+      picture(root, picture_battery);
+      value.picture = box(root, 68, 73, 92, 40, 6, MINT);
+      value.number = words(184, "", &mihawk_value);
+      break;
+    case Scene::RADAR:
+      memset(&seen, 0, sizeof(seen));
+      value.picture = ownDrawing(0, RADAR_Y - RADAR_SIZE - 2, SIZE, RADAR_SIZE + 12, drawRadar);
+      value.number = words(204, "", &mihawk_value);
+      break;
+    default: break;
+  }
+}
+
+static void drawValue() {
+  const int v = shown.value;
+  char number[16];
+  snprintf(number, sizeof(number), "%d", LV_ABS(v));
+  switch (shown.kind) {
+    case Scene::DISTANCE: {
+      const bool nothing = v >= NOTHING_CM;
+      setWords(value.number, nothing ? "" : number);
+      setWords(value.unit, nothing ? text(TEXT_NOTHING_NEAR) : "cm");
+      lv_obj_set_y(value.unit, (nothing ? 136 : 178) - (mihawk_title.line_height - mihawk_title.base_line));
+      lv_obj_set_style_text_color(value.unit, nothing ? IVORY : MIST, 0);
+      lv_obj_set_style_arc_color(ring, nothing ? EDGE : GOLD, LV_PART_INDICATOR);
+      lv_arc_set_value(ring, LV_MIN(v, FAR_CM) * 100 / FAR_CM);
+      break;
+    }
+    case Scene::LINE:
+      lv_obj_clean(value.picture);
+      picture(value.picture, v ? picture_line_on : picture_line_off, 0, -70);
+      setWords(value.unit, text(v ? TEXT_LINE : TEXT_NO_LINE));
+      lv_obj_set_style_text_color(value.unit, v ? IVORY : MIST, 0);
+      break;
+    case Scene::MOTION:
+      strcat(number, "\u00b0");
+      setWords(value.number, number);
+      setWords(value.unit, v ? text(v > 0 ? TEXT_RIGHT : TEXT_LEFT) : "");
+      lv_obj_invalidate(value.picture);
+      break;
+    case Scene::BATTERY:
+      strcat(number, "%");
+      setWords(value.number, number);
+      lv_obj_set_width(value.picture, LV_MAX(92 * LV_MIN(v, 100) / 100, 8));
+      break;
+    case Scene::RADAR: {
+      const int i = LV_MIN(shown.angle, 180) / STEP;
+      seen.cm[i] = v > 0 && v <= FAR_CM ? v : 0;
+      seen.at[i] = lv_tick_get();
+      strcat(number, " cm");
+      setWords(value.number, v >= NOTHING_CM ? "" : number);
+      lv_obj_invalidate(value.picture);
+      break;
+    }
+    default: break;
+  }
+}
+
+void show(const Scene &s) {
+  const bool other = s.kind != shown.kind || s.face != shown.face || s.port != shown.port || s.missing != shown.missing;
+  const bool changed = other || s.known != shown.known || s.value != shown.value || s.angle != shown.angle;
+  if (!changed) return;
+  if (other) clear();
+  shown = s;
+  if (s.missing) {
+    if (!other) return;
+    checkPort(s.port, text(s.kind == Scene::LINE ? TEXT_LINE_SENSOR : TEXT_DISTANCE_SENSOR));
+    shown = s;  // checkPort() has cleared it
+    return;
+  }
+  if (s.kind == Scene::FACE) {
+    drawFace();
+    return;
+  }
+  if (other) drawValueScreen();
+  if (s.known) drawValue();
 }
 
 void begin() {

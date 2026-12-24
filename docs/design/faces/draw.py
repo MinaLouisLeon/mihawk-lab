@@ -86,11 +86,12 @@ def sheet(name, title, items, cols, w, h, px, heads=()):
         open(page, 'w', encoding='utf8').write(f'<meta charset="utf8"><style>{CSS}</style><h1>{title}</h1><div class="g" style="grid-template-columns:repeat({cols},1fr)">{cells}</div>')
         subprocess.run([r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', f'--user-data-dir={d}/edge', f'--window-size={w},{h}', f'--screenshot={os.path.join(HERE, name)}.png', 'file:///' + page.replace('\\', '/')], capture_output=True, timeout=60)
 
-pairs = []
-for n in ('happy', 'sad', 'surprised'): pairs += [(eyes_only(n), LABEL[n], ''), (face(n), LABEL[n], '')]
-sheet('1-style', 'Faces: A or B?', pairs, 2, 1000, 1620, 360, ('A: eyes only', 'B: eyes and mouth'))
-sheet('2-faces', 'The ten faces', [(face(n), LABEL[n], '') for n in LABEL], 2, 900, 2240, 310)
-sheet('3-radar-values', 'Radar and sensor values', [
-    (radar(), 'Radar', 'Red = nearer than 50 cm'), (distance(), 'Distance', 'Blue = port number'),
-    (far_away(), 'Distance', 'Nothing in range'), (line(True), 'Line sensor', 'On the line'),
-    (line(False), 'Line sensor', 'Off the line'), (motion(), 'Motion', 'How far it turned'), (battery(), 'Battery', '')], 2, 1000, 2170, 370)
+if __name__ == '__main__':
+    pairs = []
+    for n in ('happy', 'sad', 'surprised'): pairs += [(eyes_only(n), LABEL[n], ''), (face(n), LABEL[n], '')]
+    sheet('1-style', 'Faces: A or B?', pairs, 2, 1000, 1620, 360, ('A: eyes only', 'B: eyes and mouth'))
+    sheet('2-faces', 'The ten faces', [(face(n), LABEL[n], '') for n in LABEL], 2, 900, 2240, 310)
+    sheet('3-radar-values', 'Radar and sensor values', [
+        (radar(), 'Radar', 'Red = nearer than 50 cm'), (distance(), 'Distance', 'Blue = port number'),
+        (far_away(), 'Distance', 'Nothing in range'), (line(True), 'Line sensor', 'On the line'),
+        (line(False), 'Line sensor', 'Off the line'), (motion(), 'Motion', 'How far it turned'), (battery(), 'Battery', '')], 2, 1000, 2170, 370)

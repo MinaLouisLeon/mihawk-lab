@@ -317,11 +317,118 @@ test("long names stay inside the round glass", async () => {
   }
 });
 
+const FACE_NAMES = ["calm", "happy", "laughing", "sad", "angry", "surprised", "sleepy", "love", "dizzy", "wink"];
+async function withApp() {
+  const h = await withPrograms();
+  await h.send("app", "Laptop 3");
+  await h.run(20);
+  const scene = async (kind, { face = 0, port = 0, missing = 0, known = 1, value = 0, angle = 0, toLeft = 0 } = {}, ms = 20) => {
+    await h.send("scene", kind, face, port, missing, known, value, angle, toLeft);
+    await h.run(ms);
+  };
+  return { ...h, scene };
+}
+
+test("the ten faces, and back to Connected", async () => {
+  const h = await withApp();
+  const plain = await h.look("connected");
+  const seen = new Set();
+  for (const [face, name] of FACE_NAMES.entries()) {
+    await h.scene(1, { face }, name === "sleepy" ? 1300 : 20);
+    seen.add((await h.look(`face-${name}`)).toString("base64"));
+  }
+  assert.equal(seen.size, 10);
+  await h.scene(0);
+  assert.ok(same(plain, await h.look("connected")));
+});
+
+test("open eyes blink now and then, and open again; closed eyes stay", async () => {
+  for (const [face, blinks] of [["calm", true], ["sad", true], ["angry", true], ["surprised", true], ["wink", true], ["happy", false], ["love", false]]) {
+    const h = await withApp();
+    await h.scene(1, { face: FACE_NAMES.indexOf(face) });
+    const open = await h.look(`face-${face}`);
+    let times = 0;
+    let was = true;
+    let least = Infinity;
+    for (let t = 0; t < 20000; t += 40) {
+      await h.run(40);
+      const now = await h.look("face-now");
+      const isOpen = same(open, now);
+      if (was && !isOpen) times++;
+      was = isOpen;
+      const lit = now.reduce((n, v) => n + (v > 150 ? 1 : 0), 0);
+      if (lit < least) {
+        least = lit;
+        if (blinks) writeFileSync(join(pictures, `blink-${face}.png`), png(now));
+      }
+    }
+    assert.ok(blinks ? times >= 3 && times <= 12 : times === 0, `${face}: ${times} blinks in 20 s`);
+  }
+});
+
+test("the sensor screens", async () => {
+  const h = await withApp();
+  await h.scene(2, { port: 2, value: 23 });
+  await h.look("value-distance");
+  await h.send("pixels");
+  await h.scene(2, { port: 2, value: 23 }, 500);
+  assert.equal(await h.send("pixels"), "0", "nothing new, nothing drawn");
+  await h.scene(2, { port: 2, value: 400 });
+  await h.look("value-distance-nothing");
+  await h.scene(2, { port: 2, value: 388 });
+  await h.look("value-distance-far");
+  await h.scene(2, { port: 2, missing: 1 });
+  const missing = await h.look("value-missing");
+  await h.scene(2, { port: 2, value: 23 });
+  assert.ok(!same(missing, await h.look("value-distance")));
+  await h.scene(3, { port: 1, value: 1 });
+  await h.look("value-line");
+  await h.scene(3, { port: 1, value: 0 });
+  await h.look("value-no-line");
+  for (const deg of [90, -45, 0, 270, 1080]) {
+    await h.scene(4, { value: deg });
+    await h.look(`value-motion-${deg}`);
+  }
+  for (const percent of [80, 5, 100]) {
+    await h.scene(5, { value: percent });
+    await h.look(`value-battery-${percent}`);
+  }
+});
+
+test("the radar draws what it saw, and old dots fade", async () => {
+  const h = await withApp();
+  const cm = (angle) => (angle > 70 && angle < 95 ? 42 : angle > 130 && angle < 150 ? 74 : 400);
+  await h.scene(6, { port: 2, known: 0, toLeft: 1 });
+  for (let angle = 0; angle <= 180; angle += 4) await h.scene(6, { port: 2, value: cm(angle), angle, toLeft: 1 }, 66);
+  await h.look("radar-end");
+  for (let angle = 176; angle >= 80; angle -= 4) await h.scene(6, { port: 2, value: cm(angle), angle }, 66);
+  const middle = await h.look("radar");
+  await h.scene(6, { port: 2, value: 400, angle: 60 }, 7000);
+  await h.scene(6, { port: 2, value: 400, angle: 56 });
+  assert.ok(!same(middle, await h.look("radar-faded")));
+});
+
+test("a warning goes over a face, and the face comes back", async () => {
+  const h = await withApp();
+  await h.scene(1, { face: 1 });
+  const happy = await h.look("face-happy");
+  await h.send("battery", 1, 20);
+  await h.run(1000);
+  assert.ok(!same(happy, await h.look("battery-low")));
+  await h.run(4000);
+  assert.ok(same(happy, await h.look("face-happy")));
+});
+
 test("LVGL's memory is enough after a lot of use", async () => {
   const h = await withPrograms(PROGRAMS, 0);
   for (let i = 0; i < 60; i++) {
     await h.press([RIGHT, RIGHT, LEFT, OK][i % 4]);
     await h.send("card", i % 7 ? 1 : 0);
+  }
+  await h.send("app", "Laptop 3");
+  for (let i = 0; i < 60; i++) {
+    await h.send("scene", 1 + (i % 6), i % 10, 1, 0, 1, i * 3, i * 3, 1);
+    await h.run(100);
   }
   const used = Number(await h.send("memory"));
   console.log(`  LVGL memory: at most ${used} of 40960 bytes`);

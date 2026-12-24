@@ -53,7 +53,7 @@ export function buildRobot() {
   const out = join(firmware, "tests", "build", "robot");
   mkdirSync(out, { recursive: true });
   const robot = join(firmware, "libraries", "MihawkRobot", "src");
-  const { run, flags, link } = compiler([robot, join(firmware, "libraries", "MihawkPort", "src"), jsmn]);
+  const { run, flags, link } = compiler([robot, join(firmware, "libraries", "MihawkPort", "src"), join(firmware, "libraries", "MihawkScreens", "src"), jsmn]);
   run(cxx, [...flags(true), ...find(robot, ".cpp"), join(firmware, "tests", "robot", "robot.cpp")], out);
   const exe = join(out, windows ? "robot.exe" : "robot");
   link(find(out, object), exe, out);

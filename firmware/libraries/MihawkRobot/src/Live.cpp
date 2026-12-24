@@ -8,18 +8,23 @@
 #include <jsmn.h>  // comes with the ESP32 tools
 
 using namespace MihawkPort;
+using MihawkScreens::NOTHING_CM;
+using MihawkScreens::Scene;
 
 namespace MihawkRobot {
 
 static const char START = 0x1E;
 static const uint32_t SILENCE_MS = 2000;
 static const uint32_t SLOW_USB = 115200, FAST_USB = 921600;
-static const int NOTHING_CM = 400;
+static const uint32_t SCENE_EVERY_MS = 66;  // as often as the Nano measures a distance
+static const uint32_t SWEEP_MS = 3000;      // the radar, from one side to the other (start value)
+static const uint32_t RADAR_START_MS = 500;
 static const uint32_t FIRST_VALUE_MS = 500;  // a distance sensor that was just set up
 static const uint8_t LINE_SIGNAL = 0;  // signal 1 (A) of its port (D-028)
 // Servo MG90S, start values
 static const int SERVO_0_US = 500, SERVO_180_US = 2400;
 static const int SERVO_MS_PER_DEGREE = 2;
+static int servoUs(int angle) { return SERVO_0_US + (SERVO_180_US - SERVO_0_US) * angle / 180; }
 
 enum : uint8_t { PORT_NONE, PORT_DISTANCE, PORT_LINE, PORT_PINS };
 enum : uint8_t { READ_DISTANCE, READ_LINE, READ_MOTION, READ_BATTERY, READ_BUTTON, READ_PIN };
@@ -173,6 +178,8 @@ void Live::stopAll(End why, bool servosToo, uint32_t ms) {
   drive.stop(why, ms);
   sound.stop(why);
   tellEnded();
+  radar.on = false;
+  shows = Scene();
   if (!servosToo) return;
   for (auto &s : servos) {
     if (s.busy) ended(s.id, why);
@@ -182,6 +189,12 @@ void Live::stopAll(End why, bool servosToo, uint32_t ms) {
     if (servos[i].angle >= 0 && power.hubOn) body.servoOff(i);
     servos[i].angle = -1;  // someone may turn it by hand now
   }
+}
+
+void Live::stopRadar() {
+  if (!radar.on) return;
+  radar.on = false;
+  shows = Scene();
 }
 
 void Live::close(End why, uint32_t ms) {
@@ -340,6 +353,7 @@ const char *Live::handle(const Message &m, uint32_t ms) {
     int number = 0, angle = 0, time = 0;
     if (!m.needed("servo", 1, 2, number)) return "bad-value";
     auto &s = servos[number - 1];
+    if (radar.servo == number - 1) stopRadar();  // the block takes its servo over
     if (is("servo.off")) {
       if (s.busy) ended(s.id, End::STOPPED);
       s.busy = false;
@@ -349,12 +363,62 @@ const char *Live::handle(const Message &m, uint32_t ms) {
     }
     if (!m.needed("angle", 0, 180, angle) || !m.whole("ms", 0, 60000, time)) return "bad-value";
     if (!canAct(error)) return error;
-    if (!body.servo(number - 1, SERVO_0_US + (SERVO_180_US - SERVO_0_US) * angle / 180, time)) return "failed";
+    if (!body.servo(number - 1, servoUs(angle), time)) return "failed";
     if (s.busy) ended(s.id, End::REPLACED);
     // A servo can't tell when it has arrived, so the time is estimated.
     const int way = s.angle < 0 ? 180 : abs(angle - s.angle);
     const int needs = way * SERVO_MS_PER_DEGREE;
     s = {true, id, ms + (time > needs ? time : needs) + 50, angle};
+    return nullptr;
+  }
+
+  // Screen
+  if (is("face.show")) {
+    const int face = m.find("face");
+    for (int i = 0; i < MihawkScreens::FACES && face >= 0; i++) {
+      if (!m.is(face, MihawkScreens::FACE_NAMES[i])) continue;
+      if (!canAct(error)) return error;
+      stopRadar();
+      shows = Scene();
+      shows.kind = Scene::FACE;
+      shows.face = i;
+      return nullptr;
+    }
+    return "bad-value";
+  }
+  if (is("face.value")) {
+    Source s;
+    char text[16];
+    if ((error = source(m, 0, s))) return error;
+    if (s.what > READ_BATTERY) return "bad-value";
+    if (!canAct(error)) return error;
+    error = value(s, text, sizeof(text), ms);
+    if (error && strcmp(error, "busy") && !(s.what == READ_DISTANCE && !strcmp(error, "no-device"))) return error;
+    static const Scene::Kind KINDS[] = {Scene::DISTANCE, Scene::LINE, Scene::MOTION, Scene::BATTERY};
+    stopRadar();
+    shows = Scene();
+    shows.kind = KINDS[s.what];
+    shows.port = s.at;
+    showsAt = ms - SCENE_EVERY_MS;
+    return nullptr;
+  }
+  if (is("face.radar")) {
+    int number = 0, port = 0;
+    if (!m.needed("servo", 1, 2, number) || !m.needed("port", 1, 5, port)) return "bad-value";
+    if (!canAct(error)) return error;
+    if (devices[port] != PORT_DISTANCE) return "wrong-mode";
+    if (radar.on && radar.servo == number - 1 && shows.port == port) return nullptr;  // for example in a loop
+    if (!body.servo(number - 1, servoUs(0), RADAR_START_MS)) return "failed";
+    auto &s = servos[number - 1];
+    if (s.busy) ended(s.id, End::REPLACED);
+    s.busy = false;
+    s.angle = 0;
+    radar = {true, static_cast<uint8_t>(number - 1), ms + RADAR_START_MS};
+    shows = Scene();
+    shows.kind = Scene::RADAR;
+    shows.port = port;
+    shows.toLeft = true;
+    showsAt = ms;
     return nullptr;
   }
 
@@ -453,6 +517,36 @@ const char *Live::handle(const Message &m, uint32_t ms) {
 
 // ---- Things that happen by themselves ----
 
+void Live::updateScene(uint32_t ms) {
+  if (radar.on) {
+    const int32_t gone = ms - radar.since;
+    if (gone < 0) return;  // the servo is still on its way to the start
+    auto &s = servos[radar.servo];
+    if (gone == 0 || gone >= static_cast<int32_t>(SWEEP_MS) || s.angle == (shows.toLeft ? 0 : 180)) {
+      if (gone >= static_cast<int32_t>(SWEEP_MS)) {
+        shows.toLeft = !shows.toLeft;
+        radar.since = ms;
+      }
+      s.angle = shows.toLeft ? 180 : 0;  // where it is going
+      body.servo(radar.servo, servoUs(s.angle), SWEEP_MS);
+    }
+  }
+  if (shows.kind < Scene::DISTANCE || ms - showsAt < SCENE_EVERY_MS) return;
+  showsAt = ms;
+  const uint8_t what = shows.kind == Scene::RADAR || shows.kind == Scene::DISTANCE ? READ_DISTANCE
+                     : shows.kind == Scene::LINE ? READ_LINE : shows.kind == Scene::MOTION ? READ_MOTION : READ_BATTERY;
+  if (radar.on) {
+    const int done = (ms - radar.since) * 180 / SWEEP_MS;
+    shows.angle = shows.toLeft ? done : 180 - done;
+  }
+  char text[16];
+  const char *error = value({what, shows.port}, text, sizeof(text), ms);
+  shows.missing = error && what == READ_DISTANCE && !strcmp(error, "no-device");
+  if (error) return;  // the last value stays
+  shows.known = true;
+  shows.value = what == READ_LINE ? *text == 't' : static_cast<int>(lroundf(strtof(text, nullptr)));
+}
+
 void Live::loop(uint32_t ms) {
   if (open && !silent && ms - heard >= SILENCE_MS) {  // the cable is out, or the app stopped
     silent = true;
@@ -469,6 +563,7 @@ void Live::loop(uint32_t ms) {
       ended(s.id, End::FINISHED);
     }
   if (!open || silent) return;
+  updateScene(ms);
 
   const uint8_t problems = power.hubOn ? body.portProblems() : 0;
   for (uint8_t port = 1; port <= 5; port++) {

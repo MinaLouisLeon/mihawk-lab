@@ -141,7 +141,10 @@ int main() {
     else if (what == "release") live.button("left", false);
     else if (what == "holdOk") live.disconnect(now);
     else if (what == "connected") printf("%s\n", live.connectedTo() ? live.connectedTo() : "-");
-    else if (what == "feel") {  // x y z turn, for a number of readings
+    else if (what == "scene") {
+      const auto &s = live.scene();
+      printf("%d %d %d %d %d %d %d %d\n", s.kind, s.face, s.port, s.missing, s.known, s.value, s.angle, s.toLeft);
+    } else if (what == "feel") {  // x y z turn, for a number of readings
       float x, y, z, t;
       int count;
       if (sscanf(rest, "%f %f %f %f %d", &x, &y, &z, &t, &count) != 5) return 1;

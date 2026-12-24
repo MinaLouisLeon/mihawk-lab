@@ -335,6 +335,101 @@ test("the hub is switched off, and the battery is low or empty", async () => {
   assert.equal((await r.app("motor.run", { left: 50, right: 50 })).error, "battery-low");
 });
 
+const [NONE, FACE, DISTANCE, LINE, MOTION, BATTERY, RADAR] = [0, 1, 2, 3, 4, 5, 6];
+async function scene(r) {
+  const [kind, face, port, missing, known, value, angle, toLeft] = (await r.cmd("scene"))[0].split(" ").map(Number);
+  return { kind, face, port, missing, known, value, angle, toLeft };
+}
+
+test("faces stay until the blocks end or are stopped", async () => {
+  const r = await connected();
+  assert.equal((await scene(r)).kind, NONE);
+  const names = ["calm", "happy", "laughing", "sad", "angry", "surprised", "sleepy", "love", "dizzy", "wink"];
+  for (const [i, face] of names.entries()) {
+    assert.equal((await r.app("face.show", { face })).ok, true);
+    const s = await scene(r);
+    assert.deepEqual([s.kind, s.face], [FACE, i]);
+  }
+  assert.equal((await r.app("face.show", { face: "grumpy" })).error, "bad-value");
+  assert.equal((await r.app("face.show")).error, "bad-value");
+  await r.run(3000);
+  assert.equal((await scene(r)).kind, FACE);
+  for (const how of ["end", "stop"]) {
+    await r.app("face.show", { face: "happy" });
+    await r.app(how);
+    assert.equal((await scene(r)).kind, NONE, how);
+  }
+  await r.app("face.show", { face: "happy" });
+  await r.cmd("run 2500");
+  assert.equal((await scene(r)).kind, NONE, "the app is gone");
+});
+
+test("sensor values on the screen follow the sensors", async () => {
+  const r = await connected();
+  assert.equal((await r.app("face.value", { source: "distance", port: 2 })).error, "wrong-mode");
+  await r.app("port.setup", { port: 2, device: "distance" });
+  assert.equal((await r.app("face.value", { source: "distance", port: 2 })).ok, true, "just set up is fine");
+  assert.deepEqual([(await scene(r)).kind, (await scene(r)).known], [DISTANCE, 0]);
+  await r.run(300);
+  assert.deepEqual([(await scene(r)).port, (await scene(r)).value], [2, 12]);
+  await r.cmd("mm 65535");
+  await r.run(100);
+  assert.equal((await scene(r)).value, 400);
+  await r.cmd("missing 2");
+  await r.run(100);
+  assert.equal((await scene(r)).missing, 1);
+  await r.cmd("missing 0");
+  await r.run(100);
+  assert.equal((await scene(r)).missing, 0);
+  await r.app("port.setup", { port: 1, device: "line" });
+  await r.app("face.value", { source: "line", port: 1 });
+  await r.cmd("bits 1");
+  await r.run(100);
+  assert.deepEqual([(await scene(r)).kind, (await scene(r)).value], [LINE, 1]);
+  await r.app("face.value", { source: "battery" });
+  await r.run(100);
+  assert.deepEqual([(await scene(r)).kind, (await scene(r)).value], [BATTERY, 80]);
+  await r.app("face.value", { source: "motion" });
+  await r.app("motor.turn", { deg: -90 });
+  await r.run(4000);
+  const s = await scene(r);
+  assert.equal(s.kind, MOTION);
+  near(s.value, -90, 6, "turned left");
+  assert.equal((await r.app("face.value", { source: "button" })).error, "bad-value");
+});
+
+test("the radar sweeps by itself, until another action takes its servo", async () => {
+  const r = await connected();
+  assert.equal((await r.app("face.radar", { servo: 1, port: 2 })).error, "wrong-mode");
+  await r.app("port.setup", { port: 2, device: "distance" });
+  const start = await r.app("face.radar", { servo: 1, port: 2 });
+  assert.match(start.all.join(), /nano servo 0 500 500/);
+  const seen = [];
+  const moves = [];
+  for (let i = 0; i < 70; i++) {
+    if (i % 10 === 0) await r.app("ping");
+    moves.push(...(await r.cmd("run 100")).filter((l) => l.startsWith("nano")));
+    seen.push(await scene(r));
+  }
+  assert.deepEqual(moves, ["nano servo 0 2400 3000", "nano servo 0 500 3000", "nano servo 0 2400 3000"]);
+  assert.ok(seen.every((s) => s.kind === RADAR && s.angle <= 180));
+  assert.ok(seen.slice(8, 34).every((s, i, all) => s.toLeft && (!i || s.angle >= all[i - 1].angle)), "first to the left");
+  assert.ok(seen.slice(37, 64).every((s, i, all) => !s.toLeft && (!i || s.angle <= all[i - 1].angle)), "then back");
+  assert.equal(seen.at(-1).value, 12);
+  assert.equal((await r.app("face.radar", { servo: 1, port: 2 })).all.length, 1, "the same block again changes nothing");
+  await r.app("servo.move", { servo: 2, angle: 10 });
+  assert.equal((await scene(r)).kind, RADAR);
+  await r.app("servo.move", { servo: 1, angle: 90 });
+  assert.equal((await scene(r)).kind, NONE);
+  await r.app("face.radar", { servo: 1, port: 2 });
+  await r.run(1000);
+  await r.app("face.show", { face: "wink" });
+  assert.deepEqual((await r.cmd("run 4000")).filter((l) => l.startsWith("nano servo ")), []);
+  await r.app("face.radar", { servo: 1, port: 2 });
+  assert.match((await r.app("stop")).all.join(), /servoOff 0/);
+  assert.equal((await scene(r)).kind, NONE);
+});
+
 test("pick-up, shake and bump", async () => {
   const kinds = (out) => out.filter((l) => l.startsWith("< ")).map((l) => JSON.parse(l.slice(2)).kind);
   const r = await connected();

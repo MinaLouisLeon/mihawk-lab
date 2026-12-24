@@ -52,8 +52,8 @@ Each message is one short line of JSON text, so it is easy to read and test.
 | `servo.move` | `servo` 1 or 2, `angle` 0–180, `ms` (optional, for a slow move) |
 | `servo.off` | `servo` |
 | `face.show` | `face`: `calm`, `happy`, `laughing`, `sad`, `angry`, `surprised`, `sleepy`, `love`, `dizzy` or `wink` |
-| `face.value` | `source`: `distance`, `line`, `motion` or `battery`; `port` when needed |
-| `face.radar` | `servo`, `port`; the hub sweeps and draws the radar itself |
+| `face.value` | `source`: `distance`, `line`, `motion` or `battery`; `port` when needed. The hub keeps the value on the screen up to date |
+| `face.radar` | `servo`, `port`; the hub sweeps and draws the radar itself. A servo action for the same servo, or another `face` message, ends it |
 | `sound.note` | `note` (for example `C4`, `F#5` or `Bb3`; `-` is silence), `ms` |
 | `sound.melody` | `notes`: a list of up to 128 `[note, ms]` |
 | `sound.stop` | none |

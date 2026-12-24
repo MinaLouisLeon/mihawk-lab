@@ -2,6 +2,7 @@
 // (docs/protocol/app-to-hub.md, D-014 stack 6, D-028). Everything here runs in one task.
 #pragma once
 #include <MihawkPort.h>
+#include <Scene.h>
 #include <stddef.h>
 #include "Drive.h"
 #include "Motion.h"
@@ -56,6 +57,7 @@ class Live {
   void disconnect(uint32_t ms);                 // someone held OK
 
   const char *connectedTo() const { return open && !silent ? app : nullptr; }
+  const MihawkScreens::Scene &scene() const { return shows; }  // NONE: nothing yet, or the blocks ended
   Drive drive;
 
  private:
@@ -68,6 +70,8 @@ class Live {
   const char *source(const Message &m, int object, Source &s);
   const char *value(const Source &s, char *text, size_t size, uint32_t ms);
   void stopAll(End why, bool servosToo, uint32_t ms);
+  void stopRadar();
+  void updateScene(uint32_t ms);
   void close(End why, uint32_t ms);  // the app is gone: also the ports are off
   void tellEnded();
   void ended(int32_t id, End why);
@@ -96,6 +100,13 @@ class Live {
   uint32_t setupAt[6] = {};
   uint8_t analogPins = 0, problemsTold = 0;
   const char *held = "none";
+  MihawkScreens::Scene shows;
+  uint32_t showsAt = 0;
+  struct {
+    bool on;
+    uint8_t servo;
+    uint32_t since;  // this half of the sweep; in the future while the servo goes to its start
+  } radar = {false, 0, 0};
   Source watched[WATCHED];
   int watchCount = 0;
   uint32_t watchEvery = 0, watchLast = 0;

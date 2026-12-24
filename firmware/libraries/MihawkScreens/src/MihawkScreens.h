@@ -3,6 +3,7 @@
 #pragma once
 #include <stdint.h>
 #include "MihawkTexts.h"
+#include "Scene.h"
 
 namespace MihawkScreens {
 
@@ -48,5 +49,8 @@ void insertCard();
 void programStopped();
 void programBroken();  // its file is broken: send it again from the app
 void checkPort(int port, const char *device);
+
+// A face, a sensor value or the radar. Call it as often as you like: it draws only what changed.
+void show(const Scene &scene);
 
 }  // namespace MihawkScreens

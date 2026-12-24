@@ -796,7 +796,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–29)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–30)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -835,3 +835,8 @@ Faces and sensor screens:
 
 28. Face style (owner, 2026-12-24): eyes and a mouth, version B in `docs/design/faces/1-style.png`. Rejected: eyes only, because some feelings are harder to tell apart.
 29. The faces (owner, 2026-12-24): ten, approved as drawn in `docs/design/faces/2-faces.png`. Their names in messages: `calm`, `happy`, `laughing`, `sad`, `angry`, `surprised`, `sleepy`, `love`, `dizzy` and `wink`. They move a little: the eyes blink now and then, and the "z" floats on `sleepy`.
+30. The radar and the sensor screens (owner, 2026-12-24), approved as drawn in `docs/design/faces/3-radar-values.png`. The limits are start values, to tune on a real robot.
+    - Radar: half a circle up to 1 metre; things farther away aren't drawn. Dots nearer than 50 cm are red, others green, and old dots fade. The number is the distance measured right now.
+    - Distance: a big number in cm and a ring that is full at 1 metre; "Nothing near" when nothing is in range.
+    - Line sensor: a picture of the line, with "Line" or "No line". Motion: how many degrees the robot turned, and to which side. Battery: the level in percent.
+    - A blue square shows the port number.

@@ -101,7 +101,7 @@ void loop() {
 
   const Button pressed = buttonPressed();
   liveLoop(hubOn, card.in(), battery, cell1, cell2);
-  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), nullptr, liveApp()};
+  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), nullptr, liveApp(), liveScene()};
   const Do todo = launcher.loop(facts, pressed, millis());
   if (facts.updatingNano) {
     screenDrawNow();

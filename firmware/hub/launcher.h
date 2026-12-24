@@ -14,6 +14,7 @@ struct Facts {
   uint8_t batteryPercent;
   const char *asksToConnect;  // the computer that wants to connect, or nullptr
   const char *connected;      // the app that is connected, or nullptr
+  MihawkScreens::Scene scene;  // what the app shows, if anything
 };
 
 enum class Do : uint8_t { NOTHING, START_PROGRAM, ALLOW, REFUSE };
@@ -34,7 +35,7 @@ class Launcher {
 
  private:
   enum View : uint8_t {
-    NONE, HUB_OFF, UPDATING, EMPTY, ASK, STOPPED, BROKEN, LOW_WARNING, CONNECTED, PHONE, NO_CARD, CHOOSE
+    NONE, HUB_OFF, UPDATING, EMPTY, ASK, STOPPED, BROKEN, LOW_WARNING, SCENE, CONNECTED, PHONE, NO_CARD, CHOOSE
   };
   static const uint32_t LOW_WARNING_MS = 4000;
   View choose(const Facts &facts, uint32_t ms) const;

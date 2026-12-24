@@ -3,6 +3,7 @@
 // The C files are committed, so this only runs again when a drawing or a font size changes.
 //
 //   firmware/art/programs/*.svg   program icons, 100 x 100 around the middle; made in two sizes
+//   firmware/art/faces/*.svg      the faces; the part that blinks is in its own file, *-eyes.svg
 //   firmware/art/screens/*.svg    pictures for the other screens, drawn on the whole 240 x 240 screen
 //
 // Usage: pnpm firmware:art
@@ -29,7 +30,9 @@ const fonts = [
   { name: "mihawk_small", weight: 700, size: 17, range: LETTERS },
   { name: "mihawk_text", weight: 800, size: 21, range: LETTERS },
   { name: "mihawk_title", weight: 800, size: 25, range: LETTERS },
-  { name: "mihawk_port", weight: 800, size: 60, range: "0x31-0x35" },
+  { name: "mihawk_value", weight: 800, size: 36, range: "0x20,0x25,0x30-0x39,0x63,0x6D" }, // digits, "cm" and "%"
+  { name: "mihawk_number", weight: 800, size: 60, range: "0x30-0x39,0xB0" }, // digits and the degree sign
+  { name: "mihawk_huge", weight: 800, size: 78, range: "0x30-0x39" },
 ];
 for (const { name, weight, size, range } of fonts) {
   const file = join(out, `${name}.c`);
@@ -136,6 +139,7 @@ for (const f of programs) {
   addPicture(cName("icon", f), join(art, "programs", f), 100);
   addPicture(`${cName("icon", f)}_side`, join(art, "programs", f), 66); // the neighbours at the edges
 }
+for (const f of svgs("faces")) addPicture(cName("face", f), join(art, "faces", f), 240);
 for (const f of svgs("screens")) addPicture(cName("picture", f), join(art, "screens", f), 240);
 
 const note = "// Made by scripts/make-screen-art.mjs from firmware/art/. Don't edit: change the drawings instead.\n";
@@ -164,6 +168,12 @@ typedef struct {
 extern const mihawk_icon_t mihawk_icons[];
 extern const int mihawk_icon_count;
 
+// The faces, in the order of FACE_NAMES in Scene.h.
+typedef struct {
+  const mihawk_picture_t *still, *eyes;  // eyes: the part that blinks, or NULL
+} mihawk_face_t;
+extern const mihawk_face_t mihawk_faces[];
+
 ${fonts.map((f) => `extern const lv_font_t ${f.name};`).join("\n")}
 
 #ifdef __cplusplus
@@ -186,6 +196,17 @@ const mihawk_icon_t mihawk_icons[] = {
 ${chooser.map((f) => `  {"${basename(f, ".svg")}", &${cName("icon", f)}, &${cName("icon", f)}_side},`).join("\n")}
 };
 const int mihawk_icon_count = ${chooser.length};
+`,
+);
+const names = readFileSync(join(out, "..", "Scene.h"), "utf8").match(/FACE_NAMES\[\] = \{([^}]*)\}/)[1].match(/\w+/g);
+const drawn = svgs("faces").map((f) => basename(f, ".svg"));
+writeFileSync(
+  join(out, "faces.c"),
+  `${note}#include "pictures.h"
+
+const mihawk_face_t mihawk_faces[] = {
+${names.map((n) => `  {&face_${n}, ${drawn.includes(`${n}-eyes`) ? `&face_${n}_eyes` : "NULL"}},  // ${n}`).join("\n")}
+};
 `,
 );
 for (const p of pictures) console.log(`${p.name.padEnd(24)} ${String(p.bytes).padStart(6)} bytes`);

@@ -35,7 +35,7 @@ static bool dark(void *, int x, int y) { return qrRows[y][x] == '1'; }
 static void showPhone() { MihawkScreens::phone((int)qrRows.size(), dark, nullptr, "Mihawk-4F2A", "k7m4x2q9"); }
 
 static Launcher launcher(programs, showPhone);
-static Facts facts = {true, true, false, Mihawk::BATTERY_OK, 75, nullptr, nullptr};
+static Facts facts = {true, true, false, Mihawk::BATTERY_OK, 75, nullptr, nullptr, {}};
 static std::string who, app;
 
 static std::vector<std::string> split(const std::string &line) {
@@ -74,7 +74,16 @@ int main() {
       facts.batteryPercent = (uint8_t)number(2);
     } else if (c == "ask") facts.asksToConnect = (who = a[1]).empty() ? nullptr : who.c_str();
     else if (c == "app") facts.connected = (app = a[1]).empty() ? nullptr : app.c_str();
-    else if (c == "qr") qrRows.assign(a.begin() + 1, a.end());
+    else if (c == "scene") {  // kind, face, port, missing, known, value, angle, toLeft
+      facts.scene.kind = (MihawkScreens::Scene::Kind)number(1);
+      facts.scene.face = (uint8_t)number(2);
+      facts.scene.port = (uint8_t)number(3);
+      facts.scene.missing = number(4);
+      facts.scene.known = number(5);
+      facts.scene.value = number(6);
+      facts.scene.angle = (uint8_t)number(7);
+      facts.scene.toLeft = number(8);
+    } else if (c == "qr") qrRows.assign(a.begin() + 1, a.end());
     else if (c == "text") MihawkScreens::setText((MihawkScreens::Text)number(1), a[2].c_str());
     else if (c == "press" || c == "run") {
       const int ms = c == "run" ? number(1) : 0;

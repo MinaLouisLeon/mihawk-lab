@@ -92,8 +92,8 @@ Switching back to live mode needs no re-flashing.
 - [ ] First Bluetooth connection: the hub asks "Connect?" and the learner presses OK on the hub (D-028).
 - [ ] The hub stops the motors if the link drops.
 - [ ] How live mode behaves: D-028 points 17–27 (2026-12-24).
-  - Written (2026-12-24), over USB: connecting, driving, turning, servos, sounds, ports, pins, sensor values, motion events, losing contact, and holding OK to disconnect (`firmware/libraries/MihawkRobot/`, `firmware/hub/live_mode.cpp`). 23 tests run the real message code with a pretend robot on the computer (`pnpm firmware:test`).
-  - Left: faces and the radar view, sending files, Bluetooth, Wi-Fi, and everything on a real hub: motor directions, turning, bump, pick-up and shake limits, and USB speeds.
+  - Written (2026-12-24), over USB: connecting, driving, turning, servos, sounds, ports, pins, faces, the radar, sensor values, motion events, losing contact, and holding OK to disconnect (`firmware/libraries/MihawkRobot/`, `firmware/hub/live_mode.cpp`). 26 tests run the real message code with a pretend robot on the computer (`pnpm firmware:test`).
+  - Left: sending files, Bluetooth, Wi-Fi, and everything on a real hub: motor directions, turning, bump, pick-up and shake limits, and USB speeds.
 - [ ] The line sensor uses signal 1 (A) of its port (D-028). Written; left: test with a real sensor.
 
 ## 7. Wi-Fi and identity (D-013, D-021)
@@ -108,8 +108,10 @@ Switching back to live mode needs no re-flashing.
 
 - [ ] Built-in round screen faces and reactions, and showing sensor readings and the battery level on the screen (D-018).
   - Ten faces with eyes and a mouth, moving a little (D-028). Drawings: `docs/design/faces/`.
-  - **Not decided yet:** the look of the radar and the sensor screens. Drawn, waiting for the owner.
+  - The radar and the sensor screens as drawn (D-028).
+  - Written and tested on the computer (2026-12-24), for live mode. Pictures of the real screens: `docs/design/faces/real-faces.png` and `real-values.png`. Left: the same faces for programs on the card, and a test on a real face.
 - [ ] The radar view on the screen, for robot 6 (D-018).
+  - Written and tested on the computer (2026-12-24), for live mode: the hub moves the servo and draws by itself. Left: programs on the card, drawing speed, and the servo's direction on a real robot.
 - [ ] Re-initialise the screen when the face module is plugged back in, using the detect wire and the screen's software reset command (D-022).
 - [ ] Send nothing to the screen, and keep its signal pins quiet, until the detect wire shows a face is plugged in. Stop again when it is removed (D-022).
   - Written (2026-12-24): this and the re-initialising above. Left: test by plugging a real face in and out.

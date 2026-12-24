@@ -24,6 +24,11 @@ static const struct {
   {"lineSensor", "Line sensor"},
   {"updating", "Updating"},
   {"dontSwitchOff", "Don't switch off"},
+  {"nothingNear", "Nothing near"},
+  {"line", "Line"},
+  {"noLine", "No line"},
+  {"right", "right"},
+  {"left", "left"},
 };
 static char *translated[TEXT_COUNT];
 

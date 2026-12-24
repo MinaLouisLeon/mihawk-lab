@@ -17,7 +17,7 @@ Launcher::View Launcher::choose(const Facts &f, uint32_t ms) const {
   if (stopped) return STOPPED;
   if (broken) return BROKEN;
   if (warning && ms - warnedAt < LOW_WARNING_MS) return LOW_WARNING;
-  if (f.connected) return CONNECTED;
+  if (f.connected) return f.scene.kind == MihawkScreens::Scene::NONE ? CONNECTED : SCENE;
   if (!f.card) return NO_CARD;
   return phoneOpen ? PHONE : CHOOSE;
 }
@@ -32,6 +32,7 @@ void Launcher::draw(View view, const Facts &f) {
     case STOPPED: MihawkScreens::programStopped(); break;
     case BROKEN: MihawkScreens::programBroken(); break;
     case LOW_WARNING: batteryLow(); break;
+    case SCENE: show(f.scene); break;
     case CONNECTED: MihawkScreens::connected(f.connected); break;
     case PHONE: showPhone(); break;
     case NO_CARD: insertCard(); break;
@@ -86,6 +87,8 @@ Do Launcher::loop(const Facts &f, Button pressed, uint32_t ms) {
   if (view != shown) {
     draw(view, f);
     shown = view;
+  } else if (view == SCENE) {
+    MihawkScreens::show(f.scene);
   } else if (view == CHOOSE) {
     const bool low = f.battery != BATTERY_OK;
     const int change = f.batteryPercent - percentShown;
