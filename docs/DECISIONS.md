@@ -973,5 +973,13 @@ The app plan was checked against these decisions. These points were missing.
 23. The hub's language files (auto-approved, 2026-12-24): the app puts them on the card together with the pictures, when it connects over USB (D-028 point 58).
 24. The small face pictures in Picture mode (point 21) are approved (owner, 2026-12-24).
 25. No Arabic in version 1 (owner, 2026-12-24). The English version is finished first, with all its features, and no more time goes into Arabic until then. The Arabic text and the mirrored screens made so far stay in the repository as drafts, and learners can't choose them. New features get English text only. Layouts stay ready for right-to-left languages (D-016). Points 20 and 21 stay for later.
+26. Restore hub and hub updates (auto-approved, 2026-12-24): they write the start program, the partition table, the start choice and the Launcher. They keep the learner's program, the hub's settings and the card, so "Restore hub" starts without "Are you sure?". The app's window can't be closed while the hub is being written.
+27. Programs and files on the hub (auto-approved, 2026-12-24): the screen opens from the window behind the hub's name, over USB or Wi-Fi, not Bluetooth. Over USB it ends a program that is running on the hub. `slots` and `system` can be opened but not renamed or deleted, and nothing in `system` can be changed. A whole program can be downloaded as one zip and put back. It replaces the same project's program without asking, like "Save to robot". A zip that isn't a program is refused before the hub is touched.
+28. Test drive (auto-approved, 2026-12-24): a card in Settings, over every connection. The robot drives for 2 seconds, and the learner types 5 to 500 cm.
+29. New app version (auto-approved, 2026-12-24): the app asks GitHub once at each start and says nothing without internet. App releases must be tagged like `v1.2.0`. The bar says "Ask a grown-up to download it", and its button opens the release page.
+30. Licences in the app (auto-approved, 2026-12-24): a "Licences" button in Settings shows the licence texts of our libraries and fonts, and where the source of the GPL tools is (D-002). It must be built before the first installer.
+31. The project file is not copied to the card (auto-approved, 2026-12-24). The card gets only the finished program or page.
+
+**Not decided yet:** the app's icon.
 
 **Not decided yet:** whether the installer needs a USB driver on Windows; it depends on the ESP32-S3 board (D-004).
