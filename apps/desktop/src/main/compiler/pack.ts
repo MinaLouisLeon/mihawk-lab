@@ -16,7 +16,9 @@ export interface Pack {
   files: Partial<Record<string, PackFile>>; // by platform, for example "win32-x64"
 }
 
-const FILES: Pack["files"] = {};
+const FILES: Pack["files"] = {
+  "win32-x64": { sha256: "eed97e8c94085a8368130f3f93bcef16c78b34501d5f4f96cacb6ac1ee881bef", size: 771_308_294, unpackedSize: 2_488_776_900 },
+};
 
 export function builtPack(): Pack {
   const built = JSON.parse(readFileSync(path.join(__dirname, "pack-version.json"), "utf8")) as Pick<Pack, "version" | "releaseTag">;
@@ -26,6 +28,6 @@ export function builtPack(): Pack {
 export const RELEASES = "https://github.com/MinaLouisLeon/mihawk-lab/releases/download";
 
 /** The longest path inside the pack, measured on the Windows files with the ESP32-S3 libraries. */
-export const LONGEST_INSIDE = 226;
+export const LONGEST_INSIDE = 175;
 
 export const packName = (pack: Pack, platform: string) => `mihawk-compiler-${pack.version}-${platform}.tar.gz`;
