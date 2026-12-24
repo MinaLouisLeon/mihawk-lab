@@ -4428,6 +4428,98 @@
 			)
 		)
 	)
+	(footprint "mihawk:Ground_Wire_2"
+		(layer "F.Cu")
+		(uuid "4c297891-0297-4048-8c07-cd21893b5202")
+		(at 63.1 61.55)
+		(property "Reference" "W2"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "123120cf-2c9e-4211-8532-6f25553f9a28")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Ground wire"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "9e5883ec-43b9-475f-8cc5-11f3b480e8a5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "582ac4b3-c43b-4f60-82f9-b1d6a012fd59")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5b27835c-d2a7-4b84-a0c9-511b08be2b16")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr through_hole board_only)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -0.265702 1.067428)
+			(end -0.884298 3.552572)
+			(stroke
+				(width 0.15)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "04e1267f-5f01-4da2-8f33-eebc46e0367a")
+		)
+		(fp_line
+			(start 0 0)
+			(end -1.15 4.62)
+			(stroke
+				(width 0.15)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "62f34bae-27c8-4ca4-a013-13b5e51479fe")
+		)
+		(pad "1" thru_hole circle
+			(at 0 0)
+			(size 1.5 1.5)
+			(drill 0.8)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "GND")
+			(zone_connect 2)
+			(uuid "2fb460c5-f739-48e2-aed0-cdb86e0cb474")
+		)
+		(pad "2" thru_hole circle
+			(at -1.15 4.62)
+			(size 1.5 1.5)
+			(drill 0.8)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "GND")
+			(zone_connect 2)
+			(uuid "187a378e-1d55-441e-9171-35e35f7ee6e0")
+		)
+		(embedded_fonts no)
+	)
 	(footprint "mihawk:Jumper_Pin"
 		(layer "F.Cu")
 		(uuid "4cc40572-8e72-49ed-b275-49b135675b9f")
@@ -12016,6 +12108,98 @@
 				(xyz 0 0 0)
 			)
 		)
+	)
+	(footprint "mihawk:Ground_Wire_1"
+		(layer "F.Cu")
+		(uuid "85d8662e-0505-404c-a91e-8de9f759a87a")
+		(at 94 130)
+		(property "Reference" "W1"
+			(at 0 0 0)
+			(layer "F.SilkS")
+			(hide yes)
+			(uuid "c29aee32-dcfb-4db9-b8c9-a77e9e02579f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "Ground wire"
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "5d0c7799-b268-4101-a9dc-54f46b638efb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "cf38f531-c3d3-40ee-b56b-d622e24196f5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 0 0 0)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6fd02a97-dbed-4fc9-9ca4-d50b0f4c9646")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(attr through_hole board_only)
+		(duplicate_pad_numbers_are_jumpers no)
+		(fp_line
+			(start -1.057676 -0.302193)
+			(end -12.942324 -3.697807)
+			(stroke
+				(width 0.15)
+				(type default)
+			)
+			(layer "F.SilkS")
+			(uuid "12b80d04-7839-49b4-9efc-ed426cabe8fe")
+		)
+		(fp_line
+			(start 0 0)
+			(end -14 -4)
+			(stroke
+				(width 0.15)
+				(type default)
+			)
+			(layer "F.Fab")
+			(uuid "b133cc42-e992-469a-a253-96e58dc7d41c")
+		)
+		(pad "1" thru_hole circle
+			(at 0 0)
+			(size 1.6 1.6)
+			(drill 0.8)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "GND")
+			(zone_connect 2)
+			(uuid "3db7ab3d-5e9e-45c2-9989-8179ed6b51d6")
+		)
+		(pad "2" thru_hole circle
+			(at -14 -4)
+			(size 1.6 1.6)
+			(drill 0.8)
+			(layers "*.Cu" "*.Mask")
+			(remove_unused_layers no)
+			(net "GND")
+			(zone_connect 2)
+			(uuid "9b360d2d-f812-4bbf-b70e-996e412b8399")
+		)
+		(embedded_fonts no)
 	)
 	(footprint "mihawk:Jumper_Pin"
 		(layer "F.Cu")
@@ -20473,6 +20657,14 @@
 		(uuid "fdfe6e16-6506-4976-89b9-7e02709fe2e5")
 	)
 	(segment
+		(start 63.1 61.55)
+		(end 58.5 56.65)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "GND")
+		(uuid "0893fae9-c624-45e8-abc4-2b00425a84fd")
+	)
+	(segment
 		(start 64.732 131.28)
 		(end 64.732 136.36)
 		(width 1.2)
@@ -20553,6 +20745,14 @@
 		(uuid "2488eb10-5e7a-48ea-b25d-0dfc66ecfd44")
 	)
 	(segment
+		(start 58.5 56.65)
+		(end 57.6 55.75)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "GND")
+		(uuid "263f694b-9bd5-45d4-812b-a201d223d1bd")
+	)
+	(segment
 		(start 59.397999 80.988)
 		(end 59.397999 78.448)
 		(width 0.6)
@@ -20623,6 +20823,14 @@
 		(layer "B.Cu")
 		(net "GND")
 		(uuid "414151f2-3590-4708-825c-61a2a6dd1d8c")
+	)
+	(segment
+		(start 61.95 66.17)
+		(end 57.6 69.269999)
+		(width 0.5)
+		(layer "B.Cu")
+		(net "GND")
+		(uuid "43a888a6-6697-43e1-86cb-3eb7cbb34bfd")
 	)
 	(segment
 		(start 115.278 130.264)
