@@ -39,6 +39,14 @@ mkdirSync(imagesDir, { recursive: true });
 const run = promisify(execFile);
 const { images } = JSON.parse(readFileSync(join(root, "firmware", "boards.json"), "utf8"));
 
+// The hub's version, as the hub itself says it. Read first, so a mistake stops the build at once.
+const versionFile = join(root, "firmware", "libraries", "MihawkHub", "src", "HubVersion.h");
+const version = readFileSync(versionFile, "utf8").match(/version\(\) \{ return "(\d+\.\d+\.\d+)"; \}/)?.[1];
+if (!version) {
+  console.error(`No version like "1.2.3" in ${versionFile}`);
+  process.exit(1);
+}
+
 const BLUETOOTH = ["CONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED", "CONFIG_BT_NIMBLE_ROLE_OBSERVER_DISABLED", "CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1"];
 
 // arduino-cli erases the whole work folder when the number of files in the sketch folder changes, and
@@ -107,6 +115,8 @@ try {
   await Promise.all(images.filter((i) => i.name !== "atmega").map(build));
   // Makes a new or restored hub start in the Launcher.
   writeFileSync(join(imagesDir, "hub-otadata.bin"), launcherFirst());
+  // The app compares this with the connected hub, to offer an update (D-029 point 10).
+  writeFileSync(join(imagesDir, "hub-version.json"), JSON.stringify({ version }));
   // The app puts this one on the hub's card, as /system/pictures.bin (D-028 point 58).
   copyFileSync(join(root, "firmware", "card", "system", "pictures.bin"), join(imagesDir, "card-pictures.bin"));
 } catch (e) {
