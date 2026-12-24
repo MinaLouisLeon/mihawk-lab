@@ -46,14 +46,16 @@ function compiler(include) {
   return { run, flags, link };
 }
 
-export function buildRobot() {
+export function buildRobot(folder = "robot") {  // test files run at the same time, so each has its own
   const tools = resolve(firmware, "..", "downloaded-sources", "compiler", `${process.platform}-${process.arch}`, "arduino-data", "packages", "esp32", "tools", "esp32-libs");
   if (!existsSync(tools)) throw new Error("The ESP32 tools are missing. Run: pnpm bundle:tools");
   const jsmn = join(tools, readdirSync(tools)[0], "include", "espressif__jsmn", "include");
-  const out = join(firmware, "tests", "build", "robot");
+  const out = join(firmware, "tests", "build", folder);
   mkdirSync(out, { recursive: true });
   const robot = join(firmware, "libraries", "MihawkRobot", "src");
-  const { run, flags, link } = compiler([robot, join(firmware, "libraries", "MihawkPort", "src"), join(firmware, "libraries", "MihawkScreens", "src"), jsmn]);
+  const { run, flags, link } = compiler([robot, join(firmware, "libraries", "MihawkPort", "src"), join(firmware, "libraries", "MihawkScreens", "src"), jsmn, resolve(lvgl, "..", "LovyanGFX", "src")]);
+  // The unpacker that is built into the ESP32 chip, as LovyanGFX also has it.
+  run(cc, [...flags(false), "-DMINIZ_NO_STDIO", "-DMINIZ_NO_TIME", "-DMINIZ_NO_ARCHIVE_APIS", join(lvgl, "..", "LovyanGFX", "src", "lgfx", "utility", "lgfx_miniz.c")], out);
   run(cxx, [...flags(true), ...find(robot, ".cpp"), join(firmware, "tests", "robot", "robot.cpp")], out);
   const exe = join(out, windows ? "robot.exe" : "robot");
   link(find(out, object), exe, out);

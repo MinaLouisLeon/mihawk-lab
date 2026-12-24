@@ -1,6 +1,6 @@
 // Mihawk hub firmware: the Launcher and system services (D-025).
 // So far: choosing and starting programs, the hub power check, the battery, the link to the Nano,
-// the Nano's updates, and live mode over USB and Bluetooth. Wi-Fi comes next.
+// the Nano's updates, live mode over USB and Bluetooth, and saving programs to the card. Wi-Fi comes next.
 #include <BatteryGauge.h>
 #include <HubButtons.h>
 #include <HubNano.h>
@@ -10,6 +10,7 @@
 #include <Mihawk.h>
 #include <lvgl.h>
 #include "card.h"
+#include "card_files.h"
 #include "identity.h"
 #include "launcher.h"
 #include "live_mode.h"
@@ -30,11 +31,12 @@ static void showProgress(int percent) {
   screenDrawNow();
 }
 
-static void runSelected() {
-  const int i = launcher.selected();
+static void run(int i) {
+  liveProgramStarts(card.item(i).name);
   MihawkScreens::starting(card.item(i).name, card.item(i).icon);
   showProgress(0);
   startProgram(card.folder(i), showProgress);
+  liveProgramFailed();
   launcher.programBroken();  // startProgram() only comes back when the file is broken
   launcher.drawAgain();
 }
@@ -97,17 +99,27 @@ void loop() {
   reportNano();
   readBattery(hubOn);
   sleepWhenEmpty();
+  if (battery.state() == BATTERY_EMPTY) filesCancel();
   if (card.loop(hubOn) && card.in()) launcher.programsChanged(card.find(lastProgram()));
+  const FilesDid did = filesLoop();
+  if (did.changed && card.in()) {
+    const String at = launcher.selected() < card.count() ? card.folder(launcher.selected()) : String();
+    card.readAgain();
+    launcher.programsChanged(card.find(did.saved ? String(did.saved) : at));
+    if (did.saved) launcher.programSaved();
+  }
+  if (did.start && card.find(did.start) >= 0) run(card.find(did.start));
 
   const Button pressed = buttonPressed();
   liveLoop(hubOn, card.in(), battery, cell1, cell2);
-  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), liveAsks(), liveApp(), liveScene()};
+  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), liveAsks(), liveApp(), liveScene(),
+                 card.bad(), filesSaving(), filesIcon(), filesPercent()};
   const Do todo = launcher.loop(facts, pressed, millis());
   if (facts.updatingNano) {
     screenDrawNow();
     nanoUpdate();
   }
-  if (todo == Do::START_PROGRAM) runSelected();
+  if (todo == Do::START_PROGRAM) run(launcher.selected());
   if (todo == Do::ALLOW || todo == Do::REFUSE) liveAnswer(todo == Do::ALLOW);
   screenLoop();
   delay(2);

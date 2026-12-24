@@ -300,6 +300,57 @@ test("starting a program, and a wrong port", async () => {
   }
 });
 
+test("saving a program, then the new one is shown while the app stays connected", async () => {
+  const h = hub();
+  for (const p of ["Dance|music", "Line follower|line"]) await h.send("program", p);
+  await h.send("changed", 0);
+  await h.send("app", "Mihawk Lab");
+  await h.run(300);
+  await h.send("saving", "Line follower", "line", 0);
+  await h.run(50);
+  const empty = await h.look("saving-0");
+  await h.send("saving", "Line follower", "line", 60);
+  await h.run(50);
+  assert.ok(!same(empty, await h.look("saving-60")));
+  assert.equal((await h.press(OK)).todo, NOTHING);
+  await h.send("saving", "", "", 100);
+  await h.send("changed", 1);
+  await h.send("saved");
+  assert.deepEqual(await h.run(300), { todo: NOTHING, selected: 1 });
+  await h.look("choose-saved");
+  assert.deepEqual(await h.press(OK), { todo: START, selected: 1 });
+  // Blocks that draw a face take the screen back; without a face it says "Connected" again.
+  await h.send("scene", 1, 0, 0, 0, 0, 0, 0, 0);
+  await h.run(50);
+  await h.send("scene", 0, 0, 0, 0, 0, 0, 0, 0);
+  await h.run(50);
+  assert.equal((await h.press(OK)).todo, NOTHING);
+});
+
+test("a new program clears an old message about a broken one", async () => {
+  const h = hub();
+  await h.send("program", "Dance", "music");
+  await h.send("changed", 0);
+  await h.send("broken");
+  await h.run(50);
+  await h.send("saving", "Dance", "music", 5);
+  await h.run(50);
+  await h.send("saving", "", "", 0);
+  await h.run(300);
+  assert.equal((await h.press(OK)).todo, START);
+});
+
+test("a card that can't be read", async () => {
+  const h = hub();
+  await h.send("card", 0);
+  await h.send("badCard", 1);
+  await h.run(50);
+  const bad = await h.look("bad-card");
+  await h.send("badCard", 0);
+  await h.run(50);
+  assert.ok(!same(bad, await h.look("no-card-again")));
+});
+
 test("other languages: words with accents, and a longer text", async () => {
   const h = await withPrograms();
   await h.send("text", 9, "Insérez la carte mémoire");

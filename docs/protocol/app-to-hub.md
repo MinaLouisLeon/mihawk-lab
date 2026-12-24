@@ -1,6 +1,6 @@
 # Hub messages: app to hub
 
-Status: approved by the owner (2026-12-24) (D-028 point 6), updated the same day with the live-mode decisions (D-028 points 17–27). Protocol version: 1.0.
+Status: approved by the owner (2026-12-24) (D-028 point 6), updated the same day with the live-mode decisions (D-028 points 17–27) and the saving decisions (points 40–47). Protocol version: 1.0.
 
 The desktop app and the web creator pages send these messages to the hub. They are the same over USB, Bluetooth and Wi-Fi. The virtual hub in the simulator understands them too (D-014 stack 6). Values marked *(start value)* are first settings to tune on the sample boards.
 
@@ -87,25 +87,36 @@ Files and slots work over USB or Wi-Fi, not Bluetooth (D-014). They work only wh
 | `do` | Values |
 |---|---|
 | `launcher` | none. Leaves the program and returns to the Launcher. Over USB the app restarts the hub with the cable's reset wire instead, which also works when a program hangs: every restart begins in the Launcher |
-| `slot.list` | none |
-| `slot.run` | `slot` |
-| `file.list` | `path` |
-| `file.read` | `path`, `from`. The answer carries one piece of `data` |
-| `file.write` | `path`, `from`, `data` (one piece, up to 1,024 bytes, as base64 text) |
-| `file.finish` | `path`, `size`, `check`. The new copy replaces the old one only if the check is right (safe saving, D-014) |
-| `file.delete`, `file.rename` | `path`, and `to` for a new name |
-| `card.info` | none. Size and free space |
+| `slot.list` | `from` (optional, 0). The answer carries `slots`, each with `slot` (1–99), `folder`, `name`, `icon` and `project` (the project's hidden ID), and `next` when there are more: ask again with `from` = `next` |
+| `slot.run` | `slot`. Starts the program. The app sends it only when the learner asks for it: a saved program never starts by itself |
+| `file.list` | `path`, `from` (optional, 0). The answer carries `files`, each with `name` and `size`, or `name` and `"folder":true`; and `next`, as above |
+| `file.read` | `path`, `from`. The answer carries one piece of `data` (up to 1,024 bytes, base64) and the file's `size` |
+| `file.write` | `path`, `from`, `data` (one piece, up to 1,024 bytes, as base64 text). The first piece has `from` 0 and also carries `size` (the whole file, unpacked) and, for a packed file, `"packed":true`. In a packed file (zlib), `from` counts packed bytes |
+| `file.finish` | `path`, `size`, `check`: the CRC-32 of the unpacked file, as 8 hex digits. The new copy replaces the old one only if the check is right (safe saving, D-014) |
+| `file.delete`, `file.rename` | `path`, and `to` for the new full path. Works for files and folders |
+| `card.info` | none. The answer carries `sizeKB` and `freeKB` |
 | `card.format` | `confirm: true` |
 | `settings.get`, `settings.set` | `language` |
 | `wifi.info` | none. Name and password, answered over USB only |
 
 `/system` is protected: writing, renaming or deleting there gives the error `protected` (D-014). One exception: after formatting or on a new card, the app itself puts the default `/system` files back, with `"restore":true` in `file.write` and `file.finish`. The file tree never offers this to the learner.
 
+Saving a program (D-028 points 40–47):
+
+1. `usb.speed` 921600, then `slot.list`. If a slot has this project's ID, the app uses its folder. Otherwise it makes a new one with the lowest free number: `/slots/NN-name/`, with a name of small letters, digits and `-`.
+2. `info.json`: `{"name":"Line follower","icon":"line","project":"<ID>"}`.
+3. `program.bin`, packed. The app may have two pieces on the way before it waits for an answer, which hides the waiting time of the cable. A third gets `busy`.
+4. After `file.finish` the hub shows the new program, and the learner starts it with OK. When a program starts, the hub sends the event `program` with `started` and ends the connection.
+
+- One file at a time. A new `file.write` with `from` 0 drops an unfinished one. Lost contact, `bye` or holding OK on the hub also drops it; after holding OK, the next piece gets `cancelled`.
+- If the hub has no memory left to unpack, the first piece gets `failed`, and the app sends the file unpacked.
+- Paths have up to 120 bytes. Names can't contain `\ : * ? " < > |`, or end with a dot or a space.
+
 Hub updates and "Restore hub" (D-028) don't use these messages. The app writes them over USB with esptool, so they work even when the hub firmware is broken.
 
 ## Errors
 
-`unknown` (the hub doesn't know this message), `bad-value`, `busy`, `not-paired`, `hub-off`, `battery-low`, `no-card`, `card-full`, `not-found`, `protected`, `no-device`, `wrong-mode`, `failed`.
+`unknown` (the hub doesn't know this message), `bad-value`, `busy`, `not-paired`, `hub-off`, `battery-low`, `no-card`, `bad-card` (the hub can't read it: the app offers `card.format`), `card-full`, `cancelled`, `not-found`, `protected`, `no-device`, `wrong-mode`, `failed`.
 
 `busy` for a distance sensor means it was just set up and has no value yet: the app asks again a moment later.
 

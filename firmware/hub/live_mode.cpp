@@ -9,6 +9,7 @@
 #include <Preferences.h>
 #include <esp_random.h>
 #include "bluetooth.h"
+#include "card_files.h"
 #include "identity.h"
 
 using namespace Mihawk;
@@ -173,7 +174,12 @@ void liveLoop(bool hubOn, bool card, const BatteryGauge &battery, uint16_t cell1
     pressedHere = now == OK_BUTTON && live.connectedTo();
     before = now;
   }
-  if (pressedHere && live.connectedTo() && okHeldFor() >= HOLD_OK_MS) live.disconnect(millis());
+  if (pressedHere && live.connectedTo() && okHeldFor() >= HOLD_OK_MS) {
+    // Holding OK cancels a save; the next time it disconnects (D-028 points 19 and 44).
+    if (filesSaving()) filesCancel(true);
+    else live.disconnect(millis());
+    pressedHere = false;
+  }
 }
 
 const char *liveApp() {
@@ -193,6 +199,40 @@ const char *liveAsks() {
 void liveAnswer(bool yes) {
   Turn turn;
   live.answer(yes, millis());
+}
+
+const FileJob *liveFileJob() {
+  Turn turn;
+  return live.jobs.first();
+}
+
+bool liveFileWaits() {
+  Turn turn;
+  const FileJob *job = live.jobs.first();
+  return job && live.jobs.current(*job);
+}
+
+void liveFileAnswer(const char *json) {
+  Turn turn;
+  const FileJob *job = live.jobs.first();
+  if (!job) return;
+  if (json) live.fileAnswer(*job, json);
+  live.jobs.done();
+}
+
+uint32_t liveFileApp() {
+  Turn turn;
+  return live.jobs.now();
+}
+
+void liveProgramStarts(const char *name) {
+  Turn turn;
+  live.programStarts(name, millis());
+}
+
+void liveProgramFailed() {
+  Turn turn;
+  live.programFailed();
 }
 
 MihawkScreens::Scene liveScene() {

@@ -36,6 +36,21 @@ const { images } = JSON.parse(readFileSync(join(root, "firmware", "boards.json")
 
 const BLUETOOTH = ["CONFIG_BT_NIMBLE_ROLE_CENTRAL_DISABLED", "CONFIG_BT_NIMBLE_ROLE_OBSERVER_DISABLED", "CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1"];
 
+// arduino-cli erases the whole work folder when the number of files in the sketch folder changes, and
+// then compiles everything again (10 minutes for the hub). It writes that list in build.options.json as
+// one "../.." for each file. So the list is corrected first, and only the new file is compiled.
+function keepWork(work, sketchFolder) {
+  const file = join(work, "build.options.json");
+  if (!existsSync(file)) return;
+  const options = JSON.parse(readFileSync(file, "utf8"));
+  const [one, ...others] = (options.additionalFiles ?? "").split(",");
+  if (!one || others.some((o) => o !== one)) return; // not as expected: arduino-cli decides
+  const count = readdirSync(sketchFolder).filter((f) => /\.(c|cpp|S|h|hh|hpp)$/.test(f)).length;
+  if (!count) return;
+  options.additionalFiles = Array(count).fill(one).join(",");
+  writeFileSync(file, JSON.stringify(options, null, 2));
+}
+
 async function build({ name, sketch, fqbn }) {
   const out = join(buildDir, name);
   rmSync(out, { recursive: true, force: true });
@@ -43,6 +58,7 @@ async function build({ name, sketch, fqbn }) {
   // The hub answers one computer at a time and never looks for other devices: a smaller Bluetooth library.
   const lvgl = `"-I${join(root, "firmware", "lvgl").replaceAll("\\", "/")}" ${BLUETOOTH.map((d) => `-D${d}`).join(" ")}`;
   const settings = fqbn.startsWith("esp32:") ? ["compiler.c.extra_flags", "compiler.cpp.extra_flags"].flatMap((k) => ["--build-property", `${k}=${lvgl}`]) : [];
+  keepWork(join(buildDir, "work", name), join(root, sketch));
   const from = Date.now();
   // The work folder is kept, so only changed files are compiled again.
   const { stdout } = await run(

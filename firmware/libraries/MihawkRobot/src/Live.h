@@ -6,6 +6,7 @@
 #include <stdarg.h>
 #include <stddef.h>
 #include "Drive.h"
+#include "FileJobs.h"
 #include "Motion.h"
 #include "Sound.h"
 
@@ -76,9 +77,16 @@ class Live {
   const MihawkScreens::Scene &scene() const { return shows; }  // NONE: nothing yet, or the blocks ended
   Drive drive;
 
+  // The files on the card. A card can be slow, so another task does the work: it takes jobs.first(),
+  // answers with fileAnswer(), and then calls jobs.done().
+  FileJobs jobs;
+  void fileAnswer(const FileJob &job, const char *json);
+  // A program from the card starts: the app is told and let go. `programFailed`: it was broken after all.
+  void programStarts(const char *name, uint32_t ms);
+  void programFailed() { starting = false; }
+
  private:
   static const int LONGEST = 2048, TOKENS = 512, WATCHED = 8;
-  struct Message;
   struct Source {
     uint8_t what, at;
   };
@@ -110,6 +118,7 @@ class Live {
   Link from = Link::USB;   // who sent the message that is being handled
   Link owner = Link::USB;  // who is connected, if `open`
   bool open = false, silent = false;
+  bool starting = false;  // a program is being copied: no new apps
   char app[33] = "";
   uint32_t heard = 0;
   bool fastUsb = false;

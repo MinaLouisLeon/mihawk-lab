@@ -4,6 +4,10 @@
 #include <SD.h>
 #include <algorithm>
 #include <cJSON.h>
+#include <diskio.h>
+#include <ff.h>
+#include <sd_diskio.h>
+#include "card_files.h"
 
 Card card;
 
@@ -63,11 +67,49 @@ void Card::readWords() {
   cJSON_Delete(words);
 }
 
+static void unmount() {
+  filesCardOut();
+  SD.end();
+}
+
+// Is there a card at all? Asked before mounting, because SD.begin() only says that it didn't work.
+static uint8_t cardThere() {
+  Mihawk::spiBegin();
+  const uint8_t drive = sdcard_init(HubPins::CARD_CS, &SPI, SPEED);
+  if (drive != 0xFF && !(disk_initialize(drive) & STA_NOINIT)) return drive;
+  if (drive != 0xFF) sdcard_uninit(drive);
+  return 0xFF;
+}
+
+void Card::readAgain() {
+  readSlots();
+  readWords();
+}
+
+bool Card::format() {
+  if (mounted) unmount();
+  mounted = false;
+  last = 0;  // loop() looks at the new card right away
+  const uint8_t drive = cardThere();
+  if (drive == 0xFF) return false;
+  std::vector<uint8_t> work(4096);  // only while formatting
+  const char name[] = {static_cast<char>('0' + drive), ':', 0};
+  const MKFS_PARM how = {FM_FAT32, 0, 0, 0, 0};
+  const bool done = f_mkfs(name, &how, work.data(), work.size()) == FR_OK;
+  sdcard_uninit(drive);
+  if (!done || !SD.begin(HubPins::CARD_CS, SPI, SPEED)) return false;
+  mounted = true;
+  unreadable = false;
+  failed = 0;
+  return true;
+}
+
 bool Card::loop(bool hubOn) {
   if (!hubOn) {  // on USB power only, the card is left alone (D-009)
-    if (mounted) SD.end();
+    if (mounted) unmount();
     const bool changed = mounted;
-    mounted = false;
+    mounted = unreadable = false;
+    failed = 0;
     last = 0;
     return changed;
   }
@@ -76,14 +118,26 @@ bool Card::loop(bool hubOn) {
   if (mounted) {
     static uint8_t block[512];
     if (SD.readRAW(block, 0)) return false;
-    SD.end();
+    unmount();
     mounted = false;
     return true;
   }
-  Mihawk::spiBegin();
-  if (!SD.begin(HubPins::CARD_CS, SPI, SPEED)) return false;
+  const uint8_t drive = cardThere();
+  if (drive == 0xFF) {
+    unreadable = false;
+    failed = 0;
+    return false;
+  }
+  sdcard_uninit(drive);
+  if (!SD.begin(HubPins::CARD_CS, SPI, SPEED)) {
+    if (failed < 2) failed++;
+    unreadable = failed == 2;  // once can happen while the card is still sliding in
+    return false;
+  }
   mounted = true;
-  readSlots();
-  readWords();
+  unreadable = false;
+  failed = 0;
+  filesCardIn();
+  readAgain();
   return true;
 }

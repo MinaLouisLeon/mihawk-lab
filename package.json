@@ -14,7 +14,7 @@
     "bundle:check": "node tools/bundle/check-updates.mjs",
     "firmware:build": "node scripts/build-firmware.mjs",
     "firmware:art": "node scripts/make-screen-art.mjs",
-    "firmware:test": "node --test firmware/tests/nano.test.mjs firmware/tests/hub-nano.test.mjs firmware/tests/screens.test.mjs firmware/tests/start-choice.test.mjs firmware/tests/robot.test.mjs",
+    "firmware:test": "node --test firmware/tests/nano.test.mjs firmware/tests/hub-nano.test.mjs firmware/tests/screens.test.mjs firmware/tests/start-choice.test.mjs firmware/tests/robot.test.mjs firmware/tests/card.test.mjs",
     "courses:upload": "node scripts/upload-courses.mjs"
   },
   "devDependencies": {

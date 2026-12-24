@@ -75,8 +75,13 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - view, delete, upload, download and rename files and slots;
   - format the card as FAT32;
   - `/system` is protected.
+- [ ] Saving a program on the hub (D-028 points 40–47): the steps are in `docs/protocol/app-to-hub.md`.
+  - Send it packed at 921,600 baud. If that fails, use 115,200; if the hub can't unpack, send it unpacked.
+  - The project's hidden ID finds its slot. A new project gets the lowest free number, up to 99.
+  - After saving, tell the learner to press OK on the hub. The app never starts a saved program by itself.
+  - When the hub is off, ask to switch it on. When the card can't be read, offer to format it, after a warning that everything on it is erased. After formatting, put the default `/system` files back.
 - [ ] Project file: one `.mihawk` file per project (a zip). It holds:
-  - `project.json` (name, kit, mode, board, format version);
+  - `project.json` (name, hidden ID, kit, mode, board, format version);
   - blocks (Blockly JSON) and/or C++ code;
   - web pages and screen designs;
   - images and sounds;

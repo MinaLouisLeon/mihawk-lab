@@ -34,7 +34,8 @@ void chooseBattery(Battery battery);
 
 void starting(const char *name, const char *icon);
 void updating();
-void progress(int percent);  // the ring of the two screens above
+void saving(const char *name, const char *icon);  // the app sends a program or a file
+void progress(int percent);  // the ring of the three screens above
 
 // The Wi-Fi QR code. `dark` says if a square is black; it is asked only during this call.
 const int QR_MAX = 41;
@@ -46,6 +47,7 @@ void batteryLow();
 void batteryEmpty();
 void switchOn();
 void insertCard();
+void badCard();  // the hub can't read it: the app can format it
 void programStopped();
 void programBroken();  // its file is broken: send it again from the app
 void checkPort(int port, const char *device);

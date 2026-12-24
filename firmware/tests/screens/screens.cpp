@@ -36,7 +36,7 @@ static void showPhone() { MihawkScreens::phone((int)qrRows.size(), dark, nullptr
 
 static Launcher launcher(programs, showPhone);
 static Facts facts = {true, true, false, Mihawk::BATTERY_OK, 75, nullptr, nullptr, {}};
-static std::string who, app;
+static std::string who, app, saves, savesIcon;
 
 static std::vector<std::string> split(const std::string &line) {
   std::vector<std::string> parts(1);
@@ -68,6 +68,12 @@ int main() {
     else if (c == "broken") launcher.programBroken();
     else if (c == "hub") facts.hubOn = number(1);
     else if (c == "card") facts.card = number(1);
+    else if (c == "badCard") facts.badCard = number(1);
+    else if (c == "saving") {  // name, icon, percent
+      facts.saving = (saves = a[1]).empty() ? nullptr : saves.c_str();
+      facts.savingIcon = (savesIcon = a[2]).c_str();
+      facts.savingPercent = number(3);
+    } else if (c == "saved") launcher.programSaved();
     else if (c == "updating") facts.updatingNano = number(1);
     else if (c == "battery") {
       facts.battery = (Mihawk::BatteryState)number(1);

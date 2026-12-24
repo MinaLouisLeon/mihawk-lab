@@ -855,3 +855,14 @@ Points 32–39 approved by the owner (2026-12-24). The numbers are start values.
 37. The name on the hub: the app sends the computer's own name. A teacher can change it in the app, for example to "Laptop 3".
 38. Lost link: the blocks stop. The app tries to reconnect for 30 seconds without asking again, but the blocks don't restart by themselves. The app never connects by itself in any other case, because kits move between children.
 39. Bluetooth is on whenever the hub is switched on and in the Launcher. Other computers can't see the hub while an app is connected. Programs on the card get Bluetooth later, when that part is built.
+
+Saving programs to the card. Points 40–47 approved by the owner (2026-12-24):
+
+40. Sending: the app packs the program, and the hub unpacks it while saving. Expected time for a 1.2 MB program at 921,600 baud: about 16 s instead of 27 s (estimated, to measure on a real hub). If the fast speed fails, the app uses 115,200.
+41. Which slot: each project has a hidden ID. Sending it again replaces the program in its own slot. A new project gets the next free number, up to 99. So two projects can have the same name.
+42. The data a program saved (its `data/` folder) stays when the program is replaced.
+43. A saved program doesn't start by itself, because the robot could drive off the table. The hub shows the new program, and the child presses OK.
+44. Hub screen while saving: the program's name, a progress ring and "Don't unplug". Holding OK cancels the save.
+45. Cable pulled or power lost: the old program still works. The hub cleans up the unfinished copy at the next start.
+46. Saving needs the hub switched on, because the card isn't used on USB power alone. It is allowed during the low-battery warning and refused at the stop level.
+47. A card the hub can't read: the hub shows "Can't read card" (it was "Insert card"). The app offers to format it, after a warning that everything on it is erased.

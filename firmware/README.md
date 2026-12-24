@@ -2,7 +2,7 @@
 
 Built with the same arduino-cli that the desktop app bundles (D-025).
 
-- `hub/`: Launcher and system services (ESP32). So far: choosing and starting programs from the card, the hub power check, the battery, the link to the Nano, and the Nano's updates. Build it with `pnpm firmware:build`, which first makes the Nano's image (`hub/nano_image.h`)
+- `hub/`: Launcher and system services (ESP32). So far: choosing and starting programs from the card, the hub power check, the battery, the link to the Nano, the Nano's updates, live mode over USB and Bluetooth, and saving programs to the card. Build it with `pnpm firmware:build`, which first makes the Nano's image (`hub/nano_image.h`)
 - `atmega/`: Nano (ATmega328P) helper firmware: ports, servos, battery reading
 - `camera/`: ESP32-CAM firmware (Kit 4)
 - `libraries/Mihawk/`: the two-layer hub library

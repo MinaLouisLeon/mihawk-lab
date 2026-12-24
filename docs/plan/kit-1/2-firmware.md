@@ -61,17 +61,20 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - A program that crashes returns to the Launcher (D-028).
   - The Launcher also runs live mode.
   - Screen drawings: `docs/design/launcher/`, approved with version B for choosing (D-028).
-  - Without a card, only the Launcher and live mode work, and the screen shows "Insert card".
+  - Without a card, only the Launcher and live mode work, and the screen shows "Insert card". A card that can't be read shows "Can't read card" (D-028 point 47).
   - Written (2026-12-24): choosing, starting and leaving programs, and all the approved screens (`firmware/hub/`, `firmware/libraries/MihawkScreens/`). 16 tests run the real screens on the computer (`pnpm firmware:test`); pictures: `docs/design/launcher/real-1.png` and `real-2.png`.
   - A program never stays the "good" firmware, so the ESP32's own start-up code returns to the Launcher after a crash, a switch-off or OK held for 1.5 s (start value). Compiled only, not run on a hub.
   - The "Updating" ring stays still: during a Nano update the Nano listens on the screen's wires, so nothing may be drawn.
-  - Left: live mode, saving programs to the card, the Wi-Fi network behind the QR code, and tests on a real hub: crash and return (`firmware/tests/slot-program/`), copying time, screen and card on the same wires.
+  - Left: the Wi-Fi network behind the QR code, and tests on a real hub: crash and return (`firmware/tests/slot-program/`), copying time, screen and card on the same wires.
   - Program icons: ten, one for each Kit 1 robot, in the hub (2026-12-24) (D-028). Drawings: `firmware/art/programs/`.
   - A broken program file shows "Send it again" (written and tested on the computer, 2026-12-24) (D-028).
   - A name longer than about 15 letters slides slowly to its end and back (written and tested on the computer, 2026-12-24) (D-028). The hub's font has English and Western European letters only.
 - [ ] Flash order: slot programs sit where the Arduino IDE writes, and the Launcher after them, so an Arduino IDE upload doesn't erase the Launcher (D-028).
   - Written (2026-12-24): `firmware/hub/partitions.csv`, and `hub-otadata.bin`, which makes a new or restored hub start in the Launcher. Left: test an Arduino IDE upload on a real hub.
 - [ ] Safe saving: write a new copy, then replace the old one. Warn before a low-battery shutdown.
+- [ ] Saving programs from the app, and the file messages (D-028 points 40–47).
+  - Written (2026-12-24): `Files`, `FileJobs` and `Unpack` in `firmware/libraries/MihawkRobot/`, and `firmware/hub/card_files.cpp` and `card.cpp`. Packed programs, slots, the file tree, formatting, safe saving and clean-up after a power loss, and the new screens (`docs/design/launcher/real-saving.png`). Tested on the computer with a folder in place of the card (`firmware/tests/card.test.mjs`), also with the power going at every step of a save.
+  - Left: tests on a real hub: sending time at 921,600 baud, formatting, a card that can't be read, pulling the cable and the power, and enough memory to unpack (43 KB) with Bluetooth on. The messages `settings.get`, `settings.set` and `wifi.info` aren't built yet.
 
 ## 5. System services (D-014 stack 6)
 

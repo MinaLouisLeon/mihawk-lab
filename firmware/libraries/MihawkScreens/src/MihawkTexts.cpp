@@ -29,6 +29,8 @@ static const struct {
   {"noLine", "No line"},
   {"right", "right"},
   {"left", "left"},
+  {"cantReadCard", "Can't read card"},
+  {"dontUnplug", "Don't unplug"},
 };
 static char *translated[TEXT_COUNT];
 

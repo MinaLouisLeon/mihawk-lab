@@ -17,8 +17,9 @@ Launcher::View Launcher::choose(const Facts &f, uint32_t ms) const {
   if (stopped) return STOPPED;
   if (broken) return BROKEN;
   if (warning && ms - warnedAt < LOW_WARNING_MS) return LOW_WARNING;
-  if (f.connected) return f.scene.kind == MihawkScreens::Scene::NONE ? CONNECTED : SCENE;
-  if (!f.card) return NO_CARD;
+  if (f.saving) return SAVING;
+  if (f.connected && !fresh) return f.scene.kind == MihawkScreens::Scene::NONE ? CONNECTED : SCENE;
+  if (!f.card) return f.badCard ? BAD_CARD : NO_CARD;
   return phoneOpen ? PHONE : CHOOSE;
 }
 
@@ -36,6 +37,11 @@ void Launcher::draw(View view, const Facts &f) {
     case CONNECTED: MihawkScreens::connected(f.connected); break;
     case PHONE: showPhone(); break;
     case NO_CARD: insertCard(); break;
+    case BAD_CARD: MihawkScreens::badCard(); break;
+    case SAVING:
+      MihawkScreens::saving(f.saving, f.savingIcon);
+      progress(savingShown = f.savingPercent);
+      break;
     case CHOOSE:
       percentShown = f.batteryPercent;
       lowShown = f.battery != BATTERY_OK;
@@ -51,6 +57,8 @@ Do Launcher::loop(const Facts &f, Button pressed, uint32_t ms) {
     warnedAt = ms;
   }
   before = f.battery;
+  if (f.saving) stopped = broken = fresh = false;  // a new program comes: old messages are over
+  if (!f.connected || !f.card || f.scene.kind != MihawkScreens::Scene::NONE) fresh = false;
 
   // A button belongs to the screen the child sees, not to one that is about to appear.
   Do todo = Do::NOTHING;
@@ -89,6 +97,8 @@ Do Launcher::loop(const Facts &f, Button pressed, uint32_t ms) {
     shown = view;
   } else if (view == SCENE) {
     MihawkScreens::show(f.scene);
+  } else if (view == SAVING) {
+    if (f.savingPercent != savingShown) MihawkScreens::progress(savingShown = f.savingPercent);
   } else if (view == CHOOSE) {
     const bool low = f.battery != BATTERY_OK;
     const int change = f.batteryPercent - percentShown;

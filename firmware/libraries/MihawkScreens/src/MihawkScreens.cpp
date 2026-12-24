@@ -275,6 +275,14 @@ void starting(const char *name, const char *icon) {
   programName(184, name);
 }
 
+void saving(const char *name, const char *icon) {
+  clear();
+  progressRing();
+  picture(root, *findIcon(icon).big, MIDDLE - 50, 88 - 50);
+  programName(168, name);
+  words(192, text(TEXT_DONT_UNPLUG), &mihawk_small, MIST);
+}
+
 void updating() {
   clear();
   progressRing();
@@ -372,6 +380,12 @@ void insertCard() {
   clear();
   picture(root, picture_insert_card);
   words(184, text(TEXT_INSERT_CARD), &mihawk_title);
+}
+
+void badCard() {
+  clear();
+  picture(root, picture_insert_card);
+  words(184, text(TEXT_CANT_READ_CARD), &mihawk_text);
 }
 
 static void warning(Text message) {

@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <filesystem>
+#include <fstream>
 #include <string>
 #include <vector>
 
@@ -93,6 +95,93 @@ struct Robot : Body {
 } robot;
 
 static Live live(robot);
+
+// The card: a folder on this computer. The power can go after any number of changes to it.
+struct Folder : Disk {
+  std::filesystem::path root;
+  State is = READY;
+  uint32_t freeKB = 1000000;
+  int changesLeft = -1;  // -1 = no end
+  std::vector<std::filesystem::path> list;
+  size_t at = 0;
+  std::ofstream out;
+
+  bool power() {
+    if (!changesLeft) return false;
+    if (changesLeft > 0) changesLeft--;
+    return true;
+  }
+  std::filesystem::path real(const char *path) { return root / (path + 1); }
+  static void fill(const std::filesystem::path &p, Entry &e) {
+    snprintf(e.name, sizeof(e.name), "%s", p.filename().string().c_str());
+    e.folder = std::filesystem::is_directory(p);
+    e.size = e.folder ? 0 : static_cast<uint32_t>(std::filesystem::file_size(p));
+  }
+  State state() override { return is; }
+  bool find(const char *path, Entry &e) override {
+    if (!std::filesystem::exists(real(path))) return false;
+    fill(real(path), e);
+    return true;
+  }
+  bool open(const char *path) override {
+    list.clear();
+    at = 0;
+    if (!std::filesystem::is_directory(real(path))) return false;
+    for (const auto &e : std::filesystem::directory_iterator(real(path))) list.push_back(e.path());
+    return true;
+  }
+  bool next(Entry &e) override { return at < list.size() ? fill(list[at++], e), true : false; }
+  void close() override { list.clear(); }
+  int read(const char *path, uint32_t from, uint8_t *data, int length) override {
+    std::ifstream in(real(path), std::ios::binary);
+    if (!in) return -1;
+    in.seekg(from);
+    in.read(reinterpret_cast<char *>(data), length);
+    return static_cast<int>(in.gcount());
+  }
+  bool create(const char *path) override {
+    if (!power()) return false;
+    out.close();
+    out.clear();
+    out.open(real(path), std::ios::binary);
+    return out.good();
+  }
+  bool write(const uint8_t *data, size_t length) override { return power() && out.write(reinterpret_cast<const char *>(data), length).good(); }
+  bool finish() override {
+    out.close();
+    return power();
+  }
+  bool makeFolder(const char *path) override { return power() && std::filesystem::create_directory(real(path)); }
+  bool remove(const char *path) override {
+    std::error_code error;
+    return power() && std::filesystem::remove(real(path), error);
+  }
+  bool rename(const char *from, const char *to) override {
+    if (!power() || std::filesystem::exists(real(to))) return false;  // as on the real card
+    std::filesystem::rename(real(from), real(to));
+    return true;
+  }
+  void space(uint32_t &size, uint32_t &left) override { size = 1900000, left = freeKB; }
+  bool format() override {
+    for (const auto &e : std::filesystem::directory_iterator(root)) std::filesystem::remove_all(e.path());
+    is = READY;
+    return power();
+  }
+} card;
+static Files files(card);
+
+// What the hub's loop() does with the card.
+static void work() {
+  static uint32_t app = 0;
+  if (live.jobs.now() != app) {
+    app = live.jobs.now();
+    files.cancel();
+  }
+  while (const FileJob *job = live.jobs.first()) {
+    if (live.jobs.current(*job)) live.fileAnswer(*job, files.run(*job));
+    live.jobs.done();
+  }
+}
 static bool sensor = true;
 static Power power = {true, false, false, 4000, 4000, 80};
 
@@ -161,6 +250,24 @@ int main() {
       uint8_t k[Live::KEYS * Live::KEY];
       for (int i = 0; i < Live::KEYS * Live::KEY; i++) k[i] = static_cast<uint8_t>(100 + i / Live::KEY);
       live.loadKeys(k, static_cast<int>(v));
+    } else if (what == "card") card.root = rest;
+    else if (what == "cardState") card.is = static_cast<Disk::State>(static_cast<int>(v));
+    else if (what == "freeKB") card.freeKB = static_cast<uint32_t>(v);
+    else if (what == "powerFor") card.changesLeft = static_cast<int>(v);
+    else if (what == "work") work();
+    else if (what == "recover") {
+      files.cancel();
+      card.out.close();
+      card.changesLeft = -1;
+      files.recover();
+    } else if (what == "recoverNow") files.recover();
+    else if (what == "cancelSave") files.cancel(true);
+    else if (what == "programStarts") live.programStarts(rest, now);
+    else if (what == "programFailed") live.programFailed();
+    else if (what == "did") {
+      const char *a = files.saved(), *b = files.start(), *c = files.saving();
+      printf("%d|%s|", files.changed(), a ? a : "-");
+      printf("%s|%s|%s|%d\n", b ? b : "-", c ? c : "-", files.savingIcon(), files.percent());
     } else if (what == "connected") printf("%s\n", live.connectedTo() ? live.connectedTo() : "-");
     else if (what == "scene") {
       const auto &s = live.scene();
