@@ -799,7 +799,7 @@ Status: LOCKED (2026-12-24, owner approved all ten points)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
-1. Program size (D-014 stack 9): the Launcher and a slot program share the 4 MB flash. The size is tested first, on the computer. If it doesn't fit, slot programs draw faces in a lighter way, without LVGL, and only the Launcher keeps the full animations.
+1. Program size (D-014 stack 9): the Launcher and a slot program share the 4 MB flash. The size is tested first, on the computer. If it doesn't fit, slot programs draw faces in a lighter way, without LVGL, and only the Launcher keeps the full animations. Result (2026-12-24): both fit with full animations; details in `docs/plan/kit-1/2-firmware.md`.
 2. Flash order (D-020): slot programs sit at the place in flash where the Arduino IDE writes, and the Launcher sits after them, so an upload from the Arduino IDE doesn't erase the Launcher. The app has a "Restore hub" button that puts the Launcher back.
 3. Switching on: the hub always starts in the Launcher, with the last program already selected. OK runs it. A program that crashes also returns to the Launcher.
 4. Port names (D-020): `PORT1_A`, `PORT1_B` up to `PORT5_A`, `PORT5_B`, then `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B`. A is signal 1 and B is signal 2. On ports 1–4, A can also read analog values.

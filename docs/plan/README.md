@@ -59,6 +59,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 - [ ] Licences for software, hardware and courses, before the first public release (D-002).
 - [ ] The external 2-slot USB Li-ion charger model (D-009).
 - [ ] Prices and the bill of materials (D-010).
+- [ ] Which QR code library the hub uses: ricmoo's, or the one inside the ESP32 tools (D-025, D-028).
 - [ ] Kit 3 mechanics and structure, after advice from the 3D printing and mechanical team (D-020).
 - [ ] Company site changes before launch (D-014):
   - a `beforeFiles` rewrite in `next.config.ts` for `/:locale/lab/...`;
@@ -98,7 +99,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 | Nano update from the ESP32: reliable, and safe voltage on pin 16 | D-006 | `kit-1/1-hardware.md` |
 | Reversed cells: one, then both, on a current-limited supply | D-009 | `kit-1/1-hardware.md` |
 | Slot load time (about 5–15 s) | D-014 | `kit-1/2-firmware.md` |
-| LovyanGFX licence | D-014 | `kit-1/2-firmware.md` |
+| LovyanGFX licence (code checked 2026-12-24; fonts still to check) | D-014 | `kit-1/2-firmware.md` |
 | Pre-compiled hub core: first upload compiles in seconds | D-014 | `kit-1/3-application.md` |
 | Supabase free-tier limits and pausing | D-014 | `kit-1/4-courses.md` |
 | Egypt's Personal Data Protection Law requirements | D-021 | `kit-1/4-courses.md` |

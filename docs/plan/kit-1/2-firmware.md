@@ -4,7 +4,17 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 
 ## 1. Early test (do this first)
 
-- [ ] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9). If they don't fit, slot programs draw faces without LVGL, and only the Launcher keeps the full animations (D-028).
+- [x] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9). If they don't fit, slot programs draw faces without LVGL, and only the Launcher keeps the full animations (D-028).
+  - Result (2026-12-24, compiled only, not run on a hub): both fit, with full animations. Each has a 1,920 KB space, and 192 KB is left for small files. Test files: `firmware/tests/`.
+
+    | Version | Size | Free |
+    |---|---|---|
+    | Launcher | 1,761 KB | 159 KB |
+    | Slot program, full animations | 1,718 KB | 202 KB |
+    | Slot program, lighter faces | 1,458 KB | 462 KB |
+
+  - The free space must hold our own code, the learner's code and the Kit 4 additions, so check the size again as the firmware grows.
+- [ ] Check on a real ESP32 that the working memory (RAM) is enough with Wi-Fi and Bluetooth both on *(verify by testing)*.
 
 ## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
 
@@ -22,7 +32,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 
 - [ ] The Arduino framework for ESP32 (arduino-esp32 on ESP-IDF), with ESP-IDF APIs for FreeRTOS tasks.
 - [ ] Graphics:
-  - LovyanGFX as the screen driver (FreeBSD licence *(verify)*);
+  - LovyanGFX as the screen driver (FreeBSD licence, checked 2026-12-24; check the licence of each bundled font we use);
   - LVGL (MIT) for the UI and animations;
   - LVGL draws in partial buffers, because there is no PSRAM.
 - [ ] Networking: the ESP-IDF HTTP server with WebSockets, NimBLE-Arduino for Bluetooth LE, and ESP-IDF mDNS.
@@ -68,7 +78,7 @@ Switching back to live mode needs no re-flashing.
 ## 7. Wi-Fi and identity (D-013, D-021)
 
 - [ ] Every hub has a unique Wi-Fi name and password from the factory (for example "Mihawk-4F2A"). The hub creates them at its first start and keeps them in its own memory, not on the card (D-028).
-- [ ] The name and password are shown on the hub screen, with a QR code to connect. The QR code uses the QRCode library by ricmoo (MIT, *verify licence*) (D-025).
+- [ ] The name and password are shown on the hub screen, with a QR code to connect. The QR code uses the QRCode library by ricmoo (MIT, checked 2026-12-24) (D-025). Issue found (2026-12-24): its file name `qrcode.h` is also used by a QR code library inside the ESP32 tools, so it doesn't compile as it is. Which one we use: **Not decided yet**.
 - [ ] Setup must be very simple for young kids.
 - [ ] The hub serves the web creator pages (D-013). Pages are compressed and stored on the microSD card (D-014 stack 8).
 
