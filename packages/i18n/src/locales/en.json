@@ -5,6 +5,7 @@
   },
   "hub": {
     "saved": "Saved. Press OK on the hub to start it.",
+    "appOld": "Your hub is newer than this app. Update the app.",
     "turnStuck": "The turn didn't finish. Check that nothing is holding the robot.",
     "errors": {
       "unknown": "The hub doesn't understand this. Update the hub.",

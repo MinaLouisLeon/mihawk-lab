@@ -1,17 +1,19 @@
 // The app's one USB connection: opening it, restarting the hub, and the jobs on the card.
 import { EventEmitter } from "node:events";
-import type { Done, HubEvent, HubState, PicturesStatus, PortInfo, ProgramToSave } from "../../shared/hub";
+import { PROTOCOL, type Done, type HubEvent, type HubState, type HubUpdate, type PicturesStatus, type PortInfo, type ProgramToSave } from "../../shared/hub";
 import { HubClient, TIMING, type Reply, type Timing } from "./client";
 import { errorCode, HubError } from "./errors";
 import * as files from "./files";
 import { framed } from "./link";
 import { FAST, SLOW, type UsbLink } from "./usb";
+import { compareVersions } from "./version";
 
 export interface SessionOptions {
   open(path: string): Promise<UsbLink>;
   list(): Promise<PortInfo[]>;
   computerName: string; // shown on the hub
   pictures(): Promise<Uint8Array | null>; // the app's copy of card-pictures.bin
+  firmwareVersion(): Promise<string | null>; // of the app's hub firmware, from hub-version.json
   timing?: Partial<Timing>;
   sleep?: (ms: number) => Promise<unknown>;
 }
@@ -26,6 +28,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   private path: string | undefined;
   private reason: HubState["reason"];
   private pictures: PicturesStatus | undefined;
+  private update: HubUpdate | undefined;
   private speed = SLOW;
   private switching: Promise<unknown> = Promise.resolve();
   private jobs: Promise<unknown> = Promise.resolve();
@@ -46,6 +49,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
       hub: this.client?.info,
       reason: this.reason,
       pictures: this.pictures,
+      update: this.update,
     };
   }
 
@@ -57,7 +61,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   connect(path: string): Promise<HubState> {
     return this.job(async () => {
       await this.end();
-      this.reason = this.pictures = undefined;
+      this.reason = this.pictures = this.update = undefined;
       const usb = await this.options.open(path);
       const client = new HubClient(framed(usb), this.timing);
       this.usb = usb;
@@ -227,6 +231,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
     do {
       try {
         await client.hello(this.options.computerName, { timeoutMs: this.timing.helloMs });
+        await this.compare(client);
         this.changed();
         return true;
       } catch (error) {
@@ -234,6 +239,13 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
       }
     } while (Date.now() < until);
     return false;
+  }
+
+  private async compare(client: HubClient): Promise<void> {
+    const hub = client.info!;
+    // Another first protocol number says it by itself.
+    if (client.status === "needs-update") this.update = parseInt(hub.protocol) > parseInt(PROTOCOL) ? "hub-newer" : "hub-older";
+    else this.update = compareVersions(hub.firmware, await this.options.firmwareVersion());
   }
 
   private async restartHub(): Promise<void> {

@@ -35,12 +35,16 @@ export type HubStatus = "closed" | "no-answer" | "connected" | "silent" | "idle"
 export type EndReason = "lost" | "disconnected" | "program" | "not-paired" | "bye";
 export type PicturesStatus = "current" | "restored" | "skipped" | "no-copy" | "failed";
 
+/** The hub's firmware against the app's copy. unknown: one of the two versions is missing. */
+export type HubUpdate = "same" | "hub-older" | "hub-newer" | "unknown";
+
 export interface HubState {
   status: HubStatus;
   path?: string;
   hub?: HubInfo;
   reason?: EndReason;
   pictures?: PicturesStatus;
+  update?: HubUpdate;
 }
 
 export interface HubEvent {

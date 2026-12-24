@@ -7,11 +7,12 @@ import { OPEN_MESSAGES, type ProgramToSave, type Result } from "../../shared/hub
 import { errorCode, HubError } from "./errors";
 import { HubSession } from "./session";
 import { listPorts, openUsb } from "./usb";
+import { versionIn } from "./version";
 
 // Firmware images ship inside the app (D-026).
-function picturesFile(): string {
+function image(name: string): string {
   const images = app.isPackaged ? path.join(process.resourcesPath, "firmware") : path.join(app.getAppPath(), "..", "..", "firmware", "build", "images");
-  return path.join(images, "card-pictures.bin");
+  return path.join(images, name);
 }
 
 export function setUpHub(): HubSession {
@@ -19,7 +20,8 @@ export function setUpHub(): HubSession {
     open: openUsb,
     list: listPorts,
     computerName: hostname(),
-    pictures: () => readFile(picturesFile()).catch(() => null),
+    pictures: () => readFile(image("card-pictures.bin")).catch(() => null),
+    firmwareVersion: () => readFile(image("hub-version.json"), "utf8").then(versionIn, () => null),
   });
   const tell = (channel: string, value: unknown) => {
     for (const window of BrowserWindow.getAllWindows()) window.webContents.send(channel, value);

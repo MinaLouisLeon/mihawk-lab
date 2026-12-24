@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { afterEach, before, test } from "node:test";
 import { HubSession } from "../dist/main/hub/session.js";
 import { chooseSlot, folderName } from "../dist/main/hub/files.js";
+import { compareVersions, versionIn } from "../dist/main/hub/version.js";
 import { pretendHub, robotProgram } from "./pretend-hub.mjs";
 
 const PICTURES = readFileSync(new URL("../../../firmware/card/system/pictures.bin", import.meta.url));
@@ -23,7 +24,7 @@ afterEach(async () => {
   }
 });
 
-async function start({ timing, pictures = true, setUp, connect = true } = {}) {
+async function start({ timing, pictures = true, setUp, connect = true, firmware = "0.1.0" } = {}) {
   const hub = await pretendHub();
   if (pictures) hub.put("system/pictures.bin", PICTURES);
   await hub.cmd(`pictures ${pictures ? 1 : 0}`);
@@ -32,6 +33,7 @@ async function start({ timing, pictures = true, setUp, connect = true } = {}) {
     list: async () => [{ path: "USB" }],
     computerName: "Laptop 3",
     pictures: async () => PICTURES,
+    firmwareVersion: async () => firmware,
     timing: { ...TIMING, ...timing },
     sleep: (ms) => hub.advance(ms),
   });
@@ -76,6 +78,22 @@ test("hello: the hub's answer, and the computer's name", async () => {
   await fails(session.request("stop"), "lost");
 });
 
+test("the hub's firmware against the app's copy", async () => {
+  assert.equal(compareVersions("0.1.0", "0.1.0"), "same");
+  assert.equal(compareVersions("0.9.0", "0.10.0"), "hub-older");
+  assert.equal(compareVersions("1.0", "0.9.9"), "hub-newer");
+  assert.equal(compareVersions("0.1", "0.1.0"), "same");
+  assert.equal(compareVersions("0.1.0", null), "unknown");
+  assert.equal(compareVersions("dev", "0.1.0"), "unknown");
+  assert.equal(versionIn('{"version":"0.1.0"}'), "0.1.0");
+  assert.equal(versionIn("{"), null);
+  // The pretend hub says 0.0.0.
+  for (const [firmware, update] of [["0.0.0", "same"], ["0.1.0", "hub-older"], [null, "unknown"]]) {
+    const { session } = await start({ firmware });
+    assert.equal(session.state().update, update);
+  }
+});
+
 test("one controller: a phone that drives makes hello busy", async () => {
   const { hub, session } = await start({ connect: false });
   await hub.cmd('phone 0 {"do":"hello","id":1,"app":"Phone","protocol":"1.0"}');
@@ -87,6 +105,7 @@ test("another first version number: only hello and bye work", async () => {
     setUp: (hub) => (hub.onReply = (reply) => (reply.protocol ? { ...reply, protocol: "2.0" } : undefined)),
   });
   assert.equal(session.state().status, "needs-update");
+  assert.equal(session.state().update, "hub-newer");
   await fails(session.request("stop"), "needs-update");
   await fails(save(session), "needs-update");
 });
