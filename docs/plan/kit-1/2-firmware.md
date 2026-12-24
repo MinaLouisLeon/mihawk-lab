@@ -68,7 +68,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - Left: live mode, saving programs to the card, the Wi-Fi network behind the QR code, and tests on a real hub: crash and return (`firmware/tests/slot-program/`), copying time, screen and card on the same wires.
   - Program icons: ten, one for each Kit 1 robot, in the hub (2026-12-24) (D-028). Drawings: `firmware/art/programs/`.
   - A broken program file shows "Send it again" (written and tested on the computer, 2026-12-24) (D-028).
-  - **Not decided yet:** the longest program name. The screen shows about 14 letters, then dots, and only English and Western European letters.
+  - A name longer than about 15 letters slides slowly to its end and back (written and tested on the computer, 2026-12-24) (D-028). The hub's font has English and Western European letters only.
 - [ ] Flash order: slot programs sit where the Arduino IDE writes, and the Launcher after them, so an Arduino IDE upload doesn't erase the Launcher (D-028).
   - Written (2026-12-24): `firmware/hub/partitions.csv`, and `hub-otadata.bin`, which makes a new or restored hub start in the Launcher. Left: test an Arduino IDE upload on a real hub.
 - [ ] Safe saving: write a new copy, then replace the old one. Warn before a low-battery shutdown.

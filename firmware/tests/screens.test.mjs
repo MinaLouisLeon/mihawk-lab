@@ -164,6 +164,36 @@ test("many programs, long names and unknown icons", async () => {
   assert.equal((await h.run(10)).selected, 30);
 });
 
+test("a long name slides to its end and back; one that fits stays still", async () => {
+  const still = await withPrograms([["Line follower", "line"]], 0);
+  await still.run(500);
+  await still.send("pixels");
+  await still.run(8000);
+  assert.equal(await still.send("pixels"), "0");
+
+  const h = await withPrograms([["Obstacle avoider", "obstacle"], ["Line follower", "line"]], 0);
+  const start = await h.look("choose-name-start");
+  await h.run(1000);
+  assert.ok(same(start, await h.look("choose-name-start")), "it rests first");
+  let end = start;
+  let moves = 0;
+  let back = false;
+  for (let i = 0; i < 80; i++) {
+    await h.run(100);
+    const now = await h.look("choose-name-moving");
+    if (!same(now, end)) moves++;
+    else if (moves > 3 && !same(now, start)) writeFileSync(join(pictures, "choose-name-end.png"), png(now));
+    if (moves > 3 && same(now, start)) back = true;
+    end = now;
+  }
+  assert.ok(moves > 5 && back);
+  await h.press(RIGHT);
+  await h.run(300);
+  await h.press(LEFT);
+  await h.run(300);
+  assert.ok(same(start, await h.look("choose-name-again")), "it starts from the beginning each time");
+});
+
 test("no card, and the card comes back", async () => {
   const h = await withPrograms();
   const choose = await h.look("choose");
@@ -253,6 +283,17 @@ test("starting a program, and a wrong port", async () => {
   await h.send("starting", "Line follower", "line");
   await h.send("progress", 62);
   await h.look("starting");
+  // A long name must not touch the ring.
+  await h.send("starting", "Obstacle avoider W", "car");
+  const rgb = await h.look("starting-long");
+  let touching = 0;
+  for (let y = 0; y < 240; y++)
+    for (let x = 0; x < 240; x++) {
+      const far = Math.hypot(x - 119.5, y - 119.5);
+      const blue = rgb[(y * 240 + x) * 3 + 2];
+      if (far > 104 && far < 116 && blue > 120) touching++;
+    }
+  assert.equal(touching, 0);
   for (const [port, device] of [[2, "Distance sensor"], [5, "Line sensor"]]) {
     await h.send("port", port, device);
     await h.look(`port-${port}`);

@@ -47,10 +47,10 @@ static int root2(int v) {
   return r;
 }
 
-// How wide a text may be at this height of the round glass, with a small edge.
+// How wide a text may be at this height of the round glass, with a small edge. Inside the ring if there is one.
 static int roomAt(int top, int bottom) {
   const int a = LV_ABS(top - MIDDLE), b = LV_ABS(bottom - MIDDLE);
-  const int far = LV_MAX(a, b), radius = MIDDLE - 5;
+  const int far = LV_MAX(a, b), radius = MIDDLE - (ring ? 18 : 5);
   return far >= radius ? 0 : 2 * root2(radius * radius - far * far);
 }
 
@@ -77,6 +77,23 @@ static lv_obj_t *words(int y, const char *text, const lv_font_t *font, lv_color_
   // Small letters reach neither the top nor the bottom of the line.
   lv_obj_set_user_data(label, (void *)(intptr_t)roomAt(y - font->line_height / 2, y));
   setWords(label, text);
+  return label;
+}
+
+static const int NAME_REST_MS = 1200, NAME_SPEED = 30;  // pixels per second, slow enough to read
+
+// A name that is too long slides to its end and back, with a rest at both ends. One that fits stays still.
+static lv_obj_t *programName(int y, const char *name) {
+  static lv_anim_t rest;
+  lv_anim_init(&rest);
+  lv_anim_set_delay(&rest, NAME_REST_MS);
+  lv_anim_set_repeat_delay(&rest, NAME_REST_MS);
+  lv_anim_set_reverse_delay(&rest, NAME_REST_MS);
+  lv_anim_set_repeat_count(&rest, LV_ANIM_REPEAT_INFINITE);
+  lv_obj_t *label = words(y, name, &mihawk_text);
+  lv_obj_set_style_anim(label, &rest, 0);
+  lv_obj_set_style_anim_duration(label, lv_anim_speed(NAME_SPEED), 0);
+  lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_SCROLL);
   return label;
 }
 
@@ -216,7 +233,7 @@ void choose(Items &items, int selected, Battery battery) {
   }
   drawTiles();
 
-  chooser.name = words(200, "", &mihawk_text);
+  chooser.name = programName(200, "");
   chooser.dots = lv_obj_create(root);
   place(chooser.dots, 0, 210, SIZE, 20);
   drawName();
@@ -252,7 +269,7 @@ void starting(const char *name, const char *icon) {
   clear();
   progressRing();
   picture(root, *findIcon(icon).big, MIDDLE - 50, 98 - 50);
-  words(184, name, &mihawk_text);
+  programName(184, name);
 }
 
 void updating() {
