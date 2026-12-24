@@ -107,7 +107,8 @@ Brain CHANGED (owner, 2026-12-24): the main brain becomes an ESP32-S3 board, sta
   - SPI: SCK 18, MOSI 9, MISO 10. Screen: CS 8, DC 40, backlight 42. microSD: CS 13. Wide port: CS 21, DC 11, second CS 47.
   - Nano reset 16, "new event" line 15. I²C: SDA 1, SCL 2. Motor A: 17, 38. Motor B: 41, 39. Buzzer 12.
   - Hub power check 6, buttons 7, face detect 5. Spare: 4, 14.
-- **Not decided yet:** which store, whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, the new flash layout (written as 3 MB for programs and 3 MB for the Launcher, waiting for the owner), and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
+- Flash layout APPROVED (owner, 2026-12-24): 3 MB for the learner's program, 3 MB for the Launcher, and the other 10 MB free for files (`firmware/hub/partitions.csv`). The first two have the same places as the Arduino IDE's "16M Flash (3MB APP/9.9MB FATFS)" choice, so an upload from the Arduino IDE with that choice never touches the Launcher.
+- **Not decided yet:** which store, whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
 
 Brain LOCKED (2026-12-22), option 3 of research/04 (the main brain changed on 2026-12-24, see above):
 - Main brain: classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), makerselectronics.com, 325 EGP. The ESP32-S3 was dropped because it isn't available locally without a camera module.
@@ -223,12 +224,12 @@ Locked (2026-12-22):
     - Rejected: 1N5819 (loses slightly more voltage) and SR360 (3 A, bigger; kept as the backup if the ESP32 board needs more current).
     - Verify by testing: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on.
   - Hub switched off while USB is connected (2026-12-23): USB then powers only the ESP32, so the hub detects it and warns the user.
-    - Detection: ESP32 pin 34 watches the hub's 5 V logic line, on the hub side of the 1N5817, through two 100 kΩ resistors (5 V reads as about 2.5 V). 5 V present means the hub is on; no 5 V means the ESP32 runs from USB only.
+    - Detection: ESP32 pin 34 (ESP32-S3 pin 6 since 2026-12-24, D-004) watches the hub's 5 V logic line, on the hub side of the 1N5817, through two 100 kΩ resistors (5 V reads as about 2.5 V). 5 V present means the hub is on; no 5 V means the ESP32 runs from USB only.
     - Firmware, while the hub is off: keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates. Code upload to the ESP32 over USB still works.
     - App warning: "Your hub is switched off. Turn it on to use motors, servos and sensors."
     - Round screen: a "switch me on" picture. Both warnings disappear when the hub is turned on.
     - Limit: firmware can't stop all the leakage into the Nano. The level converter's own resistors leak a little (estimated under 1 mA). The screen and microSD card share the SCK and MOSI wires with the Nano, so while they are in use up to about 8 mA per wire can pass through the 330 Ω resistors (estimate). So the picture is drawn once and then left still, and the card is used as little as possible while the hub is off.
-    - Verify by testing: with USB connected and the hub off, measure the leakage and the voltage on the 5 V line, and check that pin 34 still tells on from off. The switching voltage used in the firmware comes from this test.
+    - Verify by testing: with USB connected and the hub off, measure the leakage and the voltage on the 5 V line, and check that the power-check pin (ESP32-S3 pin 6 since 2026-12-24) still tells on from off. The switching voltage used in the firmware comes from this test.
 - Battery safety extras: a plastic storage case for spare cells and a battery safety card for parents.
 - Built-in safety parts: reverse-battery protection, a resettable fuse, a main on/off switch, a low-battery warning on screen and automatic shutdown before the cells are too empty.
   - Reverse-battery part (2026-12-23): one SUP75P05-08 P-channel MOSFET (55 V, 75 A, through-hole; Makers, 30.00 EGP, https://makerselectronics.com/product/sup75p05-08-p-ch-mosfet-transistor-55v-75a/), between the protection module's output and the rest of the hub. It also needs one resistor, whose value comes from the schematic.
@@ -764,7 +765,7 @@ Locked (2026-12-22):
 2. Schematics: after the list is confirmed, Claude creates the schematics in KiCad. The owner checks and reviews them.
    - Approved (2026-12-23): the owner approved the hub schematic (`hardware/carrier/`) and the face module schematic (`hardware/face-module/`). Still to check on real parts: whether the protection board gives power as soon as the cells go in (D-009), and the module pin orders that were read from store photos. Any change these checks need comes back to the owner.
    - Small parts (2026-12-23): the values in the first draft schematics are approved as starting values (through-hole, all from Makers, about 37 EGP per kit). The list, with links, is in `docs/plan/kit-1/parts.md`, section 5a. If a bench test shows a value must change, it comes back to the owner.
-     - Battery reading: 4 × 100 kΩ. Hub power check on ESP32 pin 34: 2 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
+     - Battery reading: 4 × 100 kΩ. Hub power check on ESP32 pin 34 (ESP32-S3 pin 6 since 2026-12-24): 2 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
      - Buzzer: S8050, 1N4148, 1 kΩ, and 10 kΩ holding pin 12 low. Nano answer wire: 1.8 kΩ and 3.3 kΩ. Reverse-battery part: 10 kΩ.
      - Capacitors: 1000 µF (servo 5 V), 470 µF (battery line), 470 µF (logic 5 V), 100 µF (ESP32 supply), 100 µF (microSD), 10 µF (3.3 V), and 10 × 100 nF on the hub.
      - Face module: 10 kΩ and 10 µF (screen reset), 10 µF and 100 nF (power).

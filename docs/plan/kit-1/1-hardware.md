@@ -94,7 +94,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] No USB desk power: the hub always runs from its battery. A 1N5817 diode between the 5 V logic line and the ESP32 board's 5 V pin stops the board's USB 5 V from back-feeding the carrier's 5 V rail (D-009, 2026-12-23).
 - [ ] Test the diode: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on *(verify by testing)* (D-009).
 - [ ] Hub power check: two 100 kΩ resistors from the 5 V logic line to ESP32-S3 pin 6, so the ESP32-S3 knows when the hub is switched off and it runs from USB only (D-009, 2026-12-23).
-- [ ] Test the hub power check: with USB connected and the hub off, measure the leakage into the Nano and the voltage on the 5 V line, with the screen and card idle and in use; pin 34 still tells on from off *(verify by testing)* (D-009).
+- [ ] Test the hub power check: with USB connected and the hub off, measure the leakage into the Nano and the voltage on the 5 V line, with the screen and card idle and in use; ESP32-S3 pin 6 still tells on from off *(verify by testing)* (D-009).
 - [ ] Built-in safety parts:
   - reverse-battery protection: one SUP75P05-08 MOSFET between the protection module's output and the rest of the hub, plus one resistor (value from the schematic) (D-009, 2026-12-23);
   - a resettable fuse: one RUEF500, 5 A (D-009, 2026-12-23);
