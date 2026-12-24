@@ -38,6 +38,7 @@ Versions are in `pnpm-lock.yaml`.
 - **Next.js** 16.5.3: MIT. https://github.com/vercel/next.js. Commercial use: yes. Status: checked (package metadata).
 - **TypeScript** 7.1.2: Apache-2.0. https://github.com/microsoft/TypeScript. Commercial use: yes. Status: checked (package metadata).
 - **Turborepo** 2.11.17: MIT. https://github.com/vercel/turborepo. Commercial use: yes. Status: checked (package metadata).
+- **serialport** 13.0.0 (USB serial in the desktop app; its native part comes ready-built as `@serialport/bindings-cpp` 13.0.0, also MIT): MIT. https://github.com/serialport/node-serialport. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **supabase-js** 2.121.0: MIT. https://github.com/supabase/supabase-js. Commercial use: yes. Used by the courses upload script. Status: checked (package metadata).
 
 ## Libraries approved but not added yet (D-014, D-025)
@@ -48,7 +49,6 @@ Each must have its licence checked before use.
 - **dnd-kit**: MIT. https://github.com/clauderic/dnd-kit. Status: to check.
 - **next-intl**: MIT. https://github.com/amannn/next-intl. Status: to check.
 - **Tailwind CSS** 4: MIT. https://github.com/tailwindlabs/tailwindcss. Status: to check.
-- **serialport**: MIT. https://github.com/serialport/node-serialport. Status: to check.
 - **bonjour-service**: MIT. https://github.com/onlxltd/bonjour-service. Status: to check.
 - **Aedes**: MIT. https://github.com/moscajs/aedes. Status: to check.
 - **uPlot**: MIT. https://github.com/leeoniya/uPlot. Status: to check.

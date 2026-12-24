@@ -4,6 +4,8 @@ appId: com.mihawksolutions.lab
 productName: Mihawk Lab
 directories:
   output: out
+# serialport ships ready-built files, so nothing is compiled while packing.
+npmRebuild: false
 files:
   - dist/**
   - package.json

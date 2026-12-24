@@ -2,5 +2,37 @@
   "app": {
     "name": "Mihawk Lab",
     "placeholder": "Mihawk Lab is being built."
+  },
+  "hub": {
+    "saved": "Saved. Press OK on the hub to start it.",
+    "turnStuck": "The turn didn't finish. Check that nothing is holding the robot.",
+    "errors": {
+      "unknown": "The hub doesn't understand this. Update the hub.",
+      "bad-value": "The hub couldn't use one of the values.",
+      "busy": "The hub is busy. Try again in a moment.",
+      "not-paired": "The hub isn't connected. Connect again.",
+      "hub-off": "Your hub is switched off. Turn it on to use motors, servos and sensors.",
+      "battery-low": "The batteries are empty. Charge them and try again.",
+      "no-card": "There is no memory card in the hub.",
+      "bad-card": "The hub can't read the memory card.",
+      "card-full": "The memory card is full. Delete a program and try again.",
+      "cancelled": "Saving was cancelled.",
+      "not-found": "The hub couldn't find it on the memory card.",
+      "protected": "This is one of the hub's own files. It can't be changed.",
+      "no-device": "Nothing answers. Check that the sensor is plugged into the right port.",
+      "wrong-mode": "This doesn't work this way. Check how the port or the connection is set up.",
+      "failed": "That didn't work. Try again.",
+      "timeout": "The hub didn't answer. Check the cable and try again.",
+      "lost": "The connection to the hub was lost.",
+      "no-answer": "The hub isn't answering. Check the cable, or switch the hub off and on.",
+      "port-failed": "The app can't open this USB port. Close other programs that use it and try again.",
+      "needs-update": "The hub needs an update before you can use it with this app.",
+      "too-long": "This is too long to send to the hub.",
+      "no-free-slot": "All 99 places on the hub are taken. Delete a program and try again.",
+      "bad-name": "Give your program a name of up to 24 letters, with at least one letter from A to Z or a number.",
+      "motion-sensor": "The motion sensor isn't working, so the robot can't turn by degrees.",
+      "face-no-card": "Faces need the memory card. Put it in the hub.",
+      "face-no-pictures": "The memory card has no faces yet. Connect the hub with a USB cable."
+    }
   }
 }

@@ -9,13 +9,15 @@
     "build": "tsc -p tsconfig.main.json && vite build",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.json --noEmit",
     "start": "electron .",
+    "test": "tsc -p tsconfig.main.json && node --test --test-timeout=30000 test/*.test.mjs",
     "dist": "node scripts/check-firmware.mjs && pnpm build && electron-builder --publish never"
   },
   "dependencies": {
     "@mihawk/i18n": "workspace:*",
     "@mihawk/ui": "workspace:*",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "serialport": "^13.0.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

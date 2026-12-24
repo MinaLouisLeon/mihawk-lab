@@ -4,10 +4,10 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "lib": ["ES2022"],
-    "outDir": "dist/main",
-    "rootDir": "src/main",
+    "outDir": "dist",
+    "rootDir": "src",
     "declaration": false,
     "types": ["node"]
   },
-  "include": ["src/main"]
+  "include": ["src/main", "src/preload", "src/shared"]
 }

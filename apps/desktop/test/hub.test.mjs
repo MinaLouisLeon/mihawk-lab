@@ -1,0 +1,365 @@
+// The app's hub connection against the real hub code (see pretend-hub.mjs): lost and split messages,
+// cut cables, a cancelled save, and a full, broken or missing card.
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { afterEach, before, test } from "node:test";
+import { HubSession } from "../dist/main/hub/session.js";
+import { chooseSlot, folderName } from "../dist/main/hub/files.js";
+import { pretendHub, robotProgram } from "./pretend-hub.mjs";
+
+const PICTURES = readFileSync(new URL("../../../firmware/card/system/pictures.bin", import.meta.url));
+const TIMING = { pingMs: 60_000, answerMs: 800, cardMs: 800, formatMs: 3000, speedMs: 300, helloMs: 300, startMs: 2500, resetMs: 1 };
+
+before(() => {
+  robotProgram();
+});
+const open = [];
+afterEach(async () => {
+  for (const { hub, session } of open.splice(0)) {
+    await session.disconnect().catch(() => {});
+    await hub.close();
+  }
+});
+
+async function start({ timing, pictures = true, setUp, connect = true } = {}) {
+  const hub = await pretendHub();
+  if (pictures) hub.put("system/pictures.bin", PICTURES);
+  await hub.cmd(`pictures ${pictures ? 1 : 0}`);
+  const session = new HubSession({
+    open: hub.open,
+    list: async () => [{ path: "USB" }],
+    computerName: "Laptop 3",
+    pictures: async () => PICTURES,
+    timing: { ...TIMING, ...timing },
+    sleep: (ms) => hub.advance(ms),
+  });
+  const seen = { events: [], text: "", states: [] };
+  session.on("event", (e) => seen.events.push(e));
+  session.on("text", (t) => (seen.text += t));
+  session.on("state", (s) => seen.states.push(s.status));
+  open.push({ hub, session });
+  await setUp?.(hub);
+  if (connect) await session.connect("USB");
+  return { hub, session, seen };
+}
+
+const until = async (what, test) => {
+  for (const end = Date.now() + 3000; !test(); await new Promise((done) => setTimeout(done, 5)))
+    assert.ok(Date.now() < end, `never: ${what}`);
+};
+const fails = (promise, code) => assert.rejects(promise, { code });
+const program = (size, letter = "a") => {
+  const data = Buffer.alloc(size, letter.repeat(50) + "0123456789");
+  for (let at = 0; at + 3000 < size; at += 9000) randomBytes(3000).copy(data, at);
+  return data;
+};
+const save = (session, more = {}) => session.saveProgram({ project: "p1", name: "Line follower", icon: "line", program: program(30_000), ...more });
+const LINE = "slots/01-line-follower";
+const leftovers = (hub) => readdirSync(join(hub.card, "system")).filter((f) => f.startsWith("save."));
+const count = (hub, what) => hub.sent.filter((m) => m.do === what).length;
+
+test("hello: the hub's answer, and the computer's name", async () => {
+  const { hub, session } = await start();
+  const state = session.state();
+  assert.equal(state.status, "connected");
+  assert.equal(state.hub.name, "Mihawk-4F2A");
+  assert.equal(state.hub.mode, "launcher");
+  assert.equal(state.pictures, "current");
+  assert.equal(hub.sent[0].app, "Laptop 3");
+  assert.equal(hub.sent[0].protocol, "1.0");
+  assert.equal(hub.restarts, 0, "connecting doesn't restart the hub");
+  await session.disconnect();
+  assert.equal(session.state().status, "closed");
+  assert.equal(hub.sent.at(-1).do, "bye");
+  await fails(session.request("stop"), "lost");
+});
+
+test("one controller: a phone that drives makes hello busy", async () => {
+  const { hub, session } = await start({ connect: false });
+  await hub.cmd('phone 0 {"do":"hello","id":1,"app":"Phone","protocol":"1.0"}');
+  await fails(session.connect("USB"), "busy");
+});
+
+test("another first version number: only hello and bye work", async () => {
+  const { session } = await start({
+    setUp: (hub) => (hub.onReply = (reply) => (reply.protocol ? { ...reply, protocol: "2.0" } : undefined)),
+  });
+  assert.equal(session.state().status, "needs-update");
+  await fails(session.request("stop"), "needs-update");
+  await fails(save(session), "needs-update");
+});
+
+test("Serial.print text and messages in small pieces share the cable", async () => {
+  const { hub, session, seen } = await start({ setUp: (hub) => (hub.pieces = 3) });
+  hub.text("count 1\r\n");
+  const reply = await session.request("read", { source: "button" });
+  assert.equal(reply.value, "none");
+  await until("text", () => seen.text.includes("count 1\r\n"));
+  assert.equal(seen.text, "count 1\r\n");
+});
+
+test("actions end with done: finished, replaced and stopped", async () => {
+  const { hub, session } = await start();
+  const note = session.perform("sound.note", { note: "C4", ms: 100 });
+  await until("note sent", () => count(hub, "sound.note"));
+  await session.request("ping");
+  await hub.advance(300);
+  assert.deepEqual(await note, { stopped: false, why: undefined });
+  const first = session.perform("motor.drive", { cm: 100 });
+  const second = session.perform("motor.drive", { cm: 100 });
+  assert.deepEqual(await first, { stopped: true, why: "replaced" });
+  await session.request("stop");
+  assert.deepEqual(await second, { stopped: true, why: "stop" });
+});
+
+test("hub errors are typed, events pass, and a new distance sensor is asked again", async () => {
+  const { hub, session, seen } = await start();
+  await hub.cmd("press");
+  await until("button", () => seen.events.some((e) => e.event === "button" && e.pressed));
+  await session.request("port.setup", { port: 2, device: "distance" });
+  const value = session.request("read", { source: "distance", port: 2 });
+  await until("asked twice", () => count(hub, "read") >= 2);
+  await hub.advance(600);
+  assert.equal((await value).value, 12.3);
+  await fails(session.request("servo.move", { servo: 3, angle: 10 }), "bad-value");
+  await fails(session.request("sound.melody", { notes: Array.from({ length: 300 }, () => ["C4", 100]) }), "too-long");
+  await hub.cmd("hub 0");
+  await fails(session.request("motor.drive", { cm: 1 }), "hub-off");
+  await until("power event", () => seen.events.some((e) => e.event === "power" && e.hubOn === false));
+});
+
+test("a lost message or answer is a timeout, and the next one works", async () => {
+  const { hub, session } = await start();
+  hub.onSend = (m) => (m.do === "stop" ? "drop" : undefined);
+  await fails(session.request("stop"), "timeout");
+  hub.onSend = undefined;
+  hub.onReply = (r) => (r.value !== undefined ? "drop" : undefined);
+  await fails(session.request("read", { source: "button" }), "timeout");
+  hub.onReply = undefined;
+  await session.request("stop");
+});
+
+test("ping when there is nothing else; no answer is silent, and it comes back", async () => {
+  const { hub, session, seen } = await start({ timing: { pingMs: 25, answerMs: 100 } });
+  await until("pings", () => count(hub, "ping") >= 3);
+  hub.onSend = () => "drop";
+  await until("silent", () => session.state().status === "silent");
+  hub.onSend = undefined;
+  await until("back", () => session.state().status === "connected");
+  assert.ok(seen.states.includes("silent"));
+});
+
+test("holding OK disconnects; a program starting ends the connection; hello connects again", async () => {
+  const { hub, session, seen } = await start();
+  const drive = session.perform("motor.drive", { cm: 500 });
+  await until("driving", () => count(hub, "motor.drive"));
+  await session.request("ping");
+  await hub.cmd("holdOk");
+  assert.equal((await drive).stopped, true);
+  await until("idle", () => session.state().status === "idle");
+  assert.equal(session.state().reason, "disconnected");
+  await fails(session.request("stop"), "not-paired");
+  await session.connect("USB");
+  assert.equal(session.state().status, "connected");
+  await hub.cmd("programStarts Race");
+  await until("ended", () => session.state().reason === "program");
+  assert.ok(seen.events.some((e) => e.event === "program" && e.name === "Race"));
+});
+
+test("a cable pulled out closes the connection and fails what was waiting", async () => {
+  const { hub, session } = await start();
+  hub.onReply = () => "drop";
+  const waiting = session.request("stop");
+  hub.unplug();
+  await fails(waiting, "lost");
+  assert.deepEqual([session.state().status, session.state().reason], ["closed", "lost"]);
+});
+
+test("slot choice: the project's own, else the lowest free number; folder names", () => {
+  const slot = (n, project) => ({ slot: n, folder: `0${n}-x`, project });
+  assert.deepEqual(chooseSlot([slot(1, "a"), slot(3, "b")], "b", "New"), { slot: 3, folder: "03-x" });
+  assert.deepEqual(chooseSlot([slot(1, "a"), slot(3, "b")], "c", "Café Racer 2!"), { slot: 2, folder: "02-cafe-racer-2" });
+  assert.equal(folderName("  Line -- follower  "), "line-follower");
+  assert.throws(() => chooseSlot([], "c", "!!!"), { code: "bad-name" });
+  const full = Array.from({ length: 99 }, (_, i) => ({ slot: i + 1, folder: "x", project: "a" }));
+  assert.throws(() => chooseSlot(full, "c", "x"), { code: "no-free-slot" });
+});
+
+test("saving: packed at 921,600, two pieces on the way; again goes to the same slot", async () => {
+  const { hub, session } = await start();
+  const data = program(200_000);
+  const progress = [];
+  const where = await session.saveProgram({ project: "p1", name: "Line follower", icon: "line", program: data }, (f) => progress.push(f));
+  assert.deepEqual(where, { slot: 1, folder: "01-line-follower" });
+  assert.deepEqual(hub.read(`${LINE}/program.bin`), data);
+  assert.deepEqual(JSON.parse(hub.read(`${LINE}/info.json`)), { name: "Line follower", icon: "line", project: "p1" });
+  assert.deepEqual(hub.speeds, [921600, 115200]);
+  assert.equal(hub.baud, 115200);
+  assert.equal(hub.mostOnTheWay, 2);
+  assert.equal(progress.at(-1), 1);
+  const first = hub.sent.find((m) => m.do === "file.write" && m.path.endsWith("program.bin"));
+  assert.deepEqual([first.packed, first.size], [true, data.length]);
+
+  hub.put(`${LINE}/data/scores.txt`, "7");
+  assert.deepEqual(await save(session, { name: "Renamed" }), where);
+  assert.equal(hub.read(`${LINE}/data/scores.txt`).toString(), "7");
+  assert.equal((await save(session, { project: "p2", name: "Sumo" })).folder, "02-sumo");
+  assert.deepEqual((await session.listSlots()).map((s) => s.project), ["p1", "p2"]);
+  assert.equal(hub.restarts, 0);
+});
+
+test("messages from the screens wait while the speed changes", async () => {
+  const { hub, session } = await start();
+  let saving = true;
+  const saved = save(session, { program: program(100_000) }).finally(() => (saving = false));
+  let asked = 0;
+  while (saving) {
+    await session.request("read", { source: "button" });
+    asked++;
+    await new Promise((done) => setTimeout(done, 1));
+  }
+  await saved;
+  assert.ok(asked > 5);
+  assert.deepEqual(hub.speeds, [921600, 115200]);
+});
+
+test("the hub can't unpack: the file goes unpacked", async () => {
+  const { hub, session } = await start();
+  hub.onSend = (m) => (m.do === "file.write" && m.packed ? { ok: false, error: "failed" } : undefined);
+  await save(session);
+  assert.equal(hub.read(`${LINE}/program.bin`).length, 30_000);
+});
+
+test("921,600 doesn't work at all: the hub falls silent and everything goes at 115,200", async () => {
+  const { hub, session } = await start();
+  // The hub changes speed, but nothing gets through any more.
+  hub.onSend = () => (hub.baud === 921600 ? "drop" : undefined);
+  await save(session);
+  assert.equal(hub.read(`${LINE}/program.bin`).length, 30_000);
+  assert.deepEqual(hub.speeds, [921600, 115200]);
+  assert.equal(hub.baud, 115200);
+});
+
+test("a piece lost at 921,600: the file is sent again at 115,200", async () => {
+  const { hub, session } = await start();
+  let lose = true;
+  hub.onSend = (m) => (lose && m.do === "file.write" && m.from === 4096 ? ((lose = false), "drop") : undefined);
+  const data = program(30_000);
+  await save(session, { program: data });
+  assert.deepEqual(hub.read(`${LINE}/program.bin`), data);
+  assert.equal(hub.speeds.at(-1), 115200);
+});
+
+test("cancelled in the app, or with OK on the hub: the old program stays", async () => {
+  const { hub, session } = await start();
+  hub.put(`${LINE}/info.json`, '{"name":"Old","icon":"car","project":"p1"}');
+  hub.put(`${LINE}/program.bin`, "old");
+  let pieces = 0;
+  hub.onSend = (m) => void (m.path?.endsWith("program.bin") && ++pieces === 6 && session.cancelSave());
+  await fails(save(session, { program: program(100_000) }), "cancelled");
+  assert.equal(hub.read(`${LINE}/program.bin`).toString(), "old");
+  await until("dropped", () => !leftovers(hub).length);
+  assert.equal(session.state().status, "connected");
+  assert.equal(hub.baud, 115200);
+
+  pieces = 0;
+  hub.onSend = (m) => void (m.path?.endsWith("program.bin") && ++pieces === 6 && hub.cmd("cancelSave"));
+  await fails(save(session, { program: program(100_000) }), "cancelled");
+  assert.equal(hub.read(`${LINE}/program.bin`).toString(), "old");
+  hub.onSend = undefined;
+  await save(session);
+});
+
+test("the cable is cut while saving: lost, and the old program stays", async () => {
+  const { hub, session } = await start();
+  hub.put(`${LINE}/info.json`, '{"name":"Old","icon":"car","project":"p1"}');
+  hub.put(`${LINE}/program.bin`, "old");
+  let pieces = 0;
+  hub.onSend = (m) => {
+    if (m.path?.endsWith("program.bin") && ++pieces === 8) {
+      hub.unplug();
+      return "drop";
+    }
+  };
+  await fails(save(session, { program: program(100_000) }), "lost");
+  await hub.advance(2500);
+  await hub.cmd("work");
+  assert.equal(hub.read(`${LINE}/program.bin`).toString(), "old");
+  assert.deepEqual(leftovers(hub), []);
+  assert.equal(hub.baud, 115200);
+});
+
+test("a full, missing or unreadable card; formatting puts the pictures back", async () => {
+  const { hub, session } = await start();
+  await hub.cmd("freeKB 10");
+  await fails(save(session), "card-full");
+  await hub.cmd("freeKB 100000");
+  assert.deepEqual(await session.cardInfo(), { sizeKB: 1900000, freeKB: 100000 });
+  await hub.cmd("cardState 0");
+  await fails(save(session), "no-card");
+  await fails(session.formatCard(), "no-card");
+  await hub.cmd("cardState 1");
+  await fails(save(session), "bad-card");
+  await session.formatCard();
+  assert.deepEqual(hub.read("system/pictures.bin"), PICTURES);
+  assert.equal(session.state().pictures, "restored");
+  await save(session);
+});
+
+test("pictures: put back after hello when missing or old, and when a face needs them", async () => {
+  const missing = await start({ pictures: false });
+  assert.equal(missing.session.state().pictures, "restored");
+  assert.deepEqual(missing.hub.read("system/pictures.bin"), PICTURES);
+  assert.equal(missing.hub.sent.find((m) => m.do === "file.write").restore, true);
+
+  const old = Buffer.from(PICTURES);
+  old[9] ^= 1;
+  const { hub, session } = await start({ pictures: false, setUp: (hub) => hub.put("system/pictures.bin", old) });
+  assert.equal(session.state().pictures, "restored");
+  assert.deepEqual(hub.read("system/pictures.bin"), PICTURES);
+
+  // A card without pictures put in while connected.
+  const { rmSync } = await import("node:fs");
+  rmSync(join(hub.card, "system/pictures.bin"));
+  await hub.cmd("pictures 0");
+  await session.request("face.show", { face: "happy" });
+  assert.deepEqual(hub.read("system/pictures.bin"), PICTURES);
+});
+
+test("a program that doesn't answer: the port stays open, and saving restarts the hub", async () => {
+  const { hub, session, seen } = await start({ timing: { startMs: 700 }, setUp: (hub) => (hub.deaf = true) });
+  assert.equal(session.state().status, "no-answer");
+  hub.text("still here\n");
+  await until("text", () => seen.text.includes("still here"));
+  await save(session);
+  assert.equal(hub.restarts, 1);
+  assert.equal(session.state().status, "connected");
+  assert.ok(seen.text.includes("Mihawk hub"));
+});
+
+test("a running program is left with a restart before files", async () => {
+  let running = true;
+  const { hub, session } = await start({
+    setUp: (hub) => (hub.onReply = (r) => (r.mode && running ? { ...r, mode: "program" } : undefined)),
+  });
+  assert.equal(session.state().pictures, "skipped");
+  assert.equal(hub.restarts, 0);
+  hub.onSend = () => void (running = hub.restarts === 0);
+  await session.listSlots();
+  assert.equal(hub.restarts, 1);
+});
+
+test("files: write, list, read, rename and delete; /system is protected", async () => {
+  const { session } = await start();
+  const data = randomBytes(5000);
+  await session.writeFile("/slots/02-car/web/index.html", data);
+  assert.deepEqual(await session.listFiles("/slots/02-car/web"), [{ name: "index.html", size: 5000 }]);
+  assert.deepEqual(await session.readFile("/slots/02-car/web/index.html"), data);
+  await session.renameFile("/slots/02-car/web/index.html", "/slots/02-car/web/a.html");
+  await session.deleteFile("/slots/02-car");
+  await fails(session.listFiles("/slots/02-car"), "not-found");
+  await fails(session.deleteFile("/system/pictures.bin"), "protected");
+  await fails(session.writeFile("/system/x", data), "protected");
+});
