@@ -796,7 +796,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–13)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–14)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -813,3 +813,4 @@ The firmware plan was checked against these decisions and the version 2 boards. 
 11. QR code library (owner, 2026-12-24): the hub uses the QR code library inside the ESP32 tools (Espressif, Apache-2.0), not ricmoo's QRCode (D-025). Reason: both have a file named `qrcode.h`, so ricmoo's doesn't compile as it is. Rejected: keeping ricmoo's library in a renamed copy of our own.
 12. Launcher screens (owner, 2026-12-24): the drawings in `docs/design/launcher/` are approved. Colours and font (Manrope) are the company website's. Choosing a program: version B, with the neighbouring programs peeking in from the sides. Rejected: A, one program at a time with arrows. The last item, "Phone", opens the Wi-Fi QR code. On "Connect?", the left button means no and OK means yes.
 13. Program icons (owner, 2026-12-24): the learner picks an icon in the app when saving a program.
+14. The program icons (owner, 2026-12-24): ten, one for each Kit 1 robot (D-018), approved as drawn in `docs/design/launcher/4-icons.png`. Their names in a program's `info.json`: `hello`, `car`, `obstacle`, `line`, `pet`, `radar`, `gripper`, `dance`, `remote` and `trophy`. An unknown name shows the car.

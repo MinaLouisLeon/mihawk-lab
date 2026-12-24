@@ -172,7 +172,12 @@ ${fonts.map((f) => `extern const lv_font_t ${f.name};`).join("\n")}
 `,
 );
 writeFileSync(join(out, "pictures.c"), `${note}#include "pictures.h"\n\n${pictures.map((p) => p.code).join("\n\n")}\n`);
-const chooser = programs.filter((f) => f !== "phone.svg"); // "phone" is the Launcher's own last item
+// In the order of the Kit 1 robots (D-018), but the car comes first: it is shown for an unknown name.
+const ORDER = ["car", "hello", "obstacle", "line", "pet", "radar", "gripper", "dance", "remote", "trophy"];
+const chooser = ORDER.map((n) => `${n}.svg`);
+// "phone" is the Launcher's own last item, so learners can't choose it.
+const extra = programs.filter((f) => f !== "phone.svg" && !chooser.includes(f));
+if (extra.length) throw new Error(`Add to ORDER: ${extra.join(", ")}`);
 writeFileSync(
   join(out, "icons.c"),
   `${note}#include "pictures.h"

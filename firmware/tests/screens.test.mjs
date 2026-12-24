@@ -132,6 +132,24 @@ test("sliding ends exactly where a fresh screen would be", async () => {
   assert.ok(same(await slid.look("slid"), await fresh.look("fresh")));
 });
 
+test("each of the ten program icons has its own picture; an unknown one shows the car", async () => {
+  const icons = ["hello", "car", "obstacle", "line", "pet", "radar", "gripper", "dance", "remote", "trophy"];
+  const h = await withPrograms([...icons, "unknown"].map((n) => ["Robot", n]), 0);
+  const seen = {};
+  for (const [i, name] of [...icons, "unknown"].entries()) {
+    await h.look(`choose-icon-${name}`);
+    await h.send("starting", "Robot", name); // the icon alone, without neighbours and dots
+    seen[name] = (await h.look(`icon-${name}`)).toString("base64");
+    await h.send("card", 0);
+    await h.run(20);
+    await h.send("card", 1);
+    await h.run(20);
+    if (i < icons.length) await h.press(RIGHT);
+  }
+  assert.equal(new Set(icons.map((n) => seen[n])).size, 10);
+  assert.equal(seen.unknown, seen.car);
+});
+
 test("no programs on the card: only the phone", async () => {
   const h = await withPrograms([]);
   await h.look("choose-empty");

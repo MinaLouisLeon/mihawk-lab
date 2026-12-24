@@ -14,12 +14,26 @@ typedef struct {
 
 extern const mihawk_picture_t icon_car;
 extern const mihawk_picture_t icon_car_side;
+extern const mihawk_picture_t icon_dance;
+extern const mihawk_picture_t icon_dance_side;
+extern const mihawk_picture_t icon_gripper;
+extern const mihawk_picture_t icon_gripper_side;
+extern const mihawk_picture_t icon_hello;
+extern const mihawk_picture_t icon_hello_side;
 extern const mihawk_picture_t icon_line;
 extern const mihawk_picture_t icon_line_side;
+extern const mihawk_picture_t icon_obstacle;
+extern const mihawk_picture_t icon_obstacle_side;
+extern const mihawk_picture_t icon_pet;
+extern const mihawk_picture_t icon_pet_side;
 extern const mihawk_picture_t icon_phone;
 extern const mihawk_picture_t icon_phone_side;
 extern const mihawk_picture_t icon_radar;
 extern const mihawk_picture_t icon_radar_side;
+extern const mihawk_picture_t icon_remote;
+extern const mihawk_picture_t icon_remote_side;
+extern const mihawk_picture_t icon_trophy;
+extern const mihawk_picture_t icon_trophy_side;
 extern const mihawk_picture_t picture_battery_empty;
 extern const mihawk_picture_t picture_battery_low;
 extern const mihawk_picture_t picture_connect;
