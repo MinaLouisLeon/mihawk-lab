@@ -3,6 +3,7 @@ import { hostname } from "node:os";
 import path from "node:path";
 import { setUpCompiler } from "./compiler/ipc";
 import { setUpHub } from "./hub/ipc";
+import { setUpProjects } from "./projects/ipc";
 import { Settings } from "./settings";
 
 function createWindow(): void {
@@ -29,6 +30,7 @@ app.whenReady().then(() => {
   const settings = new Settings(path.join(app.getPath("userData"), "settings.json"), safeStorage, hostname());
   const hub = setUpHub(settings);
   setUpCompiler(settings);
+  setUpProjects();
   let said = false;
   // Say bye to the hub before the app goes.
   app.on("before-quit", (event) => {

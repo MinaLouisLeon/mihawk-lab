@@ -56,5 +56,17 @@
       "cancelled": "Cancelled.",
       "failed": "That didn't work. Try again."
     }
+  },
+  "projects": {
+    "errors": {
+      "project-damaged": "This project file is damaged and can't be opened.",
+      "project-newer": "This project was made with a newer app. Update the app to open it.",
+      "project-not-found": "The project file isn't there any more.",
+      "no-name": "Give your project a name.",
+      "picture-mode": "A Block mode project can't go back to Picture mode.",
+      "no-space": "There isn't enough free space to save your project.",
+      "save-failed": "Your project couldn't be saved. Don't close the app, and ask your teacher.",
+      "failed": "That didn't work. Try again."
+    }
   }
 }

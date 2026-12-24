@@ -2,6 +2,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
 import type { CompilerApi } from "../shared/compiler";
 import type { HubApi, RadioBridge } from "../shared/hub";
+import type { ProjectApi } from "../shared/project";
 
 const call = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(`hub:${channel}`, ...args);
 
@@ -57,6 +58,19 @@ const compiler: CompilerApi = {
   },
 };
 
+const projects: ProjectApi = {
+  list: () => ipcRenderer.invoke("projects:list"),
+  create: (project) => ipcRenderer.invoke("projects:create", project),
+  open: (path) => ipcRenderer.invoke("projects:open", path),
+  change: (path, project) => ipcRenderer.invoke("projects:change", path, project),
+  flush: () => ipcRenderer.invoke("projects:flush"),
+  onSaveError: (listener) => {
+    const pass = (_event: IpcRendererEvent, failed: Parameters<typeof listener>[0]) => listener(failed);
+    ipcRenderer.on("projects:saveError", pass);
+    return () => void ipcRenderer.removeListener("projects:saveError", pass);
+  },
+};
+
 const radio: RadioBridge = {
   onCommand: (listener) => void ipcRenderer.on("radio:command", (_event, command) => listener(command)),
   answer: (id, result) => ipcRenderer.send("radio:answer", id, result),
@@ -66,4 +80,5 @@ const radio: RadioBridge = {
 
 contextBridge.exposeInMainWorld("hub", hub);
 contextBridge.exposeInMainWorld("compiler", compiler);
+contextBridge.exposeInMainWorld("projects", projects);
 contextBridge.exposeInMainWorld("radio", radio);

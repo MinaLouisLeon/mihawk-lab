@@ -40,6 +40,7 @@ Versions are in `pnpm-lock.yaml`.
 - **Turborepo** 2.11.17: MIT. https://github.com/vercel/turborepo. Commercial use: yes. Status: checked (package metadata).
 - **serialport** 13.0.0 (USB serial in the desktop app; its native part comes ready-built as `@serialport/bindings-cpp` 13.0.0, also MIT): MIT. https://github.com/serialport/node-serialport. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **use-intl** 4.16.2 (the desktop screens' sentences; it brings `intl-messageformat` 12.2.2, BSD-3-Clause, and small MIT libraries): MIT. https://github.com/amannn/next-intl. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
+- **fflate** 0.8.4 (the desktop app's project files, D-029 point 13; no dependencies): MIT. https://github.com/101arrowz/fflate. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **supabase-js** 2.121.0: MIT. https://github.com/supabase/supabase-js. Commercial use: yes. Used by the courses upload script. Status: checked (package metadata).
 
 ## Libraries approved but not added yet (D-014, D-025)
