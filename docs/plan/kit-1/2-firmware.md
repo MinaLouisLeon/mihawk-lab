@@ -152,7 +152,7 @@ Switching back to live mode needs no re-flashing.
   - tell the app, so it can show its warning;
   - return to normal when the hub is turned on.
 - [ ] Hub screen messages come from a language file on the card (`/system/lang/en.json`), so a new language needs no firmware change. Use icons wherever possible (D-014 stack 10).
-  - Written (2026-12-24): `firmware/hub/card.cpp`; a missing word stays English. Left: the files that go on the card.
+  - Written (2026-12-24): `firmware/hub/card.cpp`; a missing word stays English. The English file is `firmware/card/system/lang/en.json`; a test keeps it the same as the firmware. Left: how the app puts language files on the card, and `settings.set` to choose the language.
 
 ## 9. Hub library
 
@@ -160,7 +160,8 @@ Switching back to live mode needs no re-flashing.
   - Written (2026-12-24): `firmware/libraries/Mihawk/`. The parts it shares with live mode are in `firmware/libraries/MihawkRobot/src/Actions.cpp`; the hub's real parts moved to `firmware/libraries/MihawkHub/`. 24 tests run learner programs on a pretend robot (`firmware/tests/program.test.mjs`).
   - Left: everything on a real hub, with `firmware/tests/slot-program/`; also the memory that is left for the learner's code.
   - Hub switched off during a program, with the USB cable in: the hub goes back to the Launcher, as it does without the cable (point 3). A program that starts while the hub is off waits for it.
-  - **Not decided yet:** the names of the commands that points 60 and 62 don't list: melodies, servo off, showing sensor values and the radar, motion events (pick up, shake, bump), reading a button, the battery level and the turned degrees; and what the screen shows before the program's first face (now: nothing).
+  - The commands for motion events, a held button, the turned degrees, values on the screen and the radar: D-028 point 67 (written and tested on the computer, 2026-12-24).
+  - **Not decided yet:** the names of the commands for melodies, servo off and the battery level as a number (Kit 1 has no blocks for the last two, D-029 point 3); and what the screen shows before the program's first face (now: nothing).
   - Programs don't answer the app's messages: over USB the app restarts the hub into the Launcher first (`docs/protocol/app-to-hub.md`).
 - [ ] Its friendly layer and raw Arduino layer are locked in D-020. Lessons start with the friendly layer, for example `robot.forward(30)`, `face.show(HAPPY)` and `sonar.distance()`.
 - [ ] Port names in both layers, never chip pin numbers, for example `digitalWrite(PORT1_A, HIGH)` (D-020, 2026-12-23). One table in the library holds the real pins. The names: `PORT1_A`, `PORT1_B` up to `PORT5_B`, `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B` (D-028).
