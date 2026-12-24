@@ -34,10 +34,18 @@ jobs:
       - name: Compile firmware
         run: node scripts/build-firmware.mjs --platform linux-x64
 
+      - name: Make the ready-made hub library for the app
+        run: node scripts/build-firmware.mjs --platform linux-x64 --ready
+
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
           path: firmware/build/images/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ready
+          path: firmware/build/ready
 
   desktop:
     # The firmware images ship inside the app (D-026), so they are built first.
@@ -79,6 +87,12 @@ jobs:
           name: firmware
           path: firmware/build/images
 
+      - name: Get the ready-made hub library
+        uses: actions/download-artifact@v4
+        with:
+          name: ready
+          path: firmware/build/ready
+
       - run: pnpm build
 
       - name: Build installers (unsigned)
@@ -101,8 +115,14 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
+      # Not the ready-made hub library: it is only for inside the app.
       - uses: actions/download-artifact@v4
         with:
+          name: firmware
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
           path: dist
           merge-multiple: true
 

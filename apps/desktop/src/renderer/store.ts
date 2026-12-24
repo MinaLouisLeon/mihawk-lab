@@ -1,6 +1,6 @@
 // What the screens show, and what the buttons do.
 import { create } from "zustand";
-import { LiveRun, readProgram, toBlockMode, type Trouble } from "@mihawk/blocks";
+import { LiveRun, readProgram, toBlockMode, toCpp, type Trouble } from "@mihawk/blocks";
 import type { SavedProgram } from "@mihawk/blocks/editor";
 import type { Messages } from "@mihawk/i18n";
 import { errorKey, type HubState } from "../shared/hub";
@@ -190,6 +190,9 @@ export async function saveToRobot(): Promise<void> {
   if (!(await compilerReady())) return show("compiler"); // D-026
   show(connected(get().hub) ? "save" : "connect");
 }
+
+/** Makes the program file for the hub from the blocks. */
+export const compileBlocks = () => window.compiler.compile(toCpp(readProgram(savedBlocks() ?? {}), yesNo));
 
 /** Asks in our own window: Electron has no `prompt`. */
 export const ask = (title: string, { text, words }: { text?: string; words?: string } = {}) =>

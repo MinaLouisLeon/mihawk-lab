@@ -42,9 +42,10 @@ export const Trouble = ({ children }: { children?: string }) =>
     </p>
   ) : null;
 
-export const Progress = ({ part }: { part: number }) => (
-  <div className="track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(part * 100)}>
-    <i style={{ width: `${part * 100}%` }} />
+/** Without `part` it only shows that work goes on. */
+export const Progress = ({ part }: { part?: number }) => (
+  <div className="track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={part && Math.round(part * 100)}>
+    {part === undefined ? <i className="going" /> : <i style={{ width: `${part * 100}%` }} />}
   </div>
 );
 

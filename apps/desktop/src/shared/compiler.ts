@@ -2,7 +2,7 @@
 // translation files.
 export const COMPILER_ERRORS = [
   "pack-not-published", "no-space", "download-failed", "bad-pack", "needs-admin", "drive-not-connected",
-  "arabic-letters", "path-too-long", "folder-not-empty", "busy", "cancelled", "failed",
+  "arabic-letters", "path-too-long", "folder-not-empty", "busy", "no-files", "cancelled", "failed",
 ] as const;
 export type CompilerErrorCode = (typeof COMPILER_ERRORS)[number];
 
@@ -20,7 +20,7 @@ export interface CompilerProgress {
   fraction?: number;
 }
 
-export type CompilerResult = { ok: true; value: CompilerStatus } | { ok: false; error: CompilerErrorCode };
+export type CompilerResult<T = CompilerStatus> = { ok: true; value: T } | { ok: false; error: CompilerErrorCode };
 
 /** `window.compiler` in the screens. */
 export interface CompilerApi {
@@ -28,7 +28,10 @@ export interface CompilerApi {
   download(): Promise<CompilerResult>;
   /** Asks for the file. */
   installFromFile(): Promise<CompilerResult>;
+  /** Ends the download, the installation, or the compiling. */
   cancel(): Promise<void>;
+  /** Makes the program file for the hub from C++. */
+  compile(cpp: string): Promise<CompilerResult<Uint8Array>>;
   /** Asks for the folder. */
   chooseFolder(): Promise<CompilerResult>;
   defaultFolder(): Promise<CompilerResult>;

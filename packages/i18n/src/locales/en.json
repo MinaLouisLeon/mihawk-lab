@@ -104,7 +104,8 @@
       "folder-not-empty": "This folder already has other files in it. Choose another folder.",
       "busy": "The compiler files are already being installed.",
       "cancelled": "Cancelled.",
-      "failed": "That didn't work. Try again."
+      "failed": "That didn't work. Try again.",
+      "no-files": "The compiler files are missing."
     }
   },
   "projects": {
@@ -143,7 +144,6 @@
     "sendingWifi": "Sending “{name}” to the hub. Stay on its Wi-Fi network.",
     "saved": "Saved",
     "noBluetooth": "Saving doesn’t work over Bluetooth. Connect with a USB cable or Wi-Fi.",
-    "noProgram": "The app can’t make programs for the robot yet. Press Run to try your blocks.",
     "format": "Clean the memory card",
     "formatWarning": "This deletes everything on the memory card: all saved programs too.",
     "formatting": "Cleaning the card…",
@@ -158,7 +158,8 @@
       "dance": "Dance",
       "remote": "Remote",
       "trophy": "Trophy"
-    }
+    },
+    "making": "Making your program…"
   },
   "settings": {
     "title": "Settings",
@@ -271,7 +272,7 @@
     "noNotes": "no notes yet",
     "listen": "Listen",
     "again": "Start again",
-    "notes": "{count} of 128 notes",
+    "notes": "{count} notes",
     "makeVariable": "Make a variable",
     "bumpHelp": "Counts only while the robot is driving."
   }

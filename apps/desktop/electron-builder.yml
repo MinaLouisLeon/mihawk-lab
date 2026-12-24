@@ -18,6 +18,9 @@ extraResources:
     to: libraries
   - from: ../../firmware/build/images
     to: firmware
+  # The ready-made hub library for learners' programs: pnpm firmware:build --ready
+  - from: ../../firmware/build/ready
+    to: ready
 win:
   target: nsis
 mac:

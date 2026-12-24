@@ -30,8 +30,15 @@ async function openApp({ lang, compiler = true, ports = ["COM7"] } = {}) {
     hidden: true,
     query: lang && { lang },
   });
+  // The real compiler is slow; test/program.test.mjs uses it.
+  const compiled = [];
   const compilerIsHere = () => {
-    ipcMain.removeHandler("compiler:status");
+    for (const channel of ["compiler:status", "compiler:compile"]) ipcMain.removeHandler(channel);
+    ipcMain.handle("compiler:compile", async (_event, cpp) => {
+      compiled.push(cpp);
+      await pause(400);
+      return { ok: true, value: new Uint8Array(60_000).fill(7).with(0, 0xe9) };
+    });
     ipcMain.handle("compiler:status", () => ({ ok: true, value: { ready: true, folder: "C:\\Mihawk", chosen: false, problems: [] } }));
   };
   if (compiler) compilerIsHere();
@@ -125,7 +132,7 @@ async function openApp({ lang, compiler = true, ports = ["COM7"] } = {}) {
     win.destroy();
     await hub.close();
   };
-  return { hub, win, compilerIsHere, errors, documents: app.getPath("documents"), js, until, where, press, click, project, open, category, listed, drag, type, key, shot, sees, close };
+  return { hub, win, compilerIsHere, compiled, errors, documents: app.getPath("documents"), js, until, where, press, click, project, open, category, listed, drag, type, key, shot, sees, close };
 }
 
 app.on("window-all-closed", () => {}); // the script says when it ends

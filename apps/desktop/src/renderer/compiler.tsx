@@ -22,7 +22,7 @@ export function CompilerFiles() {
     return (
       <Dialog title={t("compiler.title")}>
         <p>{t(`compiler.${WORDS[progress.step]}`)}</p>
-        <Progress part={progress.fraction ?? 0} />
+        <Progress part={progress.fraction} />
         {progress.fraction !== undefined && <p>{Math.round(progress.fraction * 100)}%</p>}
         <div className="row">
           <Button onClick={() => void window.compiler.cancel()}>{t("common.cancel")}</Button>

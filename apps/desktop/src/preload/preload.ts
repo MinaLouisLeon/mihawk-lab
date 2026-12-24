@@ -50,6 +50,7 @@ const compiler: CompilerApi = {
   download: () => ipcRenderer.invoke("compiler:download"),
   installFromFile: () => ipcRenderer.invoke("compiler:installFromFile"),
   cancel: () => ipcRenderer.invoke("compiler:cancel"),
+  compile: (cpp) => ipcRenderer.invoke("compiler:compile", cpp),
   chooseFolder: () => ipcRenderer.invoke("compiler:chooseFolder"),
   defaultFolder: () => ipcRenderer.invoke("compiler:defaultFolder"),
   onProgress: (listener) => {

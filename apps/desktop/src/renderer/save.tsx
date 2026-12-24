@@ -4,17 +4,17 @@ import { useTranslations } from "use-intl";
 import { LONGEST_NAME, PROGRAM_ICONS, type HubErrorCode, type ProgramIcon } from "../shared/hub";
 import { programPicture } from "./icons";
 import { Button, Dialog, Progress, Trouble } from "./parts";
-import { show, useApp } from "./store";
+import { compileBlocks, show, useApp } from "./store";
 
 const cut = (name: string) => [...name].slice(0, LONGEST_NAME).join("");
 
 export function SaveToRobot() {
   const t = useTranslations();
   const { hub, open } = useApp();
-  const { info, files } = open!.project;
+  const { info } = open!.project;
   const [name, setName] = useState(cut(info.name));
   const [icon, setIcon] = useState<ProgramIcon>("hello");
-  const [step, setStep] = useState<"choose" | "saving" | "saved" | "ask-format" | "formatting">("choose");
+  const [step, setStep] = useState<"choose" | "making" | "saving" | "saved" | "ask-format" | "formatting">("choose");
   const [part, setPart] = useState(0);
   const [error, setError] = useState<string>();
   useEffect(() => window.hub.onProgress(setPart), []);
@@ -28,11 +28,15 @@ export function SaveToRobot() {
     if (!name.trim()) return setError(t("hub.errors.bad-name"));
     if (hub.via === "bluetooth") return setError(t("save.noBluetooth"));
     if (hub.hub?.hubOn === false) return setError(t("hub.errors.hub-off"));
-    const program = files["program.bin"]; // the app doesn't compile the blocks yet
-    if (!program) return setError(t("save.noProgram"));
+    setStep("making");
+    const made = await compileBlocks();
+    if (!made.ok) {
+      setStep("choose");
+      return setError(made.error === "cancelled" ? undefined : t(`compiler.errors.${made.error}`));
+    }
     setPart(0);
     setStep("saving");
-    const saved = await window.hub.saveProgram({ project: info.id, name: name.trim(), icon, program });
+    const saved = await window.hub.saveProgram({ project: info.id, name: name.trim(), icon, program: made.value });
     if (saved.ok) setStep("saved");
     else failed(saved.error);
   };
@@ -44,6 +48,16 @@ export function SaveToRobot() {
     else failed(done.error);
   };
 
+  if (step === "making")
+    return (
+      <Dialog title={t("save.saving")}>
+        <p>{t("save.making")}</p>
+        <Progress />
+        <div className="row">
+          <Button onClick={() => void window.compiler.cancel()}>{t("common.cancel")}</Button>
+        </div>
+      </Dialog>
+    );
   if (step === "saving")
     return (
       <Dialog title={t("save.saving")}>

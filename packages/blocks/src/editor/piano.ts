@@ -83,7 +83,8 @@ export function melodyPiano(recorded: string, names: boolean, words: BlockWords,
   const element = make("div", "mihawkMelody");
   const count = make("span", "mihawkCount");
   const show = () => {
-    count.textContent = melody.length ? words.notes.replace("{count}", `${melody.length}`) : words.noNotes;
+    const played = melody.filter(([note]) => note !== "-").length;
+    count.textContent = played ? words.notes.replace("{count}", `${played}`) : words.noNotes;
     listen.disabled = again.disabled = !melody.length;
   };
   const quiet = () => {

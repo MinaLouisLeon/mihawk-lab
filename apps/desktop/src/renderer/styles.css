@@ -73,6 +73,8 @@ dialog > .close { position: absolute; top: 16px; inset-inline-end: 18px; }
 .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
 .track { height: 17px; border-radius: 9px; background: #ddd6c3; overflow: hidden; margin-top: 18px; }
 .track i { display: block; height: 100%; background: var(--gold); transition: width .2s; }
+.track .going { width: 30%; animation: going 1.6s ease-in-out infinite alternate; }
+@keyframes going { from { margin-inline-start: 0; } to { margin-inline-start: 70%; } }
 .error, dialog p.error, .setting p.error { color: #a83220; font-weight: 700; margin-top: 14px; }
 
 .modes { display: flex; gap: 16px; margin-top: 10px; }
