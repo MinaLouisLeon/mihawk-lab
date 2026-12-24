@@ -13,10 +13,10 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
   - [x] New ESP32 and Nano pin map to simplify the wiring; the ports keep their places and jobs. Approved by the owner (D-027, D-004, 2026-12-24): `hardware/carrier/single-layer-v2/pin-map.md`.
   - [ ] Test the screen and microSD speed on the new SPI pins *(verify by testing)* (D-004, 2026-12-24).
 - [ ] The carrier has pins and the lower board has sockets, so the boards pull apart for repair (D-027, 2026-12-24). Check that the sockets fit around the parts, and the hub height with them. Pin places for the ESP32-S3 board: 86 pins in 20 strips and 3 single pins, approved (D-004, 2026-12-24). Left: test the fit on samples.
-  - Found (2026-12-24), while drawing the boards in 3D: with 21 mm pins and 8.5 mm sockets, the two boards sit about 14 mm apart. The approved sketch has about 9 mm, so the hub would be about 5 mm higher than the 56 mm estimate. Shorter pins, or pins cut shorter, bring it back. **Not decided yet** (D-027).
+  - The full 21 mm pins stay, not cut: the boards sit about 14 mm apart and the hub is about 61 mm high (D-027, owner, 2026-12-24). Left: measure it on samples.
 - **Not decided yet:** which pin and socket strips join the carrier and the lower board; the exact place of the top board, the cable plug guide and how the cable is held (D-027).
 - [ ] Links X and Y use the same 21 mm pin strip as link Z: 50 pins in total, so two strips per hub (D-027, 2026-12-23). Test that they reach far enough into the sockets on board 1, and that the tall capacitors on board 1 fit under board 2 *(verify by testing)*.
-- [ ] 3D models in Sculta, after the owner approves the PCB layout.
+- [ ] 3D models in Sculta, after the owner approves the PCB layout. The case waits for the owner's word (D-027, 2026-12-24).
 - **Not decided yet:** who makes the PCB, and how the first prototype is built.
 
 ## 1. Hub brain
@@ -84,6 +84,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Test that the buzzer plays clear notes and is loud enough through the case opening *(verify by testing)* (D-018).
 - [ ] MPU6050 (GY-521), read by the ESP32 (D-004, D-018). Wire its AD0 pin high so it uses I²C address 0x69, avoiding a clash with the Kit 4 DS3231 at 0x68 (D-021).
 - [ ] MX1508 motor driver, running from the battery (D-018, D-009).
+  - [ ] Test that the wheels stay still while the hub starts *(verify by testing)*. ESP32-S3 pin 39 (right motor) is pulled up weakly until the firmware runs. By the datasheets the MX1508's own 12 kΩ pull-down keeps it at about 0.7 V, just below its 0.8 V limit for "off" (2026-12-24).
 - [ ] microSD card slot (D-021, D-006): the small 3.3 V module from FUT, on the 3.3 V line, with its 6-pin header soldered on (D-021, 2026-12-23).
 - [ ] Test the card and the screen together on the shared SPI bus, and check that a child can reach the card through the case slot *(verify by testing)* (D-021).
 
