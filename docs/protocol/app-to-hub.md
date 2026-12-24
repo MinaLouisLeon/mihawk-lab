@@ -1,6 +1,6 @@
 # Hub messages: app to hub
 
-Status: approved by the owner (2026-12-24) (D-028 point 6), updated the same day with the live-mode decisions (D-028 points 17–27) the saving decisions (points 40–47) and the Wi-Fi decisions (points 48–55). Protocol version: 1.0.
+Status: approved by the owner (2026-12-24) (D-028 point 6), updated the same day with the live-mode decisions (D-028 points 17–27), the saving decisions (points 40–47), the Wi-Fi decisions (points 48–55) and the pictures on the card (points 56–58). Protocol version: 1.0.
 
 The desktop app and the web creator pages send these messages to the hub. They are the same over USB, Bluetooth and Wi-Fi. The virtual hub in the simulator understands them too (D-014 stack 6). Values marked *(start value)* are first settings to tune on the sample boards.
 
@@ -52,7 +52,7 @@ Each message is one short line of JSON text, so it is easy to read and test.
 | `motor.setDistance` | `cm` measured by the learner; the hub remembers it |
 | `servo.move` | `servo` 1 or 2, `angle` 0–180, `ms` (optional, for a slow move) |
 | `servo.off` | `servo` |
-| `face.show` | `face`: `calm`, `happy`, `laughing`, `sad`, `angry`, `surprised`, `sleepy`, `love`, `dizzy` or `wink` |
+| `face.show` | `face`: `calm`, `happy`, `laughing`, `sad`, `angry`, `surprised`, `sleepy`, `love`, `dizzy` or `wink`. Without a card: the error `no-card`, and the hub shows "Insert card". `not-found`: the card has no pictures yet, and the app sends them |
 | `face.value` | `source`: `distance`, `line`, `motion` or `battery`; `port` when needed. The hub keeps the value on the screen up to date |
 | `face.radar` | `servo`, `port`; the hub sweeps and draws the radar itself. A servo action for the same servo, or another `face` message, ends it |
 | `sound.note` | `note` (for example `C4`, `F#5` or `Bb3`; `-` is silence), `ms` |
@@ -112,6 +112,8 @@ Saving a program (D-028 points 40–47):
 - One file at a time. A new `file.write` with `from` 0 drops an unfinished one. Lost contact, `bye` or holding OK on the hub also drops it; after holding OK, the next piece gets `cancelled`.
 - If the hub has no memory left to unpack, the first piece gets `failed`, and the app sends the file unpacked.
 - Paths have up to 120 bytes. Names can't contain `\ : * ? " < > |`, or end with a dot or a space.
+
+Pictures (D-028 points 56–58): all pictures of the hub's screens are in one file, `/system/pictures.bin`. After `hello` over USB, the app reads its first piece. If the file is missing, or its first 16 bytes differ from the app's own copy, the app sends its copy with `"restore":true`.
 
 Web pages (D-028 points 48–52), while Wi-Fi is on:
 

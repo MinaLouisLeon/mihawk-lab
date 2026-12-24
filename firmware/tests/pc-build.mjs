@@ -3,7 +3,7 @@
 // Needs a C++ compiler: Visual Studio Build Tools on Windows, or cc and c++ on macOS and Linux.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const firmware = resolve(import.meta.dirname, "..");
@@ -66,6 +66,7 @@ export function buildScreens() {
   if (!existsSync(lvgl)) throw new Error("LVGL is missing. Run: pnpm bundle:tools");
   const out = join(firmware, "tests", "build", "screens");
   mkdirSync(join(out, "lvgl"), { recursive: true });
+  rmSync(join(out, "ours"), { recursive: true, force: true }); // no leftovers of files that are gone
   mkdirSync(join(out, "ours"), { recursive: true });
   const screens = join(firmware, "libraries", "MihawkScreens", "src");
   const { run, flags, link } = compiler([join(firmware, "lvgl"), lvgl, screens, join(firmware, "libraries", "Mihawk", "src"), join(firmware, "hub")]);

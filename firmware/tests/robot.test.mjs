@@ -624,3 +624,17 @@ test("the Wi-Fi password: only over USB, and a new one only with a radio on", as
   assert.equal((await fromPhone(r, 0, "hello", { app: "Phone", protocol: "1.0" })).ok, true);
   for (const what of ["wifi.info", "wifi.newPassword", "usb.speed"]) assert.equal((await fromPhone(r, 0, what, { baud: 921600 })).error, "wrong-mode", what);
 });
+
+test("faces need the card and its pictures; the rest of live mode doesn't", async () => {
+  const r = await connected();
+  await r.cmd("cardIn 0");
+  await r.cmd("pictures 0");
+  assert.equal((await r.app("face.show", { face: "happy" })).error, "no-card");
+  assert.match((await r.cmd("scene"))[0], /^1 1 /, "the screen gets it, and says Insert card");
+  assert.equal((await r.app("motor.run", { left: 50, right: 50 })).ok, true);
+  assert.equal((await r.app("face.value", { source: "battery" })).ok, true);
+  await r.cmd("cardIn 1");
+  assert.equal((await r.app("face.show", { face: "happy" })).error, "not-found");
+  await r.cmd("pictures 1");
+  assert.equal((await r.app("face.show", { face: "happy" })).ok, true);
+});

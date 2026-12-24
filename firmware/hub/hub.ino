@@ -101,7 +101,10 @@ void loop() {
   readBattery(hubOn);
   sleepWhenEmpty();
   if (battery.state() == BATTERY_EMPTY) filesCancel();
-  if (card.loop(hubOn) && card.in()) launcher.programsChanged(card.find(lastProgram()));
+  if (card.loop(hubOn)) {
+    if (card.in()) launcher.programsChanged(card.find(lastProgram()));
+    launcher.drawAgain();  // with or without pictures
+  }
   const FilesDid did = filesLoop();
   if (did.changed && card.in()) {
     const String at = launcher.selected() < card.count() ? card.folder(launcher.selected()) : String();

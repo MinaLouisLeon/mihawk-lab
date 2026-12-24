@@ -80,6 +80,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - The project's hidden ID finds its slot. A new project gets the lowest free number, up to 99.
   - After saving, tell the learner to press OK on the hub. The app never starts a saved program by itself.
   - When the hub is off, ask to switch it on. When the card can't be read, offer to format it, after a warning that everything on it is erased. After formatting, put the default `/system` files back.
+- [ ] When the hub connects over USB, check the pictures on its card and put them back if they are missing or old (D-028 point 58). The app's copy is `card-pictures.bin` in the firmware images. A face block without a card shows a friendly message (point 57).
 - [ ] Settings: a "New Wi-Fi password" button, over USB only (D-028 point 54).
 - [ ] Project file: one `.mihawk` file per project (a zip). It holds:
   - `project.json` (name, hidden ID, kit, mode, board, format version);

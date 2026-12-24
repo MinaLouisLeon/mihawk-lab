@@ -880,4 +880,6 @@ Wi-Fi in the Launcher. Points 48–55 approved by the owner (2026-12-24):
 
 Room in the hub's flash (the Launcher is 97% full):
 
-56. The hub's pictures move to the card (owner, 2026-12-24). Rejected: packing them inside the firmware, and leaving it as it is. **Not decided yet:** which pictures stay in the hub for the moments when it can't read the card, what the face blocks do without a card, and how the pictures on the card stay up to date.
+56. All the hub's pictures move to the card: the faces, the program icons and the pictures of the hub's own screens (owner, 2026-12-24). This frees about 150 KB. Rejected: packing them inside the firmware, keeping some of them in the hub, and leaving it as it is.
+57. When the hub can't read the card, its screens show words only, for example "Insert card" and "Switch me on". A face block then shows "Insert card" on the hub, and the app shows a friendly message. Everything else in live mode still works.
+58. The app checks the pictures on the card when it connects over USB, and puts them back when they are missing or old. This also covers a new or formatted card.

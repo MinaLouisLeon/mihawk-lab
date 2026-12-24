@@ -16,6 +16,5 @@ const char *filesSaving();                // the name for the screen, or nullptr
 const char *filesIcon();
 int filesPercent();
 
-// For the web server.
-const char *filesPages(uint32_t from);  // JSON: the programs with a web page
+const char *filesPages(uint32_t from);  // for the web server. JSON: the programs with a web page
 int filesRead(const char *path, uint32_t from, char *data, int length, uint32_t &size);  // -1: not there

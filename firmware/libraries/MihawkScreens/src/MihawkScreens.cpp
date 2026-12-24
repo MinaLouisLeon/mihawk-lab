@@ -2,6 +2,7 @@
 #include <lvgl.h>
 #include <initializer_list>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "art/pictures.h"
 
@@ -25,6 +26,7 @@ static const int MIDDLE = SIZE / 2;
 static lv_obj_t *root;
 static lv_obj_t *ring;
 static Scene shown;  // NONE: another screen is on
+static int lift;     // without its picture, the words of a screen move up to the middle
 
 // ---- Small helpers ----
 
@@ -68,6 +70,7 @@ static void setWords(lv_obj_t *label, const char *words) {
 
 // A text in the middle, standing on the line `y`, as in the drawings.
 static lv_obj_t *words(int y, const char *text, const lv_font_t *font, lv_color_t colour = IVORY) {
+  y -= lift;
   lv_obj_t *label = lv_label_create(root);
   const int top = y - (font->line_height - font->base_line);
   lv_obj_set_style_text_font(label, font, 0);
@@ -99,15 +102,92 @@ static lv_obj_t *programName(int y, const char *name) {
   return label;
 }
 
-static lv_obj_t *picture(lv_obj_t *parent, const mihawk_picture_t &p, int x = 0, int y = 0) {
+// ---- Pictures from the card (made by scripts/make-screen-art.mjs) ----
+
+// The picture's place on the screen, or inside its icon square.
+struct Place {
+  uint16_t w, h;
+  int16_t x, y;
+  uint32_t from;
+  uint32_t size() const { return 64 + (w + 1) / 2 * h; }  // 16 colours, then half a byte per pixel
+};
+static Place places[NO_PICTURE];
+static PictureFile *file;  // nullptr: no card, or no pictures on it
+
+// Only the pictures on the screen are in memory.
+struct Loaded {
+  lv_image_dsc_t image;
+  int users;
+  uint8_t *data() { return reinterpret_cast<uint8_t *>(this + 1); }
+};
+static Loaded *loaded[NO_PICTURE];
+
+bool setPictures(PictureFile *f) {
+  file = nullptr;
+  struct {
+    char name[4];
+    uint32_t layout, check;
+    uint16_t count, zero;
+  } head;
+  if (!f || !f->read(0, &head, sizeof(head)) || memcmp(head.name, "MPIC", 4) || head.layout != PICTURES_LAYOUT || head.count != NO_PICTURE) return false;
+  if (!f->read(sizeof(head), places, sizeof(places))) return false;
+  for (const Place &p : places)
+    if (!p.w || !p.h || p.w > SIZE || p.h > SIZE) return false;
+  file = f;
+  if (shown.kind == Scene::FACE) shown.kind = Scene::NONE;  // it may have said "Insert card"
+  return true;
+}
+bool havePictures() { return file; }
+
+static const lv_image_dsc_t *take(int p) {
+  if (!loaded[p]) {
+    if (!file) return nullptr;
+    const uint32_t size = places[p].size();
+    Loaded *l = static_cast<Loaded *>(malloc(sizeof(Loaded) + size));
+    if (!l) return nullptr;
+    if (!file->read(places[p].from, l->data(), size)) {
+      free(l);
+      return nullptr;
+    }
+    memset(l, 0, sizeof(*l));
+    l->image.header.magic = LV_IMAGE_HEADER_MAGIC;
+    l->image.header.cf = LV_COLOR_FORMAT_I4;
+    l->image.header.w = places[p].w;
+    l->image.header.h = places[p].h;
+    l->image.header.stride = (places[p].w + 1) / 2;
+    l->image.data_size = size;
+    l->image.data = l->data();
+    loaded[p] = l;
+  }
+  loaded[p]->users++;
+  return &loaded[p]->image;
+}
+
+static void giveBack(int p) {
+  if (p == NO_PICTURE || !loaded[p] || --loaded[p]->users) return;
+  lv_image_cache_drop(&loaded[p]->image);
+  free(loaded[p]);
+  loaded[p] = nullptr;
+}
+
+// nullptr: the card can't be read.
+static lv_obj_t *picture(lv_obj_t *parent, int p, int x = 0, int y = 0) {
+  const lv_image_dsc_t *image = take(p);
+  if (!image) return nullptr;
   lv_obj_t *o = lv_image_create(parent);
-  lv_image_set_src(o, &p.image);
-  lv_obj_set_pos(o, x + p.x, y + p.y);
+  lv_image_set_src(o, image);
+  lv_obj_set_pos(o, x + places[p].x, y + places[p].y);
+  lv_obj_add_event_cb(o, [](lv_event_t *e) { giveBack((int)(intptr_t)lv_event_get_user_data(e)); }, LV_EVENT_DELETE, (void *)(intptr_t)p);
   return o;
 }
 
+// The picture of a whole screen. Without it, the words below it move up by `without`.
+static void mainPicture(int p, int without, int x = 0, int y = 0) {
+  if (!picture(root, p, x, y)) lift = without;
+}
+
 static void button(int y, const char *text, int w, int h, lv_color_t colour, lv_color_t letters) {
-  box(root, MIDDLE - w / 2, y - h / 2, w, h, LV_RADIUS_CIRCLE, colour);
+  box(root, MIDDLE - w / 2, y - lift - h / 2, w, h, LV_RADIUS_CIRCLE, colour);
   words(y + 7, text, &mihawk_text, letters);
 }
 
@@ -131,6 +211,7 @@ static void progressRing() {
 static void clear() {
   lv_obj_clean(root);
   ring = nullptr;
+  lift = 0;
   shown.kind = Scene::NONE;
 }
 
@@ -148,12 +229,12 @@ static struct {
   lv_obj_t *all, *name, *dots;
   struct {
     lv_obj_t *circle, *icon;
-    const mihawk_picture_t *shown;
+    int shown;  // or NO_PICTURE
   } tiles[TILES];
   lv_obj_t *batteryCase, *batteryTip, *batteryFill;
 } chooser;
 
-static const mihawk_icon_t PHONE_ICON = {"phone", &icon_phone, &icon_phone_side};
+static const mihawk_icon_t PHONE_ICON = {"phone", icon_phone, icon_phone_side};
 
 static const mihawk_icon_t &findIcon(const char *name) {
   for (int i = 0; name && i < mihawk_icon_count; i++)
@@ -183,10 +264,16 @@ static void drawTiles() {
     lv_obj_set_style_bg_opa(tile.circle, strength, 0);
     lv_obj_set_style_outline_opa(tile.circle, 255 - 255 * far / 256, 0);
     const mihawk_icon_t &icon = iconAt(index);
-    const mihawk_picture_t *want = far < 128 ? icon.big : icon.side;
+    const int want = far < 128 ? icon.big : icon.side;
     const int half = far < 128 ? 50 : 33;
-    if (tile.shown != want) lv_image_set_src(tile.icon, &(tile.shown = want)->image);
-    lv_obj_set_pos(tile.icon, radius - half + want->x, radius - half + want->y);
+    if (tile.shown != want) {
+      const lv_image_dsc_t *image = take(want);
+      lv_obj_set_hidden(tile.icon, !image);
+      if (image) lv_image_set_src(tile.icon, image);
+      giveBack(tile.shown);
+      tile.shown = image ? want : NO_PICTURE;
+    }
+    lv_obj_set_pos(tile.icon, radius - half + places[want].x, radius - half + places[want].y);
     lv_obj_set_style_image_opa(tile.icon, strength, 0);
   }
 }
@@ -232,7 +319,8 @@ void choose(Items &items, int selected, Battery battery) {
     lv_obj_set_style_outline_pad(tile.circle, 3, 0);
     lv_obj_set_style_outline_color(tile.circle, GOLD, 0);
     tile.icon = lv_image_create(tile.circle);
-    tile.shown = nullptr;
+    tile.shown = NO_PICTURE;
+    lv_obj_add_event_cb(tile.icon, [](lv_event_t *e) { giveBack(*static_cast<int *>(lv_event_get_user_data(e))); }, LV_EVENT_DELETE, &tile.shown);
   }
   drawTiles();
 
@@ -271,14 +359,14 @@ void chooseBattery(Battery battery) {
 void starting(const char *name, const char *icon) {
   clear();
   progressRing();
-  picture(root, *findIcon(icon).big, MIDDLE - 50, 98 - 50);
+  mainPicture(findIcon(icon).big, 56, MIDDLE - 50, 98 - 50);
   programName(184, name);
 }
 
 void saving(const char *name, const char *icon) {
   clear();
   progressRing();
-  picture(root, *findIcon(icon).big, MIDDLE - 50, 88 - 50);
+  mainPicture(findIcon(icon).big, 53, MIDDLE - 50, 88 - 50);
   programName(168, name);
   words(192, text(TEXT_DONT_UNPLUG), &mihawk_small, MIST);
 }
@@ -286,7 +374,7 @@ void saving(const char *name, const char *icon) {
 void updating() {
   clear();
   progressRing();
-  picture(root, picture_updating);
+  mainPicture(picture_updating, 53);
   words(168, text(TEXT_UPDATING), &mihawk_title);
   words(192, text(TEXT_DONT_SWITCH_OFF), &mihawk_small, MIST);
 }
@@ -342,7 +430,7 @@ void phone(int size, bool (*dark)(void *data, int x, int y), void *data, const c
 
 void connect(const char *who) {
   clear();
-  picture(root, picture_connect);
+  mainPicture(picture_connect, 46);
   words(130, text(TEXT_CONNECT), &mihawk_title);
   words(153, who, &mihawk_small, MIST);
   picture(root, picture_no);
@@ -351,46 +439,46 @@ void connect(const char *who) {
 
 void connected(const char *who) {
   clear();
-  picture(root, picture_connected);
+  mainPicture(picture_connected, 50);
   words(164, text(TEXT_CONNECTED), &mihawk_title);
   words(188, who, &mihawk_small, MIST);
 }
 
 void batteryLow() {
   clear();
-  picture(root, picture_battery_low);
+  mainPicture(picture_battery_low, 50);
   words(162, text(TEXT_LOW_BATTERY), &mihawk_title);
   words(187, text(TEXT_CHARGE_SOON), &mihawk_small, MIST);
 }
 
 void batteryEmpty() {
   clear();
-  picture(root, picture_battery_empty);
+  mainPicture(picture_battery_empty, 37);
   words(140, text(TEXT_BATTERY_EMPTY), &mihawk_title);
   button(174, text(TEXT_SWITCH_OFF), 164, 36, RED, WHITE);
 }
 
 void switchOn() {
   clear();
-  picture(root, picture_switch_on);
+  mainPicture(picture_switch_on, 47);
   words(176, text(TEXT_SWITCH_ON), &mihawk_title);
 }
 
 void insertCard() {
   clear();
-  picture(root, picture_insert_card);
+  mainPicture(picture_insert_card, 55);
   words(184, text(TEXT_INSERT_CARD), &mihawk_title);
 }
 
 void badCard() {
   clear();
-  picture(root, picture_insert_card);
+  mainPicture(picture_insert_card, 56);
   words(184, text(TEXT_CANT_READ_CARD), &mihawk_text);
 }
 
 static void warning(Text message) {
   clear();
-  picture(root, picture_stopped);
+  mainPicture(picture_stopped, 61);
   words(164, text(message), &mihawk_text);
   okButton(198);
 }
@@ -417,8 +505,8 @@ static const int BLINK_FROM_MS = 1800, BLINK_TO_MS = 6000;  // start values
 static lv_obj_t *lids;  // the eyes are inside this box; it gets lower while they close
 
 static void closeEyes(void *, int32_t closed) {
-  const mihawk_picture_t &eyes = *mihawk_faces[shown.face].eyes;
-  const int h = eyes.image.header.h, open = LV_MAX(h - (h - 6) * closed / 256, 6), above = (h - open) / 2;
+  const Place &eyes = places[mihawk_faces[shown.face].eyes];
+  const int h = eyes.h, open = LV_MAX(h - (h - 6) * closed / 256, 6), above = (h - open) / 2;
   lv_obj_set_y(lids, eyes.y + above);
   lv_obj_set_height(lids, open);
   lv_obj_set_y(lv_obj_get_child(lids, 0), -above);
@@ -444,9 +532,10 @@ static void floatUp(void *z, int32_t v) {
   lv_obj_set_style_image_opa(o, v < 64 ? v * 4 : v > 192 ? (256 - v) * 4 - 1 : 255, 0);
 }
 
-static void sleepyZ(const mihawk_picture_t &p, int delay) {
+static void sleepyZ(int p, int delay) {
   lv_obj_t *o = picture(root, p);
-  lv_obj_set_user_data(o, (void *)(intptr_t)p.y);
+  if (!o) return;
+  lv_obj_set_user_data(o, (void *)(intptr_t)places[p].y);
   lv_obj_set_style_image_opa(o, 0, 0);
   lv_anim_t a;
   lv_anim_init(&a);
@@ -461,17 +550,22 @@ static void sleepyZ(const mihawk_picture_t &p, int delay) {
 
 static void drawFace() {
   const mihawk_face_t &f = mihawk_faces[shown.face];
-  picture(root, *f.still);
-  if (f.still == &face_sleepy) {
+  if (!picture(root, f.still)) {
+    const Scene s = shown;
+    insertCard();
+    shown = s;
+    return;
+  }
+  if (f.still == face_sleepy) {
     sleepyZ(face_sleepy_z1, 0);
     sleepyZ(face_sleepy_z2, 700);
   }
-  if (!f.eyes) return;
+  if (f.eyes == NO_PICTURE) return;
+  const Place &eyes = places[f.eyes];
   lids = lv_obj_create(root);
   lv_obj_set_scrollable(lids, false);
-  place(lids, f.eyes->x, f.eyes->y, f.eyes->image.header.w, f.eyes->image.header.h);
-  picture(lids, *f.eyes, -f.eyes->x, -f.eyes->y);
-  blinkLater(nullptr);
+  place(lids, eyes.x, eyes.y, eyes.w, eyes.h);
+  if (picture(lids, f.eyes, -eyes.x, -eyes.y)) blinkLater(nullptr);
 }
 
 // ---- Sensor values and the radar ----
@@ -619,6 +713,7 @@ static void drawValueScreen() {
       drawPort(shown.port);
       value.picture = lv_obj_create(root);
       place(value.picture, 0, 70, SIZE, 110);
+      if (!file) lift = 64;
       value.unit = words(204, "", &mihawk_title);
       break;
     case Scene::MOTION:

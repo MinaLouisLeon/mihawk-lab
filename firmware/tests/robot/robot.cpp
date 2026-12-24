@@ -199,7 +199,7 @@ static void run(uint32_t ms) {
 }
 
 int main() {
-  live.info = {"Mihawk-4F2A", "0.0.0", "0.1.0", true, "k7m4x2q9", false};
+  live.info = {"Mihawk-4F2A", "0.0.0", "0.1.0", true, true, "k7m4x2q9", false};
   live.setPower(power, now);
   run(1000);  // long enough to measure the drift
   static char raw[8192];
@@ -266,6 +266,8 @@ int main() {
     } else if (what == "phone") {  // number, message
       live.receiveAll(wifiLink(rest[0] - '0'), rest + 2, strlen(rest + 2), now);
     } else if (what == "phoneDown") live.wifiDown(wifiLink(static_cast<int>(v)), now);
+    else if (what == "cardIn") live.info.card = v;
+    else if (what == "pictures") live.info.pictures = v;
     else if (what == "radio") robot.radio = v;
     else if (what == "pages") printf("%s\n", files.pages(static_cast<uint32_t>(v)));
     else if (what == "page") {

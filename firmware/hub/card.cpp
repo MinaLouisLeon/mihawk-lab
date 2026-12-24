@@ -67,7 +67,15 @@ void Card::readWords() {
   cJSON_Delete(words);
 }
 
+static class : public MihawkScreens::PictureFile {
+  bool read(uint32_t from, void *to, size_t length) override {
+    uint32_t size;
+    return filesRead("/system/pictures.bin", from, static_cast<char *>(to), length, size) == static_cast<int>(length);
+  }
+} pictures;
+
 static void unmount() {
+  MihawkScreens::setPictures(nullptr);
   filesCardOut();
   SD.end();
 }
@@ -82,6 +90,7 @@ static uint8_t cardThere() {
 }
 
 void Card::readAgain() {
+  MihawkScreens::setPictures(&pictures);
   readSlots();
   readWords();
 }

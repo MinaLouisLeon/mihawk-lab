@@ -1,6 +1,7 @@
 // The hub's own screens, as approved in docs/design/launcher/ (D-028).
 // Call these only from the task that runs LVGL. Each call replaces the whole screen.
 #pragma once
+#include <stddef.h>
 #include <stdint.h>
 #include "MihawkTexts.h"
 #include "Scene.h"
@@ -26,6 +27,15 @@ class Items {
 };
 
 void begin();  // after LVGL has its display
+
+// All pictures are in one file on the card, /system/pictures.bin (D-028 point 56). Without it, the
+// screens show words only.
+class PictureFile {
+ public:
+  virtual bool read(uint32_t from, void *to, size_t length) = 0;  // all of it, or false
+};
+bool setPictures(PictureFile *file);  // false: not a file this firmware can use. nullptr: the card is out
+bool havePictures();
 
 // Choosing a program. The neighbours peek in from the sides.
 void choose(Items &items, int selected, Battery battery);

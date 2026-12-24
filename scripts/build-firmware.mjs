@@ -91,6 +91,8 @@ try {
   await Promise.all(images.filter((i) => i.name !== "atmega").map(build));
   // Makes a new or restored hub start in the Launcher.
   writeFileSync(join(imagesDir, "hub-otadata.bin"), launcherFirst());
+  // The app puts this one on the hub's card, as /system/pictures.bin (D-028 point 58).
+  copyFileSync(join(root, "firmware", "card", "system", "pictures.bin"), join(imagesDir, "card-pictures.bin"));
 } catch (e) {
   console.error(e.message);
   process.exit(1);

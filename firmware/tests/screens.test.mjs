@@ -10,6 +10,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { buildScreens } from "./pc-build.mjs";
 
 const pictures = resolve(import.meta.dirname, "build", "screens", "pictures");
+const pictureFile = resolve(import.meta.dirname, "..", "card", "system", "pictures.bin");
 const LEFT = 1;
 const OK = 2;
 const RIGHT = 3;
@@ -29,7 +30,7 @@ const running = [];
 after(() => running.forEach((p) => p.kill()));
 
 function hub() {
-  const child = spawn(exe, { stdio: ["pipe", "pipe", "inherit"] });
+  const child = spawn(exe, [pictureFile], { stdio: ["pipe", "pipe", "inherit"] });
   running.push(child);
   const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
   const send = async (...parts) => {
@@ -562,3 +563,79 @@ function testCode() {
   };
   return Array.from({ length: n }, (_, y) => Array.from({ length: n }, (_, x) => ((corner(x, y) ?? ((x * 7 + y * 13 + x * y) % 5 < 2)) ? 1 : 0)).join(""));
 }
+
+test("without the pictures every screen still says it in words, in the middle", async () => {
+  const h = hub();
+  await h.send("program", "Line follower", "line");
+  await h.send("changed", 0);
+  await h.send("pictures", 0);
+  const seen = [];
+  const screen = async (name, ...commands) => {
+    for (const c of commands) await h.send(...c);
+    await h.run(50);
+    const rgb = await h.look(`words-${name}`);
+    const rows = [];
+    for (let y = 0; y < 240; y++)
+      for (let x = 20; x < 220; x++) {
+        const i = (y * 240 + x) * 3;
+        // Not the ring: only what is well inside.
+        if (Math.hypot(x - 119.5, y - 119.5) < 100 && rgb[i] + rgb[i + 1] + rgb[i + 2] > 250) rows.push(y);
+      }
+    assert.ok(rows.length > 100, `${name}: empty`);
+    const middle = (rows[0] + rows.at(-1)) / 2;
+    assert.ok(Math.abs(middle - 120) < 14, `${name}: the middle is at ${middle}`);
+    assert.ok(!seen.some((s) => same(s, rgb)), `${name}: the same as another one`);
+    seen.push(rgb);
+  };
+  await screen("insert-card", ["card", 0]);
+  await screen("bad-card", ["badCard", 1]);
+  await screen("switch-on", ["hub", 0]);
+  await screen("updating", ["hub", 1], ["updating", 1]);
+  await screen("connect", ["updating", 0], ["ask", "Laptop 3"]);
+  await screen("stopped", ["ask", ""], ["stopped"]);
+  await h.press(OK);
+  await screen("connected", ["app", "Laptop 3"]);
+  await screen("saving", ["saving", "Line follower", "line", 40]);
+  await screen("battery-low", ["saving", "", "", 0], ["battery", 1, 20]);
+  await screen("battery-empty", ["battery", 2, 0]);
+});
+
+test("a face without a card says Insert card, and comes when the card is in", async () => {
+  const h = hub();
+  await h.send("app", "Laptop 3");
+  await h.send("scene", 1, 1, 0, 0, 0, 0, 0, 0);
+  await h.run(50);
+  const face = await h.look("face-happy-card");
+  await h.send("pictures", 0);
+  await h.run(50);
+  assert.ok(same(face, await h.look("face-happy-card")), "a face that is on the screen stays");
+  await h.send("scene", 1, 0, 0, 0, 0, 0, 0, 0);
+  await h.run(50);
+  assert.ok(!same(face, await h.look("words-face")));
+  await h.send("scene", 1, 1, 0, 0, 0, 0, 0, 0);
+  await h.run(50);
+  assert.ok(!same(face, await h.look("words-face")));
+  await h.send("pictures", 1);
+  await h.run(50);
+  assert.ok(same(face, await h.look("face-happy-card")));
+});
+
+test("a broken picture file, or one for another firmware, isn't used", async () => {
+  const h = hub();
+  const good = readFileSync(pictureFile);
+  const other = join(pictures, "other.bin");
+  const tryIt = async (change) => {
+    const data = Buffer.from(good);
+    writeFileSync(other, change(data) ?? data);
+    return h.send("pictures", other);
+  };
+  assert.equal(await tryIt(() => {}), "1");
+  assert.equal(await tryIt((d) => void (d[0] = 0)), "0");
+  assert.equal(await tryIt((d) => void d.writeUInt32LE(5, 4)), "0");
+  assert.equal(await tryIt((d) => d.subarray(0, 100)), "0");
+  // Cut off later: the list is good, the last pictures aren't there.
+  assert.equal(await tryIt((d) => d.subarray(0, 60_000)), "1");
+  await h.send("hub", 0);
+  await h.run(50);
+  await h.look("words-cut-file");
+});

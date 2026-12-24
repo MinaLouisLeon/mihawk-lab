@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Turns the drawings in firmware/art/ and the Manrope font into C files for the hub screen (D-028).
-// The C files are committed, so this only runs again when a drawing or a font size changes.
+// Turns the drawings in firmware/art/ into one file for the hub's card, firmware/card/system/pictures.bin
+// (D-028 point 56), and the Manrope font into C files for the hub firmware. All of them are committed,
+// so this only runs again when a drawing or a font size changes.
 //
 //   firmware/art/programs/*.svg   program icons, 100 x 100 around the middle; made in two sizes
 //   firmware/art/faces/*.svg      the faces; the part that blinks is in its own file, *-eyes.svg
@@ -10,6 +11,7 @@
 
 import { Resvg } from "@resvg/resvg-js";
 import { execFileSync } from "node:child_process";
+import { crc32 } from "node:zlib";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join, resolve } from "node:path";
@@ -120,16 +122,7 @@ function addPicture(name, file, width) {
       const right = col * 2 + 1 < w ? nearest(points[at + 1], palette) : 0;
       bytes.push((left << 4) | right);
     }
-  const rows = [];
-  for (let i = 0; i < bytes.length; i += 32) rows.push(`  ${bytes.slice(i, i + 32).join(",")},`);
-  pictures.push({
-    name,
-    bytes: bytes.length,
-    code: `static const LV_ATTRIBUTE_MEM_ALIGN uint8_t ${name}_data[] = {\n${rows.join("\n")}\n};
-const mihawk_picture_t ${name} = {
-  {.header = {.magic = LV_IMAGE_HEADER_MAGIC, .cf = LV_COLOR_FORMAT_I4, .w = ${w}, .h = ${h}, .stride = ${stride}},
-   .data_size = sizeof(${name}_data), .data = ${name}_data}, ${x}, ${y}};`,
-  });
+  pictures.push({ name, x, y, w, h, bytes: Buffer.from(bytes) });
 }
 
 const svgs = (folder) => readdirSync(join(art, folder)).filter((f) => f.endsWith(".svg")).sort();
@@ -142,6 +135,30 @@ for (const f of programs) {
 for (const f of svgs("faces")) addPicture(cName("face", f), join(art, "faces", f), 240);
 for (const f of svgs("screens")) addPicture(cName("picture", f), join(art, "screens", f), 240);
 
+// ---- The file on the card ----
+// "MPIC", layout, check, how many, 0; for each picture: width, height, x, y, where it starts; then the
+// pictures: 16 colours (blue, green, red, alpha), and half a byte per pixel. Small end first.
+const count = Buffer.alloc(4);
+count.writeUInt16LE(pictures.length);
+const list = Buffer.alloc(pictures.length * 12);
+const padded = pictures.map((p) => Buffer.concat([p.bytes, Buffer.alloc(-p.bytes.length & 3)]));
+let start = 16 + list.length;
+pictures.forEach((p, i) => {
+  [p.w, p.h].forEach((v, n) => list.writeUInt16LE(v, i * 12 + n * 2));
+  [p.x, p.y].forEach((v, n) => list.writeInt16LE(v, i * 12 + 4 + n * 2));
+  list.writeUInt32LE(start, i * 12 + 8);
+  start += padded[i].length;
+});
+const rest = Buffer.concat([count, list, ...padded]);
+const head = Buffer.alloc(12);
+head.write("MPIC");
+const layout = crc32(pictures.map((p) => p.name).join());
+head.writeUInt32LE(layout, 4); // other pictures than the firmware knows: it doesn't use the file
+head.writeUInt32LE(crc32(rest), 8); // tells the app if the card has the newest drawings
+const card = join(root, "firmware", "card", "system");
+mkdirSync(card, { recursive: true });
+writeFileSync(join(card, "pictures.bin"), Buffer.concat([head, rest]));
+
 const note = "// Made by scripts/make-screen-art.mjs from firmware/art/. Don't edit: change the drawings instead.\n";
 writeFileSync(
   join(out, "pictures.h"),
@@ -152,25 +169,24 @@ writeFileSync(
 extern "C" {
 #endif
 
-// A picture and its place: on the screen, or inside its 100 x 100 (side: 66 x 66) icon square.
-typedef struct {
-  lv_image_dsc_t image;
-  int16_t x, y;
-} mihawk_picture_t;
+// The places of the pictures in /system/pictures.bin on the card.
+enum {
+${pictures.map((p) => `  ${p.name},`).join("\n")}
+  NO_PICTURE
+};
+#define PICTURES_LAYOUT 0x${layout.toString(16)}u
 
-${pictures.map((p) => `extern const mihawk_picture_t ${p.name};`).join("\n")}
-
-// Program icons by the name in the program's info.json.
+// Program icons by the name in the program's info.json. big: 100 x 100, side: 66 x 66.
 typedef struct {
   const char *name;
-  const mihawk_picture_t *big, *side;
+  uint8_t big, side;
 } mihawk_icon_t;
 extern const mihawk_icon_t mihawk_icons[];
 extern const int mihawk_icon_count;
 
 // The faces, in the order of FACE_NAMES in Scene.h.
 typedef struct {
-  const mihawk_picture_t *still, *eyes;  // eyes: the part that blinks, or NULL
+  uint8_t still, eyes;  // eyes: the part that blinks, or NO_PICTURE
 } mihawk_face_t;
 extern const mihawk_face_t mihawk_faces[];
 
@@ -181,7 +197,6 @@ ${fonts.map((f) => `extern const lv_font_t ${f.name};`).join("\n")}
 #endif
 `,
 );
-writeFileSync(join(out, "pictures.c"), `${note}#include "pictures.h"\n\n${pictures.map((p) => p.code).join("\n\n")}\n`);
 // In the order of the Kit 1 robots (D-018), but the car comes first: it is shown for an unknown name.
 const ORDER = ["car", "hello", "obstacle", "line", "pet", "radar", "gripper", "dance", "remote", "trophy"];
 const chooser = ORDER.map((n) => `${n}.svg`);
@@ -193,7 +208,7 @@ writeFileSync(
   `${note}#include "pictures.h"
 
 const mihawk_icon_t mihawk_icons[] = {
-${chooser.map((f) => `  {"${basename(f, ".svg")}", &${cName("icon", f)}, &${cName("icon", f)}_side},`).join("\n")}
+${chooser.map((f) => `  {"${basename(f, ".svg")}", ${cName("icon", f)}, ${cName("icon", f)}_side},`).join("\n")}
 };
 const int mihawk_icon_count = ${chooser.length};
 `,
@@ -205,8 +220,8 @@ writeFileSync(
   `${note}#include "pictures.h"
 
 const mihawk_face_t mihawk_faces[] = {
-${names.map((n) => `  {&face_${n}, ${drawn.includes(`${n}-eyes`) ? `&face_${n}_eyes` : "NULL"}},  // ${n}`).join("\n")}
+${names.map((n) => `  {face_${n}, ${drawn.includes(`${n}-eyes`) ? `face_${n}_eyes` : "NO_PICTURE"}},  // ${n}`).join("\n")}
 };
 `,
 );
-for (const p of pictures) console.log(`${p.name.padEnd(24)} ${String(p.bytes).padStart(6)} bytes`);
+for (const p of pictures) console.log(`${p.name.padEnd(24)} ${String(p.bytes.length).padStart(6)} bytes`);

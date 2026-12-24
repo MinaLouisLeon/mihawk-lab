@@ -6,6 +6,7 @@
 #include <HubNano.h>
 #include <Mihawk.h>
 #include <MihawkRobot.h>
+#include <MihawkScreens.h>
 #include <Preferences.h>
 #include <esp_random.h>
 #include "bluetooth.h"
@@ -220,6 +221,7 @@ void liveLoop(bool hubOn, bool card, const BatteryGauge &battery, uint16_t cell1
   else nano[0] = 0;
   live.info.nano = nano;
   live.info.card = card;
+  live.info.pictures = MihawkScreens::havePictures();
   live.info.wifiOn = wifiOn();
   live.setPower({hubOn, battery.state() != BATTERY_OK, battery.state() == BATTERY_EMPTY, cell1, cell2, battery.percent()}, millis());
   if (now != before) {

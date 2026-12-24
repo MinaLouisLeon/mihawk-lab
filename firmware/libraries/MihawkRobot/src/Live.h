@@ -53,6 +53,7 @@ class Body {
 struct HubInfo {
   const char *name, *firmware, *nano;
   bool card;
+  bool pictures;         // the card has the faces
   const char *password;  // Wi-Fi
   bool wifiOn;
 };
@@ -60,7 +61,7 @@ struct HubInfo {
 class Live {
  public:
   explicit Live(Body &body) : body(body) {}
-  HubInfo info = {"", "", "", false, "", false};
+  HubInfo info = {"", "", "", false, false, "", false};
 
   static const int KEY = 16, KEYS = 8;  // bytes in a key; computers the hub remembers (D-028 point 35)
 

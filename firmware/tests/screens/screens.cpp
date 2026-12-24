@@ -48,13 +48,22 @@ static std::vector<std::string> split(const std::string &line) {
   return parts;
 }
 
-int main() {
+// The file from firmware/card/, as the hub reads it from the card.
+static class : public MihawkScreens::PictureFile {
+ public:
+  FILE *f = nullptr;
+  bool read(uint32_t from, void *to, size_t length) override { return !fseek(f, from, SEEK_SET) && fread(to, 1, length, f) == length; }
+} pictureFile;
+
+int main(int, char **argv) {
   lv_init();
   lv_tick_set_cb([]() -> uint32_t { return now; });
   lv_display_t *d = lv_display_create(240, 240);
   lv_display_set_flush_cb(d, flush);
   lv_display_set_buffers(d, drawBuffer, nullptr, sizeof(drawBuffer), LV_DISPLAY_RENDER_MODE_PARTIAL);
   MihawkScreens::begin();
+  pictureFile.f = fopen(argv[1], "rb");
+  if (!pictureFile.f || !MihawkScreens::setPictures(&pictureFile)) return 1;
 
   char raw[4096];
   while (fgets(raw, sizeof(raw), stdin)) {
@@ -70,7 +79,16 @@ int main() {
     else if (c == "broken") launcher.programBroken();
     else if (c == "hub") facts.hubOn = number(1);
     else if (c == "card") facts.card = number(1);
-    else if (c == "wifi") facts.wifiOn = number(1);
+    else if (c == "pictures") {  // 0 = the card is out; or another file
+      if (a[1].size() > 1) {
+        static auto other = pictureFile;
+        other.f = fopen(a[1].c_str(), "rb");
+        answer = std::to_string(MihawkScreens::setPictures(&other));
+      } else {
+        MihawkScreens::setPictures(number(1) ? &pictureFile : nullptr);
+        launcher.drawAgain();
+      }
+    } else if (c == "wifi") facts.wifiOn = number(1);
     else if (c == "joined") facts.joined = (uint8_t)number(1);
     else if (c == "badCard") facts.badCard = number(1);
     else if (c == "saving") {  // name, icon, percent

@@ -455,11 +455,12 @@ const char *Live::handle(const Message &m, uint32_t ms) {
     for (int i = 0; i < MihawkScreens::FACES && face >= 0; i++) {
       if (!m.is(face, MihawkScreens::FACE_NAMES[i])) continue;
       if (!canAct(error)) return error;
+      if (info.card && !info.pictures) return "not-found";  // the app sends them
       stopRadar();
       shows = Scene();
-      shows.kind = Scene::FACE;
+      shows.kind = Scene::FACE;  // without a card, the screen says so
       shows.face = i;
-      return nullptr;
+      return info.card ? nullptr : "no-card";
     }
     return "bad-value";
   }
