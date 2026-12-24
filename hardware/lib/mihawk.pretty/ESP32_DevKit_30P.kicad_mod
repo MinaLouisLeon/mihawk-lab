@@ -36,4 +36,5 @@
 (pad "18" thru_hole oval (at 25.400 30.480) (size 2.4 1.5) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "82dc0fd4-3627-5238-afc3-0cf2908d76fe"))
 (pad "17" thru_hole oval (at 25.400 33.020) (size 2.4 1.5) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "4ad85929-0c3a-5178-beeb-ca83cc0545da"))
 (pad "16" thru_hole oval (at 25.400 35.560) (size 2.4 1.5) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "64d47082-211f-5748-ac27-7abc486dcaf6"))
+(model "${KIPRJMOD}/../../../lib/mihawk.3dshapes/ESP32_DevKit_30P.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.393701 0.393701 0.393701)) (rotate (xyz 0 0 0)))
 )

@@ -19,4 +19,5 @@
 (pad "5" thru_hole circle (at 13.450 7.100) (size 2.2 2.2) (drill 1.2) (layers "*.Cu" "*.Mask") (uuid "55b21964-27cd-55af-91c9-e9952d8f04b8"))
 (pad "5" thru_hole circle (at 13.450 4.550) (size 2.2 2.2) (drill 1.2) (layers "*.Cu" "*.Mask") (uuid "00a746fd-cd5f-508a-b7ea-e0096b8c9d6e"))
 (pad "3" thru_hole circle (at -6.200 8.100) (size 1.4 1.4) (drill 0.7) (layers "*.Cu" "*.Mask") (uuid "4e3991ea-4bd6-5951-a6b3-3944e4bb1543"))
+(model "${KIPRJMOD}/../../../lib/mihawk.3dshapes/MINI560.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.393701 0.393701 0.393701)) (rotate (xyz 0 0 0)))
 )

@@ -6,4 +6,5 @@
 (fp_rect (start -2.100 -26.800) (end 12.300 1.400) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd") (uuid "db64b848-7272-5688-88b3-0278317beebe"))
 (pad "1" thru_hole rect (at 0.000 0.000) (size 2.4 2.4) (drill 1.3) (layers "*.Cu" "*.Mask") (uuid "31878724-e108-5c97-b64f-fc139f5fcac0"))
 (pad "2" thru_hole circle (at 10.200 0.000) (size 2.4 2.4) (drill 1.3) (layers "*.Cu" "*.Mask") (uuid "bfbbb490-8d70-5fa3-a6de-887c3ff8fc53"))
+(model "${KIPRJMOD}/../../../lib/mihawk.3dshapes/RUEF500_Flat.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.393701 0.393701 0.393701)) (rotate (xyz 0 0 0)))
 )

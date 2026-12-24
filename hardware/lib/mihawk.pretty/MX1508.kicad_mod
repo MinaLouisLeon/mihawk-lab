@@ -18,4 +18,5 @@
 (pad "8" thru_hole circle (at 2.780 -7.700) (size 2.2 2.2) (drill 1.2) (layers "*.Cu" "*.Mask") (uuid "e2505861-31c7-5a72-8339-a07f16d5ff56"))
 (pad "9" thru_hole circle (at 6.100 -7.700) (size 2.2 2.2) (drill 1.2) (layers "*.Cu" "*.Mask") (uuid "c219d087-afb7-5bff-b2e7-e47e624b6d37"))
 (pad "10" thru_hole circle (at 8.830 -7.700) (size 2.2 2.2) (drill 1.2) (layers "*.Cu" "*.Mask") (uuid "c38f9dcb-e21d-5cff-8a5d-239e7efc6fb5"))
+(model "${KIPRJMOD}/../../../lib/mihawk.3dshapes/MX1508.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.393701 0.393701 0.393701)) (rotate (xyz 0 0 0)))
 )

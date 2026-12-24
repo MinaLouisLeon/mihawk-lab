@@ -13,4 +13,5 @@
 (pad "6" thru_hole oval (at -12.700 0.000) (size 1.5 2.4) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "841d914b-5a63-545e-8021-f3988bff7701"))
 (pad "7" thru_hole oval (at -15.240 0.000) (size 1.5 2.4) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "f22ee372-6a8b-5d05-8810-54bd96210773"))
 (pad "8" thru_hole oval (at -17.780 0.000) (size 1.5 2.4) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "598677b5-e1d1-5e89-87b6-fa205d5a327a"))
+(model "${KIPRJMOD}/../../../lib/mihawk.3dshapes/GY521_MPU6050.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.393701 0.393701 0.393701)) (rotate (xyz 0 0 0)))
 )

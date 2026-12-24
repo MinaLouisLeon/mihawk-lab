@@ -12,4 +12,5 @@
 (pad "4" thru_hole oval (at -7.620 0.000) (size 1.5 2.4) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "74399e98-6649-5788-9f7e-f4de10702ad0"))
 (pad "5" thru_hole oval (at -10.160 0.000) (size 1.5 2.4) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "a74ab557-0b31-58c3-92eb-887a24a2340c"))
 (pad "6" thru_hole oval (at -12.700 0.000) (size 1.5 2.4) (drill 1.0) (layers "*.Cu" "*.Mask") (uuid "aadcfb72-8363-50c3-b0b3-76bda6865cd8"))
+(model "${KIPRJMOD}/../../../lib/mihawk.3dshapes/microSD_3V3_FUT.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.393701 0.393701 0.393701)) (rotate (xyz 0 0 0)))
 )

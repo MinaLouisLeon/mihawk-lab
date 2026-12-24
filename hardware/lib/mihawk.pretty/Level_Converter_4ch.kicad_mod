@@ -18,4 +18,5 @@
 (pad "9" thru_hole oval (at 10.160 7.620) (size 2.4 1.5) (drill 1.2) (layers "*.Cu" "*.Mask") (uuid "edf56c83-fa7a-5ea7-aa3e-1343a2510bbb"))
 (pad "8" thru_hole oval (at 10.160 10.160) (size 2.4 1.5) (drill 1.2) (layers "*.Cu" "*.Mask") (uuid "3b4f25b1-0d04-5094-bfbb-3ea679e58890"))
 (pad "7" thru_hole oval (at 10.160 12.700) (size 2.4 1.5) (drill 1.2) (layers "*.Cu" "*.Mask") (uuid "22908fa7-cefa-5437-acc4-35181a5e969e"))
+(model "${KIPRJMOD}/../../../lib/mihawk.3dshapes/Level_Converter_4ch.wrl" (offset (xyz 0 0 0)) (scale (xyz 0.393701 0.393701 0.393701)) (rotate (xyz 0 0 0)))
 )
