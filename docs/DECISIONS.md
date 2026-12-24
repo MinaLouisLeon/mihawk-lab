@@ -929,7 +929,7 @@ Status: LOCKED (2026-12-24, owner approved points 1–12, then points 13 and 14)
 The app plan was checked against these decisions. These points were missing.
 
 1. Look: Claude draws pictures of the main screens first, and the owner approves them before they are built. Colours and font (Manrope) are the company website's, as on the hub (D-028 point 12). The style of the screens is approved (owner, 2026-12-24). The blocks were redrawn in Scratch style, as D-011 and D-014 say, and the owner approved that style for both modes the same day: Block mode with Blockly's Zelos renderer and coloured categories on the left; Picture mode with picture blocks that join side by side. The blocks and categories shown are samples; the block list is approved separately (point 3).
-2. Picture mode or Block mode (D-011): the learner chooses for each new project. A project can change from Picture to Block mode, but not back.
+2. Picture mode or Block mode (D-011): the learner chooses for each new project. A project can change from Picture to Block mode, but not back. Where (owner, 2026-12-24): tapping the project's name at the top opens a small menu with "Rename" and "Change to Block mode". The app asks "Are you sure?" before it changes the mode. Rejected: a button that is always visible next to "Save to robot".
 3. Kit 1 blocks: Claude writes the full list, for both modes, and the owner approves it. Approved (owner, 2026-12-24): the list in `docs/design/app/blocks.md` and its pictures 12, 13a and 13b, with all its recommendations:
    - Limits: 500 cm, 360 degrees, 100 repeats, 60 seconds.
    - Speed: a "set speed" block, only in Block mode. Picture mode always drives at 50 %.

@@ -41,7 +41,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - **Picture mode** for ages 6–7: large icon blocks, ScratchJr style, almost no text. It uses our own horizontal, large-icon renderer.
   - **Block mode** for ages 8+: Scratch-style text and icon blocks, using Blockly's Zelos renderer.
 - [ ] The same robots and lessons work in both modes.
-- [ ] The learner chooses the mode for each new project. Picture mode can change to Block mode, but not back (D-029 point 2).
+- [ ] The learner chooses the mode for each new project. Picture mode can change to Block mode, but not back: tapping the project's name opens a menu with "Rename" and "Change to Block mode", and the app asks "Are you sure?" first (D-029 point 2, 2026-12-24).
 - [ ] The full list of Kit 1 blocks for both modes, approved by the owner (D-029 point 3). The list is approved (`docs/design/app/blocks.md`). Left: build the blocks.
 - [ ] One set of block definitions generates three things:
   - C++ for upload;
