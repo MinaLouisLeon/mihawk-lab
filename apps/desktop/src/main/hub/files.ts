@@ -118,13 +118,23 @@ export function chooseSlot(slots: SlotInfo[], project: string, name: string): { 
 export async function saveProgram(
   client: HubClient,
   { project, name, icon, program }: ProgramToSave,
-  options: Pick<WriteOptions, "signal" | "onProgress"> = {},
+  options: Pick<WriteOptions, "signal" | "onProgress"> & { onNewSlot?: (folder: string) => void } = {},
 ): Promise<{ slot: number; folder: string }> {
-  const target = chooseSlot(await listSlots(client), project, name);
+  const slots = await listSlots(client);
+  const target = chooseSlot(slots, project, name);
+  if (!slots.some((s) => s.folder === target.folder)) options.onNewSlot?.(target.folder);
   const info = Buffer.from(JSON.stringify({ name, icon, project }));
   await writeFile(client, `/slots/${target.folder}/info.json`, info, { signal: options.signal });
-  await writeFile(client, `/slots/${target.folder}/program.bin`, program, { ...options, packed: true });
+  const { signal, onProgress } = options;
+  await writeFile(client, `/slots/${target.folder}/program.bin`, program, { signal, onProgress, packed: true });
   return target;
+}
+
+/** Deletes a slot folder that got no program. */
+export async function removeUnfinished(client: HubClient, folder: string): Promise<void> {
+  const files = await listFiles(client, `/slots/${folder}`);
+  if (files.some((f) => f.name.toLowerCase() === "program.bin")) return;
+  await card(client, "file.delete", { path: `/slots/${folder}` });
 }
 
 export function checkProgram({ project, name, icon }: ProgramToSave): void {

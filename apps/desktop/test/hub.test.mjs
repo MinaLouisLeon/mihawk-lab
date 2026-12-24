@@ -272,6 +272,31 @@ test("cancelled in the app, or with OK on the hub: the old program stays", async
   await save(session);
 });
 
+test("cancel deletes only a slot that this save made and left without a program", async () => {
+  const { hub, session } = await start();
+  const cancelAt = (stop) => {
+    let pieces = 0;
+    hub.onSend = (m) => void (m.path?.endsWith("program.bin") && ++pieces === 6 && stop());
+  };
+  const big = { program: program(100_000) };
+  for (const stop of [() => session.cancelSave(), () => hub.cmd("cancelSave")]) {
+    cancelAt(stop);
+    await fails(save(session, big), "cancelled");
+    await until("gone", () => !hub.has(LINE));
+    assert.deepEqual(leftovers(hub), []);
+  }
+  // A folder that was there before stays, also without a program.
+  hub.put("slots/01-mine/info.json", '{"name":"Mine","icon":"car","project":"p1"}');
+  hub.put("slots/02-other/program.bin", "x");
+  cancelAt(() => session.cancelSave());
+  await fails(save(session, big), "cancelled");
+  assert.ok(hub.has("slots/01-mine/info.json"));
+  // Cancelled before anything was written: nothing to delete.
+  hub.onSend = (m) => void (m.do === "slot.list" && session.cancelSave());
+  await fails(save(session, { project: "p3" }), "cancelled");
+  assert.deepEqual((await session.listSlots()).map((s) => s.folder).sort(), ["01-mine", "02-other"]);
+});
+
 test("the cable is cut while saving: lost, and the old program stays", async () => {
   const { hub, session } = await start();
   hub.put(`${LINE}/info.json`, '{"name":"Old","icon":"car","project":"p1"}');

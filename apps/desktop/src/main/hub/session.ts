@@ -124,11 +124,16 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
       files.checkProgram(program);
       if (signal.aborted) throw new HubError("cancelled");
       await this.launcher();
+      let made: string | undefined; // the slot folder that this save created
+      const onNewSlot = (folder: string) => (made ??= folder);
       try {
-        return await this.fast((client) => files.saveProgram(client, program, { signal, onProgress }));
+        return await this.fast((client) => files.saveProgram(client, program, { signal, onProgress, onNewSlot }));
       } catch (error) {
         // There is no message to drop a file, but `bye` does it.
         if (signal.aborted) await this.startOver().catch(() => {});
+        // Cancelled here or with OK on the hub: a new slot without a program goes (D-029 point 6).
+        const cancelled = signal.aborted || errorCode(error) === "cancelled";
+        if (cancelled && made) await files.removeUnfinished(this.open(), made).catch(() => {});
         throw error;
       }
     }).finally(() => this.saving.delete(controller));
