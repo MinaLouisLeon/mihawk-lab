@@ -32,7 +32,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] English first. Layouts, the block editor and lesson panels support RTL from the start.
 - [ ] No hard-coded user-facing text.
 - [ ] Code stays in English, as LTR text inside RTL layouts.
-- [ ] Fonts must have licences that allow our use (licence register).
+- [x] Fonts must have licences that allow our use (licence register). Manrope, and Cairo for Arabic letters (D-029 point 20), both OFL-1.1, inside the app.
 
 ## 4. Block editor (D-011, D-014 stack 3)
 
@@ -76,7 +76,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - one folder per pack version, so an app update does not break older files;
   - check a chosen folder and explain problems: admin rights needed, drive not connected, Arabic letters in the path, Windows' 260-character path limit.
 - [ ] Compiler pack 2, with the ESP32-S3 files (D-026): made for Windows on 2026-12-24 (776 MB), not published and not in the app yet. **Problem found:** the longest path inside it has 226 letters. In the default folder, 64 to 449 files (depending on the length of the user name) go over the 260 letters that Windows allows when long paths are off. Nearly all are headers of Matter (smart home), and our builds use none of these files. Decided: the Matter headers come out of the pack (D-026, 2026-12-24). Left: make the pack again that way, test installing it, and pin its checksum in the app.
-- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. In the size test (2026-12-24), the first build took about 9 minutes and later builds about 80 seconds, without pre-compiled files. They ship inside the app, built for the app's compiler pack version (D-026). Made (2026-12-24): `pnpm firmware:build --ready` packs the hub library into `firmware/build/ready` (50 MB). Measured on one computer: the first build takes 45 seconds (5 min 51 s without it), later builds 14 seconds. The app uses it for "Save to robot" (2026-12-24). Left: the first build is still not "seconds", because the ESP32 board core is compiled on each computer once.
+- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. In the size test (2026-12-24), the first build took about 9 minutes and later builds about 80 seconds, without pre-compiled files. They ship inside the app, built for the app's compiler pack version (D-026). Made (2026-12-24): `pnpm firmware:build --ready` packs the hub library into `firmware/build/ready` (50 MB). Measured on one computer: the first build takes 45 seconds (5 min 51 s without it), later builds 14 seconds. The app uses it for "Save to robot" (2026-12-24). The first build still takes under a minute, because the ESP32 board core is compiled on each computer once; the app does that in the background after the compiler files are installed, with the small text "Getting ready…" (D-029 point 22). Left: try it with the real pack 2.
 
 ## 6. Hub files (D-014)
 
@@ -90,7 +90,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - A Cancel button; the app deletes the unfinished program (D-029 point 6). Names may be in any language: the folder is then `NN-program` (D-029 point 7).
   - After saving, tell the learner to press OK on the hub. The app never starts a saved program by itself.
   - When the hub is off, ask to switch it on. When the card can't be read, offer to format it, after a warning that everything on it is erased. After formatting, put the default `/system` files back.
-- [ ] When the hub connects over USB, check the pictures on its card and put them back if they are missing or old (D-028 point 58). The app's copy is `card-pictures.bin` in the firmware images. A face block without a card shows a friendly message (point 57).
+- [ ] When the hub connects over USB, check the pictures on its card and put them back if they are missing or old (D-028 point 58). The app's copy is `card-pictures.bin` in the firmware images. A face block without a card shows a friendly message (point 57). The hub's language files go on the card in the same way (D-029 point 23).
 - [ ] Settings: a "New Wi-Fi password" button, over USB only (D-028 point 54).
 - [ ] Project file: one `.mihawkLab` file per project (a zip, made with fflate, D-029 point 13). It holds:
   - `project.json` (name, hidden ID, kit, mode, board, format version);
@@ -100,7 +100,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - the simulator circuit and snapshots.
 - [ ] The project file's layout matches the card's slot folders, so "Send to hub" writes it straight into a slot. When saving a program, the learner picks its icon for the hub screen, one of the ten in `firmware/art/programs/` (all except `phone`, the Launcher's own), and types a name of up to 24 letters (D-028).
 - [x] A new project gets a name by itself ("My robot 1"), and the learner can rename it at any time (D-029 point 14).
-- [ ] Projects are saved automatically in `Documents/Mihawk Lab` (D-029 point 8). The format version lets later apps open older projects.
+- [ ] Projects are saved automatically in `Documents/Mihawk Lab` (D-029 point 8). The format version lets later apps open older projects. Projects can be renamed (the file too), copied, and deleted to the recycle bin (D-029 point 17).
 
 ## 7. Web creator, remote-control mode (D-013, D-018, D-014 stack 8)
 

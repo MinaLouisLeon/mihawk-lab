@@ -24,6 +24,9 @@ export interface ProgramCompilerOptions {
 // "Mihawk Lab". This starts it so that Windows keeps the path in one piece.
 const SPACE_IN_PATH = 'tools.configure_link_libs.cmd=cmd /c call "{runtime.platform.path}\\tools\\configure_link_libs.cmd"';
 
+const DONE = "compiled.txt"; // a program was compiled here with this library, by this version of the pack
+const workFolder = (files: string) => path.join(path.dirname(files), "work");
+
 const runTool = (exe: string, args: string[], signal: AbortSignal) =>
   new Promise<void>((done, fail) =>
     execFile(exe, args, { signal, windowsHide: true, maxBuffer: 64 << 20 }, (error, _out, words) => {
@@ -35,12 +38,36 @@ const runTool = (exe: string, args: string[], signal: AbortSignal) =>
 
 export class ProgramCompiler {
   private running: AbortController | undefined;
+  private preparing: { stop: AbortController; done: Promise<void> } | undefined;
   private libraryChecked = false;
 
   constructor(private options: ProgramCompilerOptions) {}
 
   cancel(): void {
     this.running?.abort();
+  }
+
+  /** The app closes. */
+  close(): void {
+    this.preparing?.stop.abort();
+  }
+
+  /** The first program takes long, because the board's own files are compiled too. This does it before
+   *  the learner needs it (D-029 point 22). */
+  async getReady(cpp: string): Promise<void> {
+    const files = this.options.files();
+    if (!files || this.running) return;
+    const stop = new AbortController();
+    this.preparing ??= {
+      stop,
+      done: (async () => {
+        await this.library(workFolder(files));
+        if ((await readFile(path.join(workFolder(files), DONE), "utf8").catch(() => "")) !== path.basename(files)) await this.build(files, cpp, stop.signal);
+      })()
+        .catch((error) => void console.error(error)) // "Save to robot" says what is wrong
+        .finally(() => (this.preparing = undefined)),
+    };
+    await this.preparing.done;
   }
 
   /** Gives the file for the hub's card. */
@@ -50,31 +77,39 @@ export class ProgramCompiler {
     if (!files) throw new CompilerError("no-files");
     const { signal } = (this.running = new AbortController());
     try {
-      // Always the same folders, and never cleared: so the board's own files are compiled only once.
-      const work = path.join(path.dirname(files), "work");
-      const sketch = path.join(work, "program");
-      const build = path.join(work, "build");
-      const output = path.join(build, "program.ino.bin");
-      await mkdir(sketch, { recursive: true });
-      await mkdir(build, { recursive: true });
-      const libraries = await this.library(work);
-      const config = path.join(work, "arduino-cli.yaml");
-      await writeFile(config, settings(files, work));
-      await writeFile(path.join(sketch, "program.ino"), cpp);
-      await rm(output, { force: true }); // never an older program
-      const { fqbn, properties } = JSON.parse(await readFile(path.join(this.options.ready, "settings.json"), "utf8")) as Ready;
-      const args = ["--config-file", config, "compile", "--fqbn", fqbn, "--libraries", libraries];
-      if (process.platform === "win32") properties.push(SPACE_IN_PATH);
-      for (const property of properties) args.push("--build-property", property);
-      args.push("--build-path", build, sketch);
+      if (this.preparing) await Promise.race([this.preparing.done, new Promise((done) => signal.addEventListener("abort", done))]);
       signal.throwIfAborted();
-      await (this.options.run ?? runTool)(path.join(files, "arduino-cli", this.options.exe), args, signal);
-      return await readFile(output);
+      return await this.build(files, cpp, signal);
     } catch (error) {
       throw new CompilerError(signal.aborted ? "cancelled" : compilerErrorCode(error));
     } finally {
       this.running = undefined;
     }
+  }
+
+  private async build(files: string, cpp: string, signal: AbortSignal): Promise<Uint8Array> {
+    // Always the same folders, and never cleared: so the board's own files are compiled only once.
+    const work = workFolder(files);
+    const sketch = path.join(work, "program");
+    const build = path.join(work, "build");
+    const output = path.join(build, "program.ino.bin");
+    await mkdir(sketch, { recursive: true });
+    await mkdir(build, { recursive: true });
+    const libraries = await this.library(work);
+    const config = path.join(work, "arduino-cli.yaml");
+    await writeFile(config, settings(files, work));
+    await writeFile(path.join(sketch, "program.ino"), cpp);
+    await rm(output, { force: true }); // never an older program
+    const { fqbn, properties } = JSON.parse(await readFile(path.join(this.options.ready, "settings.json"), "utf8")) as Ready;
+    const args = ["--config-file", config, "compile", "--fqbn", fqbn, "--libraries", libraries];
+    if (process.platform === "win32") properties.push(SPACE_IN_PATH);
+    for (const property of properties) args.push("--build-property", property);
+    args.push("--build-path", build, sketch);
+    signal.throwIfAborted();
+    await (this.options.run ?? runTool)(path.join(files, "arduino-cli", this.options.exe), args, signal);
+    const program = await readFile(output);
+    await writeFile(path.join(work, DONE), path.basename(files));
+    return program;
   }
 
   // The library goes next to the compiler files. The app's own folder can have Arabic letters, which the
@@ -89,6 +124,7 @@ export class ProgramCompiler {
     const stamp = path.join(work, "library.txt");
     if ((await readFile(stamp, "utf8").catch(() => "")) !== now || !existsSync(to)) {
       await rm(stamp, { force: true });
+      await rm(path.join(work, DONE), { force: true });
       await rm(to, { recursive: true, force: true });
       await cp(from, to, { recursive: true });
       await writeFile(stamp, now);

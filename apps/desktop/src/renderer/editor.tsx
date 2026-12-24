@@ -4,14 +4,13 @@ import { CATEGORIES, COLOURS, type Category } from "@mihawk/blocks";
 import { CATEGORY_ROW, categoryPicture, LIST_WIDTH, MONITOR_HEIGHT, openEditor, PICTURE_LIST_HEIGHT, type BlockEditor } from "@mihawk/blocks/editor";
 import { Play, Square } from "./icons";
 import { language } from "./language";
-import { Back, Banners, Button, Status } from "./parts";
+import { Back, Banners, Button, Menu, Status } from "./parts";
 import { ask, changeBlocks, changeToBlockMode, home, rename, run, savedBlocks, saveToRobot, say, stop, useApp } from "./store";
 
 export function Editor() {
   const t = useTranslations();
   const { open, running, marked, wrong } = useApp();
-  const { path, project } = open!;
-  const { mode } = project.info;
+  const { id, mode, name } = open!.project.info;
   const [category, setCategory] = useState<Category>("start");
   const place = useRef<HTMLDivElement>(null);
   const editor = useRef<BlockEditor>(undefined);
@@ -38,7 +37,7 @@ export function Editor() {
       editor.current?.close();
       editor.current = undefined;
     };
-  }, [path, mode]);
+  }, [id, mode]);
   useEffect(() => editor.current?.show(category), [category]);
   useEffect(() => editor.current?.running(marked), [marked]);
   useEffect(() => editor.current?.wrong(wrong), [wrong]);
@@ -51,7 +50,7 @@ export function Editor() {
     <>
       <header className="bar">
         <Back go={() => void home()} />
-        <Name name={project.info.name} picture={picture} />
+        <Name name={name} picture={picture} />
         <Status />
       </header>
       <Banners />
@@ -102,52 +101,27 @@ export function Editor() {
 
 /** The project's name opens a small menu (D-029 points 2 and 14). */
 function Name({ name, picture }: { name: string; picture: boolean }) {
-  const t = useTranslations("editor");
-  const [menu, setMenu] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!menu) return;
-    box.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
-    const close = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !box.current?.contains(event.target as Node)) setMenu(false);
-    };
-    document.addEventListener("pointerdown", close, true);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close, true);
-      document.removeEventListener("keydown", close);
-    };
-  }, [menu]);
-  const item = (words: string, work: () => Promise<void>) => (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={() => {
-        setMenu(false);
-        void work();
-      }}
-    >
-      {words}
-    </button>
-  );
+  const t = useTranslations();
+  const items: [string, () => Promise<void>][] = [
+    [
+      t("common.rename"),
+      async () => {
+        const typed = await ask(t("common.rename"), { words: name });
+        if (typed) await rename(typed);
+      },
+    ],
+  ];
+  if (picture)
+    items.push([
+      t("editor.toBlockMode"),
+      async () => {
+        if ((await ask(t("common.sure"), { text: t("editor.noWayBack") })) !== null) await changeToBlockMode();
+      },
+    ]);
   return (
-    <div className="names" ref={box}>
-      <button type="button" className="name" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>
-        <bdi>{name}</bdi>
-      </button>
-      {menu && (
-        <div className="menu" role="menu">
-          {item(t("rename"), async () => {
-            const typed = await ask(t("rename"), { words: name });
-            if (typed) rename(typed);
-          })}
-          {picture &&
-            item(t("toBlockMode"), async () => {
-              if ((await ask(t("sure"), { text: t("noWayBack") })) !== null) await changeToBlockMode();
-            })}
-        </div>
-      )}
-    </div>
+    <Menu look="name" items={items}>
+      <bdi>{name}</bdi>
+    </Menu>
   );
 }
 

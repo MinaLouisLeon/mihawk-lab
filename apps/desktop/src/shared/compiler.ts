@@ -32,6 +32,9 @@ export interface CompilerApi {
   cancel(): Promise<void>;
   /** Makes the program file for the hub from C++. */
   compile(cpp: string): Promise<CompilerResult<Uint8Array>>;
+  /** After the files are installed: compiles a small program, so the first "Save to robot" is quick
+   *  (D-029 point 22). Ends at once when that is already done. */
+  getReady(cpp: string): Promise<void>;
   /** Asks for the folder. */
   chooseFolder(): Promise<CompilerResult>;
   defaultFolder(): Promise<CompilerResult>;

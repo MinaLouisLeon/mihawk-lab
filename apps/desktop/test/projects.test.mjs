@@ -1,6 +1,6 @@
 // Project files (D-029 points 2, 7, 8 and 13), in temporary folders only.
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { after, test } from "node:test";
@@ -13,7 +13,7 @@ const temp = mkdtempSync(join(tmpdir(), "mihawk-projects-"));
 after(() => rmSync(temp, { recursive: true, force: true }));
 const make = (more = {}) => {
   const folder = join(mkdtempSync(join(temp, "docs-")), "Mihawk Lab");
-  return { folder, store: new ProjectStore({ folder, delayMs: 20, longestMs: 100, ...more }) };
+  return { folder, store: new ProjectStore({ folder, delayMs: 20, longestMs: 100, trash: async (file) => rmSync(file), ...more }) };
 };
 const NEW = { name: "Line follower", kit: 1, mode: "block", board: "test-board" };
 const INFO = { format: 1, id: "x", ...NEW };
@@ -159,6 +159,78 @@ test("a save that stops halfway keeps the old file, and is tried again", async (
   failure = undefined;
   await store.flush();
   assert.equal(Buffer.from(onDisk(path).files.a).toString(), "new");
+});
+
+test("a new name renames the file, with what waited to be saved", async () => {
+  const { folder, store } = make();
+  const { path, project } = await store.create(NEW);
+  store.change(path, changed(project, { a: bytes("1") }));
+  const renamed = await store.rename(path, " Dancer ");
+  assert.equal(renamed.path, join(folder, "Dancer.mihawkLab"));
+  assert.deepEqual(readdirSync(folder), ["Dancer.mihawkLab"]);
+  assert.equal(store.unsaved, false);
+  assert.deepEqual(onDisk(renamed.path).info, { ...project.info, name: "Dancer" });
+  assert.equal(Buffer.from(onDisk(renamed.path).files.a).toString(), "1");
+  assert.throws(() => store.change(path, project), { code: "failed" }, "the old path is gone");
+  store.change(renamed.path, changed(renamed.project, { a: bytes("2") }));
+  await store.flush();
+  assert.equal(Buffer.from(onDisk(renamed.path).files.a).toString(), "2");
+
+  // Only a capital letter; the same name; a name that is taken; and no name.
+  assert.equal(basename((await store.rename(renamed.path, "dancer")).path), "dancer.mihawkLab");
+  assert.deepEqual(readdirSync(folder), ["dancer.mihawkLab"]);
+  assert.equal(basename((await store.rename(join(folder, "dancer.mihawkLab"), "dancer")).path), "dancer.mihawkLab");
+  const other = await store.create(NEW);
+  const second = await store.rename(other.path, "dancer");
+  assert.equal(basename(second.path), "dancer (2).mihawkLab");
+  await fails(store.rename(second.path, "  "), "no-name");
+  assert.equal(readdirSync(folder).length, 2);
+});
+
+test("a rename that can't be saved changes nothing", async () => {
+  let failure = false;
+  const { folder, store } = make({
+    write: async (file, data) => {
+      if (failure) throw Object.assign(new Error("full"), { code: "ENOSPC" });
+      writeFileSync(file, data);
+    },
+  });
+  const { path } = await store.create(NEW);
+  failure = true;
+  await fails(store.rename(path, "Dancer"), "ENOSPC");
+  assert.deepEqual(readdirSync(folder), [basename(path)]);
+});
+
+test("a copy is a new project with the next number", async () => {
+  const { folder, store } = make();
+  const { path, project } = await store.create(NEW);
+  store.change(path, changed(project, { a: bytes("1") }));
+  const second = await store.copy(path);
+  const third = await store.copy(second.path);
+  assert.deepEqual([second, third].map((made) => made.project.info.name), ["Line follower (2)", "Line follower (3)"]);
+  assert.equal(third.path, join(folder, "Line follower (3).mihawkLab"));
+  assert.equal(Buffer.from(onDisk(third.path).files.a).toString(), "1");
+  assert.equal(new Set([project, second.project, third.project].map((one) => one.info.id)).size, 3);
+});
+
+test("deleting puts the file in the recycle bin, a damaged one too, and nothing brings it back", async () => {
+  const binned = [];
+  const { folder, store } = make({ trash: async (file) => (binned.push(basename(file)), rmSync(file)) });
+  const { path, project } = await store.create(NEW);
+  store.change(path, changed(project, { a: bytes("1") }));
+  await store.remove(path);
+  await store.flush();
+  await sleep(50);
+  assert.equal(existsSync(path), false);
+  writeFileSync(join(folder, "broken.mihawkLab"), "x");
+  await store.remove(join(folder, "broken.mihawkLab"));
+  assert.deepEqual(binned, ["Line follower.mihawkLab", "broken.mihawkLab"]);
+  await fails(store.remove(path), "project-not-found");
+  await fails(store.remove(join(folder, "..", "other.mihawkLab")), "project-not-found");
+  const stuck = make({ trash: async () => { throw new Error("no"); } });
+  const kept = await stuck.store.create(NEW);
+  await assert.rejects(stuck.store.remove(kept.path));
+  assert.ok(existsSync(kept.path));
 });
 
 test("a sentence for every error", () => {

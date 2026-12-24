@@ -46,6 +46,17 @@ export default async function (openApp) {
   await click("Stop");
   await sees("Run");
 
+  // Step while it runs is the pause: it stops after the block that runs (D-029 point 18).
+  await click("Run");
+  await until(`!!document.querySelector(".blocks .running.move_forward")`);
+  await click("Step");
+  await until(`document.querySelector(".blocks .running")?.classList.contains("write")`);
+  await new Promise((done) => setTimeout(done, 600));
+  assert.ok(!(await js(`document.querySelector(".monitor pre").innerText`)).includes("there"), "it waits");
+  await click("Step");
+  await sees("there");
+  await until(`!document.querySelector(".blocks .running")`);
+
   // Two sensors on one port: a sentence and the marked blocks, and nothing runs.
   await click("Back");
   await app.open("Two sensors");

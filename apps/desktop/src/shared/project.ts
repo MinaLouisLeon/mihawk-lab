@@ -45,6 +45,11 @@ export interface ProjectApi {
   list(): Promise<ProjectResult<ProjectEntry[]>>;
   create(project: NewProject): Promise<ProjectResult<OpenedProject>>;
   open(path: string): Promise<ProjectResult<OpenedProject>>;
+  /** The file gets the new name too, so the path changes. */
+  rename(path: string, name: string): Promise<ProjectResult<OpenedProject>>;
+  copy(path: string): Promise<ProjectResult<OpenedProject>>;
+  /** To the recycle bin. */
+  remove(path: string): Promise<ProjectResult<void>>;
   /** Call it after every change; the app saves a moment later. */
   change(path: string, project: Project): Promise<ProjectResult<void>>;
   /** Saves now what is waiting. */

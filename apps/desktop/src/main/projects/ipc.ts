@@ -1,12 +1,13 @@
 // The screens' way to the projects.
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, shell } from "electron";
 import path from "node:path";
 import type { NewProject, Project, ProjectResult } from "../../shared/project";
 import { projectErrorCode, ProjectStore } from "./store";
 
-export function setUpProjects(): ProjectStore {
+export function setUpProjects(trash = (file: string) => shell.trashItem(file)): ProjectStore {
   const store = new ProjectStore({
     folder: path.join(app.getPath("documents"), "Mihawk Lab"),
+    trash,
     onSaveError: (file, error) => {
       for (const window of BrowserWindow.getAllWindows()) window.webContents.send("projects:saveError", { path: file, error });
     },
@@ -23,6 +24,9 @@ export function setUpProjects(): ProjectStore {
   handle("list", () => store.list());
   handle("create", (project: NewProject) => store.create(project));
   handle("open", (file: string) => store.open(file));
+  handle("rename", (file: string, name: string) => store.rename(file, name));
+  handle("copy", (file: string) => store.copy(file));
+  handle("remove", (file: string) => store.remove(file));
   handle("change", (file: string, project: Project) => store.change(file, project));
   handle("flush", () => store.flush());
 

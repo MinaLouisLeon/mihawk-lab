@@ -4,7 +4,7 @@ import { LiveRun, readProgram, toBlockMode, toCpp, type Trouble } from "@mihawk/
 import type { SavedProgram } from "@mihawk/blocks/editor";
 import type { Messages } from "@mihawk/i18n";
 import { errorKey, type HubState } from "../shared/hub";
-import type { OpenedProject, ProjectEntry, ProjectMode } from "../shared/project";
+import type { OpenedProject, ProjectEntry, ProjectMode, ProjectResult } from "../shared/project";
 
 /** A sentence from the translation files. */
 export interface Sentence {
@@ -15,6 +15,7 @@ export interface Question {
   title: string;
   text?: string;
   words?: string; // asks for words
+  ok?: string; // on the button, instead of "OK"
   answer(words: string | null): void;
 }
 interface App {
@@ -29,6 +30,7 @@ interface App {
   marked: string[]; // the blocks that run
   wrong: string[]; // blocks to change before Run
   monitor: string;
+  gettingReady?: boolean; // the first program is compiled in the background
 }
 export const useApp = create<App>()(() => ({ hub: { status: "closed" }, screen: "home", marked: [], wrong: [], monitor: "" }));
 const { setState: set, getState: get } = useApp;
@@ -57,7 +59,15 @@ export function start(words: Messages["blocks"]): void {
   window.projects.onSaveError(({ error }) => say(`projects.errors.${error}`));
   void loadProjects();
   // The compiler files are checked at every start (D-026).
-  void compilerReady().then((ready) => ready || show("compiler"));
+  void compilerReady().then((ready) => (ready ? getReady() : show("compiler")));
+}
+/** Compiles a small program after the compiler files are installed, so the first save is quick (D-029 point 22). */
+export async function getReady(): Promise<void> {
+  // Most of the time there is nothing to do, and then nothing is shown.
+  const later = setTimeout(() => set({ gettingReady: true }), 500);
+  await window.compiler.getReady(toCpp(readProgram({ blocks: { blocks: [{ type: "when_run" }] } }), yesNo));
+  clearTimeout(later);
+  set({ gettingReady: false });
 }
 async function compilerReady(): Promise<boolean> {
   const status = await window.compiler.status();
@@ -65,6 +75,7 @@ async function compilerReady(): Promise<boolean> {
 }
 
 // ---- projects ----
+const BOARD = "mihawk-hub"; // D-029 point 17
 export async function loadProjects(): Promise<void> {
   const list = await window.projects.list();
   if (list.ok) set({ projects: list.value });
@@ -76,8 +87,7 @@ export async function newProject(mode: ProjectMode, nameOf: (number: number) => 
   const used = (get().projects ?? []).flatMap(({ path, info }) => [info?.name, path.split(/[\\/]/).at(-1)!.replace(/\.[^.]+$/, "")]);
   let number = 1;
   while (used.includes(nameOf(number))) number++;
-  // What goes in `board` isn't decided yet, so it is empty.
-  const made = await window.projects.create({ name: nameOf(number), kit: 1, mode, board: "" });
+  const made = await window.projects.create({ name: nameOf(number), kit: 1, mode, board: BOARD });
   show();
   if (made.ok) edit(made.value);
   else say(`projects.errors.${made.error}`);
@@ -87,20 +97,39 @@ export async function openProject(path: string): Promise<void> {
   if (opened.ok) edit(opened.value);
   else say(`projects.errors.${opened.error}`);
 }
+export const renameProject = (path: string, name: string) => inList(window.projects.rename(path, name));
+export const copyProject = (path: string) => inList(window.projects.copy(path));
+export const removeProject = (path: string) => inList(window.projects.remove(path));
+async function inList(work: Promise<ProjectResult<unknown>>): Promise<void> {
+  const done = await work;
+  await loadProjects();
+  if (!done.ok) say(`projects.errors.${done.error}`);
+}
 const edit = (open: OpenedProject) => set({ open, screen: "editor", notice: undefined, monitor: "", wrong: [] });
 
 const BLOCKS_FILE = "blocks.json";
 const bytes = (blocks: SavedProgram) => new TextEncoder().encode(JSON.stringify(blocks));
 
+let renaming: Promise<void> | undefined;
 function change(project: OpenedProject["project"]): void {
-  const { path } = get().open!;
-  set({ open: { path, project } });
+  set({ open: { path: get().open!.path, project } });
+  if (!renaming) save(); // otherwise the file gets another path first
+}
+function save(): void {
+  const { path, project } = get().open!;
   void window.projects.change(path, project).then((saved) => saved.ok || say(`projects.errors.${saved.error}`));
 }
-/** The file keeps its name. */
-export function rename(name: string): void {
-  const { project } = get().open!;
-  if (name.trim()) change({ ...project, info: { ...project.info, name: name.trim() } });
+/** The file gets the new name too (D-029 point 17). */
+export async function rename(name: string): Promise<void> {
+  const { path, project } = get().open!;
+  renaming = window.projects.rename(path, name).then((renamed) => {
+    renaming = undefined;
+    const now = get().open!.project;
+    if (renamed.ok) set({ open: { path: renamed.value.path, project: { ...now, info: { ...now.info, name: renamed.value.project.info.name } } } });
+    else say(`projects.errors.${renamed.error}`);
+    if (now !== project) save();
+  });
+  await renaming;
 }
 export function savedBlocks(): SavedProgram | undefined {
   const file = get().open?.project.files[BLOCKS_FILE];
@@ -120,6 +149,7 @@ export async function changeToBlockMode(): Promise<void> {
 }
 export async function home(): Promise<void> {
   await stop();
+  await renaming;
   await window.projects.flush(); // a save that fails says so by itself
   set({ screen: "home", open: undefined, notice: undefined });
   await loadProjects();
@@ -195,11 +225,11 @@ export async function saveToRobot(): Promise<void> {
 export const compileBlocks = () => window.compiler.compile(toCpp(readProgram(savedBlocks() ?? {}), yesNo));
 
 /** Asks in our own window: Electron has no `prompt`. */
-export const ask = (title: string, { text, words }: { text?: string; words?: string } = {}) =>
+export const ask = (title: string, { text, words, ok }: Pick<Question, "text" | "words" | "ok"> = {}) =>
   new Promise<string | null>((done) => {
     const answer = (value: string | null) => {
       set({ question: undefined });
       done(value);
     };
-    set({ question: { title, text, words, answer } });
+    set({ question: { title, text, words, ok, answer } });
   });

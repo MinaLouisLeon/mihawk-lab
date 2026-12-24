@@ -2,10 +2,10 @@
 // shown, then does what the script says. `electron test/screens/app.mjs <script.mjs> [folder for pictures]`
 import { app, ipcMain } from "electron";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { pretendHub } from "../pretend-hub.mjs";
 
@@ -27,18 +27,20 @@ async function openApp({ lang, compiler = true, ports = ["COM7"] } = {}) {
   })();
   const win = await startApp({
     hub: { open: hub.open, list: async () => ports.map((path) => ({ path })), pictures: async () => null, firmwareVersion: async () => null },
+    trash: async (file) => renameSync(file, join(folder, basename(file))),
     hidden: true,
     query: lang && { lang },
   });
   // The real compiler is slow; test/program.test.mjs uses it.
   const compiled = [];
   const compilerIsHere = () => {
-    for (const channel of ["compiler:status", "compiler:compile"]) ipcMain.removeHandler(channel);
+    for (const channel of ["compiler:status", "compiler:compile", "compiler:getReady"]) ipcMain.removeHandler(channel);
     ipcMain.handle("compiler:compile", async (_event, cpp) => {
       compiled.push(cpp);
       await pause(400);
       return { ok: true, value: new Uint8Array(60_000).fill(7).with(0, 0xe9) };
     });
+    ipcMain.handle("compiler:getReady", () => pause(1500)); // the real one is slower
     ipcMain.handle("compiler:status", () => ({ ok: true, value: { ready: true, folder: "C:\\Mihawk", chosen: false, problems: [] } }));
   };
   if (compiler) compilerIsHere();
@@ -100,7 +102,7 @@ async function openApp({ lang, compiler = true, ports = ["COM7"] } = {}) {
   /** Puts a project in the folder, as if the learner made it before. */
   const project = async (name, mode, blocks) => {
     const code = `(async () => {
-      const { value: { path, project } } = await window.projects.create(${JSON.stringify({ name, kit: 1, mode, board: "" })});
+      const { value: { path, project } } = await window.projects.create(${JSON.stringify({ name, kit: 1, mode, board: "mihawk-hub" })});
       const file = new TextEncoder().encode(${JSON.stringify(JSON.stringify(blocks))});
       await window.projects.change(path, { ...project, files: { ...project.files, "blocks.json": file } });
       await window.projects.flush();

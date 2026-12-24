@@ -1,3 +1,7 @@
+// Manrope has no Arabic letters, so those come from Cairo (D-029 point 20).
+import "@fontsource/cairo/arabic-500.css";
+import "@fontsource/cairo/arabic-700.css";
+import "@fontsource/cairo/arabic-800.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/700.css";
 import "@fontsource/manrope/800.css";
@@ -20,7 +24,7 @@ startRadio(window.radio, BLUETOOTH, (navigator as Navigator & { bluetooth?: Blue
 start(messages.blocks);
 
 // Blockly measures its words, so the font must be there first.
-void Promise.all([500, 700, 800].map((weight) => document.fonts.load(`${weight} 14px Manrope`))).then(() =>
+void Promise.all(["Manrope", "Cairo"].flatMap((font) => [500, 700, 800].map((weight) => document.fonts.load(`${weight} 14px ${font}`)))).then(() =>
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <IntlProvider locale={locale} messages={messages}>

@@ -129,7 +129,7 @@ export const theme = Blockly.Theme.defineTheme("mihawk", {
   blockStyles: Object.fromEntries(Object.entries(COLOURS).map(([name, colourPrimary]) => [name, { colourPrimary, ...(name === "start" ? { hat: "cap" } : {}) }])),
   // Gold is for the block that runs.
   componentStyles: { selectedGlowColour: "#0f1b2d", selectedGlowOpacity: 1 },
-  fontStyle: { family: "Manrope, Segoe UI", weight: "800", size: 14 },
+  fontStyle: { family: "Manrope, Cairo, Segoe UI", weight: "800", size: 14 },
 });
 
 export type LastPorts = Partial<Record<Sensor, string>>;

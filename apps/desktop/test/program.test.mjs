@@ -88,6 +88,50 @@ test("cancelling, a second one at the same time, a failure, and missing compiler
   await fails(new ProgramCompiler({ ...options, files: () => undefined }).compile("x"), "no-files");
 });
 
+test("getting ready compiles once in the background; a program waits for it, and can be cancelled", async () => {
+  let go;
+  const wait = () => new Promise((done) => (go = done));
+  const { compiler, options, calls, files, library } = setUp(() => (calls.length === 1 ? wait() : undefined));
+  const ready = compiler.getReady("small");
+  const again = compiler.getReady("small");
+  const cancelled = compiler.compile("one");
+  compiler.cancel();
+  await fails(cancelled, "cancelled");
+  const program = compiler.compile("two");
+  while (!go) await new Promise((done) => setTimeout(done, 5));
+  assert.equal(calls.length, 1);
+  go();
+  await Promise.all([ready, again]);
+  assert.equal(text(await program), "built two");
+  assert.deepEqual(calls.map(({ cpp }) => cpp), ["small", "two"]);
+  await compiler.getReady("small"); // done already
+  await new ProgramCompiler(options).getReady("small"); // the next start of the app
+  assert.equal(calls.length, 2);
+
+  // Again for a new hub library, and for another version of the pack.
+  put(join(library, "src", "Mihawk.h"), "// 2");
+  await new ProgramCompiler(options).getReady("small");
+  assert.equal(calls.length, 3);
+  await new ProgramCompiler({ ...options, files: () => join(files, "..", "2") }).getReady("small");
+  assert.equal(calls.length, 4);
+});
+
+test("getting ready that fails or is stopped says nothing, and is tried at the next start", async () => {
+  const { compiler, options, calls } = setUp((signal) => new Promise((_done, fail) => signal.addEventListener("abort", () => fail(signal.reason))));
+  const { error } = console;
+  console.error = () => {};
+  try {
+    const ready = compiler.getReady("small");
+    while (!calls.length) await new Promise((done) => setTimeout(done, 5));
+    compiler.close();
+    await ready;
+  } finally {
+    console.error = error;
+  }
+  await new ProgramCompiler({ ...options, files: () => undefined }).getReady("small");
+  assert.equal(calls.length, 1);
+});
+
 // Slow (about a minute): the real compiler. MIHAWK_COMPILE is a folder with the compiler files that the
 // test may change, so a copy: arduino-cli writes in it, and the work folder goes next to it.
 const files = process.env.MIHAWK_COMPILE;

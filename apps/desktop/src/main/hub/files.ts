@@ -143,6 +143,18 @@ export function checkProgram({ project, name, icon }: ProgramToSave): void {
   if (!name.trim() || letterCount(name) > LONGEST_NAME) throw new HubError("bad-name");
 }
 
+/** The hub's words for its screens, by language: "en" (D-029 point 23). */
+export async function putLanguages(client: HubClient, copies: Record<string, Uint8Array>): Promise<void> {
+  for (const [language, copy] of Object.entries(copies)) {
+    const path = `/system/lang/${language}.json`;
+    const there = await readFile(client, path).catch((error: HubError) => {
+      if (error.code === "not-found") return undefined;
+      throw error;
+    });
+    if (!there?.equals(copy)) await writeFile(client, path, copy, { restore: true });
+  }
+}
+
 /** Is the card's pictures file there, and the same as the app's? */
 export async function hasPictures(client: HubClient, copy: Uint8Array): Promise<boolean> {
   try {

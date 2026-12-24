@@ -9,6 +9,8 @@ import { Settings } from "./settings";
 
 interface Pretend {
   hub?: Partial<SessionOptions>;
+  /** Instead of the recycle bin. */
+  trash?: (file: string) => Promise<void>;
   /** Draws the window without showing it. */
   hidden?: boolean;
   query?: Record<string, string>;
@@ -49,7 +51,7 @@ export async function startApp(pretend: Pretend = {}): Promise<BrowserWindow> {
   const settings = new Settings(path.join(app.getPath("userData"), "settings.json"), safeStorage, hostname());
   const hub = setUpHub(settings, pretend.hub);
   setUpCompiler(settings);
-  setUpProjects();
+  setUpProjects(pretend.trash);
   let said = false;
   // Say bye to the hub before the app goes.
   app.on("before-quit", (event) => {

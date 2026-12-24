@@ -66,6 +66,7 @@ Each must have its licence checked before use.
 
 ## Fonts
 
+- **Cairo** (Arabic letters in the desktop app, from the package `@fontsource/cairo` 5.3.1, D-029 point 20): OFL-1.1. https://github.com/Gue3bara/Cairo. Commercial use: yes. Status: checked (licence file in the package, 2026-12-24).
 - **Manrope** (hub screen and desktop app, from the package `@fontsource/manrope` 5.3.2): OFL-1.1. https://github.com/sharanda/manrope. Commercial use: yes. Status: checked (package metadata, 2026-12-24).
 
 ## Tools that make the hub's fonts and pictures (not shipped)

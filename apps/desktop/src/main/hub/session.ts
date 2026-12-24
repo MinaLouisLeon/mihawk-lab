@@ -19,6 +19,7 @@ export interface SessionOptions {
   wifi?(): Promise<WifiLink>;
   keys?: { key(hub: string): string | undefined; setKey(hub: string, key: string): void };
   pictures(): Promise<Uint8Array | null>; // the app's copy of card-pictures.bin
+  languages?(): Promise<Record<string, Uint8Array>>; // the app's copies of the hub's words, by language
   firmwareVersion(): Promise<string | null>; // of the app's hub firmware, from hub-version.json
   timing?: Partial<Timing>;
   sleep?: (ms: number) => Promise<unknown>;
@@ -340,6 +341,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
     return this.cardJob(async (client) => {
       await client.request("card.format", { confirm: true }, this.timing.formatMs);
       await this.checkPictures();
+      await this.checkLanguages();
     });
   }
 
@@ -496,8 +498,15 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
     if (this.via !== "usb" || client?.status !== "connected" || !hub) return; // over USB (D-028 point 58)
     // On USB power only the card isn't used, and a running program has no file messages.
     if (!hub.card || !hub.hubOn || hub.mode !== "launcher") this.pictures = "skipped";
-    else await this.checkPictures().catch(() => {});
+    else {
+      await this.checkPictures().catch(() => {});
+      await this.checkLanguages().catch(() => {}); // without them the hub speaks English
+    }
     this.changed();
+  }
+
+  private async checkLanguages(): Promise<void> {
+    await files.putLanguages(this.open(), (await this.options.languages?.()) ?? {});
   }
 
   private async checkPictures(): Promise<void> {

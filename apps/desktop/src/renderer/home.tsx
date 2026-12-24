@@ -1,11 +1,28 @@
 import { useTranslations } from "use-intl";
 import { Gear, Smile } from "./icons";
-import { Banners, Button, Dialog, Status } from "./parts";
-import { connected, newProject, openProject, show, useApp } from "./store";
+import { Banners, Button, Dialog, Menu, Status } from "./parts";
+import { ask, connected, copyProject, newProject, openProject, removeProject, renameProject, show, useApp } from "./store";
 
 export function Home() {
   const t = useTranslations();
   const { hub, projects } = useApp();
+  // A damaged file can only be deleted (D-029 point 17).
+  const items = (path: string, name?: string): [string, () => Promise<void>][] => {
+    const remove = async () => {
+      const text = t("home.toRecycleBin", { name: name ?? path.split(/[\\/]/).at(-1)! });
+      if ((await ask(t("common.sure"), { text, ok: t("common.delete") })) !== null) await removeProject(path);
+    };
+    if (name === undefined) return [[t("common.delete"), remove]];
+    const rename = async () => {
+      const typed = await ask(t("common.rename"), { words: name });
+      if (typed) await renameProject(path, typed);
+    };
+    return [
+      [t("common.rename"), rename],
+      [t("common.copy"), () => copyProject(path)],
+      [t("common.delete"), remove],
+    ];
+  };
   return (
     <>
       <header className="bar">
@@ -29,23 +46,28 @@ export function Home() {
               + {t("home.newProject")}
             </Button>
           </div>
-          {projects?.map(({ path, info, error }) =>
-            info ? (
-              <button type="button" key={path} className="card project" onClick={() => void openProject(path)}>
-                <strong>
-                  <bdi>{info.name}</bdi>
-                </strong>
-                <span className="quiet">{t(info.mode === "picture" ? "home.pictureMode" : "home.blockMode")}</span>
-              </button>
-            ) : (
-              <div key={path} className="card project">
-                <strong>
-                  <bdi>{path.split(/[\\/]/).at(-1)}</bdi>
-                </strong>
-                <span className="quiet">{t(`projects.errors.${error!}`)}</span>
-              </div>
-            ),
-          )}
+          {projects?.map(({ path, info, error }) => (
+            <div key={path} className="entry">
+              {info ? (
+                <button type="button" className="card project" onClick={() => void openProject(path)}>
+                  <strong>
+                    <bdi>{info.name}</bdi>
+                  </strong>
+                  <span className="quiet">{t(info.mode === "picture" ? "home.pictureMode" : "home.blockMode")}</span>
+                </button>
+              ) : (
+                <div className="card project">
+                  <strong>
+                    <bdi>{path.split(/[\\/]/).at(-1)}</bdi>
+                  </strong>
+                  <span className="quiet">{t(`projects.errors.${error!}`)}</span>
+                </div>
+              )}
+              <Menu look="more" label={t("home.more")} items={items(path, info?.name)}>
+                ⋯
+              </Menu>
+            </div>
+          ))}
           {projects?.length === 0 && <p className="quiet">{t("home.empty")}</p>}
           <p className="small">{t("home.where")}</p>
         </div>

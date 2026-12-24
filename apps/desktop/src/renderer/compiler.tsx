@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import type { CompilerProgress, CompilerResult } from "../shared/compiler";
 import { Button, Dialog, Progress, Trouble } from "./parts";
-import { show } from "./store";
+import { getReady, show } from "./store";
 
 const WORDS = { download: "downloading", check: "checking", unpack: "unpacking" } as const;
 
@@ -15,8 +15,10 @@ export function CompilerFiles() {
     setError(undefined);
     const result = await job();
     setProgress(undefined);
-    if (result.ok) show();
-    else if (result.error !== "cancelled") setError(t(`compiler.errors.${result.error}`));
+    if (result.ok) {
+      show();
+      void getReady();
+    } else if (result.error !== "cancelled") setError(t(`compiler.errors.${result.error}`));
   };
   if (progress)
     return (

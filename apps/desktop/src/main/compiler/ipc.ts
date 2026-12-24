@@ -54,11 +54,15 @@ export function setUpCompiler(settings: Settings): CompilerFiles {
     if (typeof cpp !== "string") throw new CompilerError("failed");
     return programs.compile(cpp);
   });
+  ipcMain.handle("compiler:getReady", (_event, cpp: unknown) => programs.getReady(String(cpp)));
   const cancel = () => {
     compiler.cancel();
     programs.cancel();
   };
   ipcMain.handle("compiler:cancel", cancel);
-  app.on("before-quit", cancel);
+  app.on("before-quit", () => {
+    cancel();
+    programs.close();
+  });
   return compiler;
 }

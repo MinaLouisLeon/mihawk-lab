@@ -56,7 +56,10 @@ export default async function (openApp) {
   await app.type("Dancer");
   await click("OK");
   await sees("Dancer");
-  assert.equal((await blocks("Dancer")).path, made.path, "the file keeps its name");
+  assert.match(made.path, /My robot 1\.mihawkLab$/);
+  await until(`!document.querySelector("dialog[open]")`);
+  assert.match((await blocks("Dancer")).path, /Dancer\.mihawkLab$/, "the file gets the name too");
+  assert.equal(await js(`document.querySelectorAll(".blocks svg.blocklySvg .picture_show_face").length`), 1, "the blocks stay");
 
   await click("Dancer");
   await click("Change to Block mode");
@@ -82,7 +85,35 @@ export default async function (openApp) {
   await sees("Dancer");
   await click("+ New project");
   await press(await where(`document.querySelectorAll(".modes button")[1]`));
-  await sees("My robot 2");
+  await sees("My robot 1");
+
+  // Copy, rename and delete in the list (D-029 point 17).
+  await click("Back");
+  await sees("Dancer");
+  const names = () => js(`[...document.querySelectorAll(".entry strong")].map((e) => e.innerText)`);
+  const more = async (name) => press(await where(`[...document.querySelectorAll(".entry")].find((e) => e.querySelector("strong").innerText === ${JSON.stringify(name)})?.querySelector(".more")`));
+  await more("Dancer");
+  await sees("Delete");
+  await shot("project-menu");
+  await click("Copy");
+  await sees("Dancer (2)");
+  await more("Dancer (2)");
+  await click("Rename");
+  await js(`document.querySelector("dialog input").select()`);
+  await app.type("Singer");
+  await click("OK");
+  await sees("Singer");
+  await more("Dancer");
+  await click("Delete");
+  await sees("“Dancer” goes to the recycle bin.");
+  await shot("delete-project");
+  await click("Cancel");
+  assert.deepEqual((await names()).sort(), ["Dancer", "My robot 1", "Singer"]);
+  await more("Dancer");
+  await click("Delete");
+  await click("Delete");
+  await until(`document.querySelectorAll(".entry").length === 2`);
+  assert.deepEqual((await names()).sort(), ["My robot 1", "Singer"]);
   assert.deepEqual(app.errors, []);
   await app.close();
 }

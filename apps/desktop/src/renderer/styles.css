@@ -18,7 +18,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body, #root { height: 100%; }
-body { font: 500 17px/1.4 Manrope, "Segoe UI", system-ui, sans-serif; background: var(--ivory); color: var(--ink); overflow: hidden; user-select: none; }
+body { font: 500 17px/1.4 Manrope, Cairo, "Segoe UI", system-ui, sans-serif; background: var(--ivory); color: var(--ink); overflow: hidden; user-select: none; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid #2f6fd6; outline-offset: 2px; }
@@ -27,10 +27,11 @@ button { cursor: pointer; }
 .bar { height: 60px; flex: none; background: var(--navy); color: var(--ivory); display: flex; align-items: center; gap: 12px; padding: 0 16px; }
 .bar h1, .bar .name { font-size: 20px; font-weight: 800; }
 .bar h1, .bar .names { margin-inline-end: auto; }
-.bar .names { position: relative; min-width: 0; }
+.names { position: relative; min-width: 0; }
 .bar .name { background: none; border: 2px solid transparent; border-radius: 10px; padding: 5px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar .name:hover, .bar .name[aria-expanded="true"] { border-color: var(--edge); background: var(--soft); }
 .bar :focus-visible { outline-color: var(--gold); }
+.ready { color: var(--mist); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .menu { position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: 5; background: #fff; border: 2px solid var(--rim); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; min-width: 240px; }
 .menu button { border: 0; background: none; color: var(--ink); font-weight: 700; text-align: start; padding: 10px 14px; border-radius: 8px; white-space: nowrap; }
 .menu button:hover, .menu button:focus-visible { background: var(--beige); }
@@ -58,7 +59,11 @@ button { cursor: pointer; }
 .head { display: flex; align-items: center; margin-bottom: 18px; }
 .head h2 { font-size: 25px; font-weight: 800; margin-inline-end: auto; }
 .card { background: #fff; border: 2px solid var(--line); border-radius: 15px; padding: 14px 18px; }
-.project { display: flex; align-items: center; gap: 16px; width: 100%; margin-bottom: 11px; text-align: start; }
+.entry { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; }
+.project { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; text-align: start; }
+.entry .menu { inset-inline: auto 0; min-width: 180px; }
+.more { background: none; border: 0; border-radius: 10px; padding: 10px 14px; font-size: 22px; font-weight: 800; line-height: 1; }
+.more:hover, .more[aria-expanded="true"] { background: var(--beige); }
 button.project:hover, button.hub:hover { border-color: var(--rim); background: #fdfcf9; }
 .project strong { font-size: 20px; font-weight: 700; margin-inline-end: auto; overflow-wrap: anywhere; }
 .quiet { color: var(--grey); font-size: 15px; }

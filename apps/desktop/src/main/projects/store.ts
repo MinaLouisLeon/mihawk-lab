@@ -50,6 +50,7 @@ export interface StoreOptions {
   longestMs?: number; // a change is never older than this when saved
   onSaveError?: (path: string, error: ProjectErrorCode) => void;
   write?: (file: string, data: Uint8Array) => Promise<void>;
+  trash(file: string): Promise<void>; // to the recycle bin
 }
 
 // Written through to the disk before the swap.
@@ -91,13 +92,7 @@ export class ProjectStore {
     return this.turn(async () => {
       const project: Project = { info: { format: FORMAT, name: name?.trim(), id: randomUUID(), kit, mode, board }, files: {} };
       const data = pack(project);
-      await mkdir(this.options.folder, { recursive: true });
-      // Two projects may have one name: the second file gets a number.
-      const taken = new Set((await readdir(this.options.folder)).map((n) => n.toLowerCase()));
-      const base = fileName(name);
-      let file = `${base}${PROJECT_ENDING}`;
-      for (let n = 2; taken.has(file.toLowerCase()); n++) file = `${base} (${n})${PROJECT_ENDING}`;
-      const where = path.join(this.options.folder, file);
+      const where = await this.free(name);
       await this.save(where, data);
       this.known.set(where, { id: project.info.id, mode });
       return { path: where, project };
@@ -107,10 +102,63 @@ export class ProjectStore {
   open(file: string): Promise<OpenedProject> {
     return this.turn(async () => {
       const where = this.inside(file);
-      // What waits to be saved is newer than the file.
-      const project = this.waiting.get(where)?.project ?? unpack(await readFile(where).catch(asProjectError));
+      const project = await this.newest(where);
       this.known.set(where, { id: project.info.id, mode: project.info.mode });
       return { path: where, project };
+    });
+  }
+
+  /** The file gets the new name too (D-029 point 17). */
+  rename(file: string, name: string): Promise<OpenedProject> {
+    return this.turn(async () => {
+      const where = this.inside(file);
+      const old = await this.newest(where);
+      const project: Project = { ...old, info: { ...old.info, name: name.trim() } };
+      const data = pack(project);
+      const to = await this.free(name, where);
+      // Only small and capital letters changed: for most systems that is the same file.
+      if (to.toLowerCase() === where.toLowerCase()) {
+        if (to !== where) await rename(where, to);
+        await this.save(to, data);
+      } else {
+        await this.save(to, data);
+        try {
+          await rm(where, { force: true });
+        } catch (error) {
+          await rm(to, { force: true });
+          throw error;
+        }
+      }
+      this.forget(where);
+      this.known.set(to, { id: project.info.id, mode: project.info.mode });
+      return { path: to, project };
+    });
+  }
+
+  /** "Dancer" gives "Dancer (2)". It is a new project, so it gets its own place on the hub. */
+  copy(file: string): Promise<OpenedProject> {
+    return this.turn(async () => {
+      const old = await this.newest(this.inside(file));
+      const base = old.info.name.replace(/ \(\d+\)$/, "");
+      const taken = await this.taken();
+      let n = 2;
+      while (taken.has(`${fileName(`${base} (${n})`)}${PROJECT_ENDING}`.toLowerCase())) n++;
+      const name = `${base} (${n})`;
+      const project: Project = { ...old, info: { ...old.info, name, id: randomUUID() } };
+      const where = await this.free(name);
+      await this.save(where, pack(project));
+      this.known.set(where, { id: project.info.id, mode: project.info.mode });
+      return { path: where, project };
+    });
+  }
+
+  /** Damaged files too. */
+  remove(file: string): Promise<void> {
+    return this.turn(async () => {
+      const where = this.inside(file);
+      await stat(where).catch(asProjectError);
+      await this.options.trash(where);
+      this.forget(where);
     });
   }
 
@@ -141,6 +189,32 @@ export class ProjectStore {
     await this.chain;
     const failed = results.find((r) => r.status === "rejected");
     if (failed) throw failed.reason;
+  }
+
+  // What waits to be saved is newer than the file.
+  private async newest(where: string): Promise<Project> {
+    return this.waiting.get(where)?.project ?? unpack(await readFile(where).catch(asProjectError));
+  }
+
+  private forget(where: string): void {
+    clearTimeout(this.waiting.get(where)?.timer);
+    this.waiting.delete(where);
+    this.known.delete(where);
+  }
+
+  private async taken(): Promise<Set<string>> {
+    await mkdir(this.options.folder, { recursive: true });
+    return new Set((await readdir(this.options.folder)).map((n) => n.toLowerCase()));
+  }
+
+  // Two projects may have one name: the second file gets a number. `own`: the file that gets a new name.
+  private async free(name: string, own?: string): Promise<string> {
+    const taken = await this.taken();
+    if (own) taken.delete(path.basename(own).toLowerCase());
+    const base = fileName(name);
+    let file = `${base}${PROJECT_ENDING}`;
+    for (let n = 2; taken.has(file.toLowerCase()); n++) file = `${base} (${n})${PROJECT_ENDING}`;
+    return path.join(this.options.folder, file);
   }
 
   private saveWaiting(file: string): Promise<void> {

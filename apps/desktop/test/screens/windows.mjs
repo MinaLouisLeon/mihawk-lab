@@ -30,6 +30,12 @@ export default async function (openApp) {
   await click("Close");
   await closed();
   await app.compilerIsHere();
+  // The first program is compiled in the background, with a small text (D-029 point 22).
+  await js(`location.reload()`).catch(() => {});
+  await sees("Getting ready…");
+  await shot("getting-ready");
+  await until(`!document.body.innerText.includes("Getting ready…")`);
+  await app.open("Hello");
 
   // Two hubs: choose one.
   await click("Not connected");

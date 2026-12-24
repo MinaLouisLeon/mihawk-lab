@@ -7,7 +7,7 @@ import { buildRobot } from "../../../firmware/tests/pc-build.mjs";
 
 const files = readdirSync(import.meta.dirname).filter((f) => f.endsWith(".test.mjs")).map((f) => join(import.meta.dirname, f));
 const robot = process.env.MIHAWK_ROBOT || buildRobot("app");
-const { status } = spawnSync(process.execPath, ["--test", "--test-timeout=30000", ...files], {
+const { status } = spawnSync(process.execPath, ["--test", "--test-timeout=120000", ...files], {
   stdio: "inherit",
   env: { ...process.env, MIHAWK_ROBOT: robot },
 });

@@ -1,6 +1,6 @@
 // The screens' way to the hub. Only what HubApi names, and only from our own window.
 import { app, BrowserWindow, ipcMain } from "electron";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { OPEN_MESSAGES, type ProgramToSave, type RadioResult, type Result } from "../../shared/hub";
 import { errorCode, HubError } from "./errors";
@@ -17,6 +17,13 @@ function image(name: string): string {
   return path.join(images, name);
 }
 
+// The hub's words for its screens: en.json and, later, the other languages.
+async function languages(): Promise<Record<string, Uint8Array>> {
+  const folder = app.isPackaged ? path.join(process.resourcesPath, "lang") : path.join(app.getAppPath(), "..", "..", "firmware", "card", "system", "lang");
+  const names = (await readdir(folder).catch(() => [])).filter((name) => name.endsWith(".json"));
+  return Object.fromEntries(await Promise.all(names.map(async (name) => [path.basename(name, ".json"), await readFile(path.join(folder, name))] as const)));
+}
+
 export function setUpHub(settings: Settings, pretend: Partial<SessionOptions> = {}): HubSession {
   // The radio is in the app's window.
   const radio = new Radio((command) => tell("radio:command", command));
@@ -28,6 +35,7 @@ export function setUpHub(settings: Settings, pretend: Partial<SessionOptions> = 
     wifi: () => openWifi(),
     keys: settings,
     pictures: () => readFile(image("card-pictures.bin")).catch(() => null),
+    languages,
     firmwareVersion: () => readFile(image("hub-version.json"), "utf8").then(versionIn, () => null),
     ...pretend,
   });

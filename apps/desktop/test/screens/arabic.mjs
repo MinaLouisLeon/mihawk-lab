@@ -7,6 +7,7 @@ export default async function (openApp) {
   const { js, shot, press, where, until, category } = app;
   assert.equal(await js(`document.documentElement.dir`), "rtl");
   await app.project("روبوتي", "block", saved([[b("when_run"), b("repeat", { TIMES: 4 }, { DO: [b("move_forward", { CM: 30 }), b("show_face", { FACE: "happy" })] })]]));
+  assert.ok(await js(`document.fonts.check("800 14px Cairo", "ر") && [...document.fonts].some((f) => /Cairo/.test(f.family) && f.status === "loaded")`), "Cairo");
   await shot("arabic-home");
   await app.open("روبوتي");
   await category(3);

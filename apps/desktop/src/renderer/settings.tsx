@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import type { CompilerResult, CompilerStatus } from "../shared/compiler";
 import { Back, Banners, Button, Status, Trouble } from "./parts";
-import { connected, say, show, useApp } from "./store";
+import { connected, getReady, say, show, useApp } from "./store";
 
 export function Settings() {
   const t = useTranslations();
@@ -16,8 +16,10 @@ export function Settings() {
 
   const folder = async (job: () => Promise<CompilerResult>) => {
     const status = await job();
-    if (status.ok) setCompiler(status.value);
-    else if (status.error !== "cancelled") say(`compiler.errors.${status.error}`);
+    if (status.ok) {
+      setCompiler(status.value);
+      if (status.value.ready) void getReady();
+    } else if (status.error !== "cancelled") say(`compiler.errors.${status.error}`);
   };
   const saveName = async () => {
     await window.hub.setComputerName(name);

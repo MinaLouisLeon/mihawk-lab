@@ -10,6 +10,7 @@ import { chooseSlot, folderName } from "../dist/main/hub/files.js";
 import { compareVersions, versionIn } from "../dist/main/hub/version.js";
 import { pretendHub, robotProgram } from "./pretend-hub.mjs";
 
+const ENGLISH = readFileSync(new URL("../../../firmware/card/system/lang/en.json", import.meta.url));
 const PICTURES = readFileSync(new URL("../../../firmware/card/system/pictures.bin", import.meta.url));
 const TIMING = { pingMs: 60_000, answerMs: 800, cardMs: 800, formatMs: 3000, speedMs: 300, helloMs: 300, startMs: 2500, resetMs: 1, askMs: 3000, reconnectMs: 1500, retryMs: 20 };
 
@@ -36,6 +37,7 @@ async function start({ timing, pictures = true, setUp, connect = true, firmware 
     bluetooth: hub.radio,
     keys: { key: (name) => keys.get(name), setKey: (name, key) => keys.set(name, key) },
     pictures: async () => PICTURES,
+    languages: async () => ({ en: ENGLISH }),
     firmwareVersion: async () => firmware,
     timing: { ...TIMING, ...timing },
     sleep: (ms) => hub.advance(ms),
@@ -368,6 +370,7 @@ test("a full, missing or unreadable card; formatting puts the pictures back", as
   await session.formatCard();
   assert.deepEqual(hub.read("system/pictures.bin"), PICTURES);
   assert.equal(session.state().pictures, "restored");
+  assert.deepEqual(hub.read("system/lang/en.json"), ENGLISH);
   await save(session);
 });
 
@@ -389,6 +392,15 @@ test("pictures: put back after hello when missing or old, and when a face needs 
   await hub.cmd("pictures 0");
   await session.request("face.show", { face: "happy" });
   assert.deepEqual(hub.read("system/pictures.bin"), PICTURES);
+});
+
+test("the hub's words go on the card when they are missing or old, over USB", async () => {
+  const { hub } = await start();
+  assert.deepEqual(hub.read("system/lang/en.json"), ENGLISH);
+  const old = await start({ setUp: (hub) => hub.put("system/lang/en.json", "{}") });
+  assert.deepEqual(old.hub.read("system/lang/en.json"), ENGLISH);
+  const same = await start({ setUp: (hub) => hub.put("system/lang/en.json", ENGLISH) });
+  assert.ok(!same.hub.sent.some((m) => m.do === "file.write"), "nothing to send");
 });
 
 test("a program that doesn't answer: the port stays open, and saving restarts the hub", async () => {

@@ -21,6 +21,9 @@ extraResources:
   # The ready-made hub library for learners' programs: pnpm firmware:build --ready
   - from: ../../firmware/build/ready
     to: ready
+  # The hub's words for its screens, which the app puts on the card (D-029 point 23)
+  - from: ../../firmware/card/system/lang
+    to: lang
 win:
   target: nsis
 mac:

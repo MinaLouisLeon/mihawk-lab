@@ -36,7 +36,7 @@ export function App() {
   );
 }
 
-function Ask({ title, text, words, answer }: Question) {
+function Ask({ title, text, words, ok: yes, answer }: Question) {
   const t = useTranslations("common");
   const [typed, setTyped] = useState(words ?? "");
   const ok = () => answer(typed.trim());
@@ -46,7 +46,7 @@ function Ask({ title, text, words, answer }: Question) {
       {words !== undefined && <input className="input" aria-label={title} dir="auto" value={typed} autoFocus onChange={(event) => setTyped(event.target.value)} onKeyDown={(event) => event.key === "Enter" && ok()} />}
       <div className="row">
         <Button look="gold" onClick={ok}>
-          {t("ok")}
+          {yes ?? t("ok")}
         </Button>
         <Button onClick={() => answer(null)}>{t("cancel")}</Button>
       </div>

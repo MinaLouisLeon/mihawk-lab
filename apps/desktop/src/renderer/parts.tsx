@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { connected, show, useApp } from "./store";
 
@@ -58,15 +58,66 @@ export function Back({ go }: { go: () => void }) {
   );
 }
 
+/** A button that opens a small menu. */
+export function Menu({ look, label, items, children }: { look: string; label?: string; items: [words: string, work: () => Promise<void>][]; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    box.current?.querySelector<HTMLElement>("[role=menuitem]")?.focus();
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === "Escape" : !box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close, true);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close, true);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+  return (
+    <div className="names" ref={box}>
+      <button type="button" className={look} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {children}
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          {items.map(([words, work]) => (
+            <button
+              type="button"
+              role="menuitem"
+              key={words}
+              onClick={() => {
+                setOpen(false);
+                void work();
+              }}
+            >
+              {words}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Status() {
   const t = useTranslations("connect");
-  const hub = useApp((app) => app.hub);
+  const ready = useTranslations("compiler")("gettingReady");
+  const { hub, gettingReady } = useApp();
   const on = connected(hub);
   return (
-    <button type="button" className="pill" onClick={() => show("connect")}>
-      <span className={on ? "dot on" : "dot"} />
-      {on || hub.status === "reconnecting" ? <bdi>{hub.hub?.name ?? hub.path}</bdi> : t("notConnected")}
-    </button>
+    <>
+      {gettingReady && (
+        <span className="ready" role="status">
+          {ready}
+        </span>
+      )}
+      <button type="button" className="pill" onClick={() => show("connect")}>
+        <span className={on ? "dot on" : "dot"} />
+        {on || hub.status === "reconnecting" ? <bdi>{hub.hub?.name ?? hub.path}</bdi> : t("notConnected")}
+      </button>
+    </>
   );
 }
 

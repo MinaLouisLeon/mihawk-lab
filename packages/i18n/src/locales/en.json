@@ -7,7 +7,11 @@
     "ok": "OK",
     "cancel": "Cancel",
     "close": "Close",
-    "back": "Back"
+    "back": "Back",
+    "rename": "Rename",
+    "copy": "Copy",
+    "delete": "Delete",
+    "sure": "Are you sure?"
   },
   "home": {
     "connect": "Connect",
@@ -17,7 +21,9 @@
     "pictureMode": "Picture mode",
     "blockMode": "Block mode",
     "empty": "You have no projects yet. Make your first one.",
-    "where": "Saved automatically in Documents/Mihawk Lab, as .mihawkLab files"
+    "where": "Saved automatically in Documents/Mihawk Lab, as .mihawkLab files",
+    "more": "More",
+    "toRecycleBin": "“{name}” goes to the recycle bin."
   },
   "newProject": {
     "title": "New project",
@@ -106,7 +112,8 @@
       "cancelled": "Cancelled.",
       "failed": "That didn't work. Try again.",
       "no-files": "The compiler files are missing."
-    }
+    },
+    "gettingReady": "Getting ready…"
   },
   "projects": {
     "errors": {
@@ -130,9 +137,7 @@
     "twoSensors": "Port {port} has two different sensors. Change one of the marked blocks.",
     "tooManyStarts": "Only 4 start blocks of the same kind can run at the same time.",
     "badBlocks": "The app can’t open the blocks of this project.",
-    "rename": "Rename",
     "toBlockMode": "Change to Block mode",
-    "sure": "Are you sure?",
     "noWayBack": "Your project can’t change back to Picture mode."
   },
   "save": {
