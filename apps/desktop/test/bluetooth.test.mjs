@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Radio, sortHubs } from "../dist/main/hub/radio.js";
-import { Settings } from "../dist/main/hub/settings.js";
+import { Settings } from "../dist/main/settings.js";
 import { BLUETOOTH } from "../dist/shared/hub.js";
 import { startRadio } from "../src/renderer/bluetooth-radio.ts";
 

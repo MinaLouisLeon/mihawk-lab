@@ -1,5 +1,5 @@
-// What the app remembers on this computer: its name for the hubs (D-028 point 37), and each hub's
-// secret key (point 33), encrypted by the system where it can.
+// What the app remembers on this computer: its name for the hubs (D-028 point 37), each hub's secret
+// key (point 33), encrypted by the system where it can, and a chosen compiler folder (D-026).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
@@ -11,6 +11,7 @@ export interface Secrets {
 
 interface Saved {
   computerName?: string;
+  compilerFolder?: string;
   hubs?: Record<string, { key: string; encrypted: boolean }>;
 }
 
@@ -36,6 +37,15 @@ export class Settings {
   /** An empty name goes back to the computer's own. */
   setComputerName(name: string): void {
     this.saved.computerName = name.trim() || undefined;
+    this.write();
+  }
+
+  compilerFolder(): string | undefined {
+    return this.saved.compilerFolder || undefined;
+  }
+
+  setCompilerFolder(folder: string | null): void {
+    this.saved.compilerFolder = folder ?? undefined;
     this.write();
   }
 

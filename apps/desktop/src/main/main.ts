@@ -1,6 +1,9 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, safeStorage } from "electron";
+import { hostname } from "node:os";
 import path from "node:path";
+import { setUpCompiler } from "./compiler/ipc";
 import { setUpHub } from "./hub/ipc";
+import { Settings } from "./settings";
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -23,7 +26,9 @@ function createWindow(): void {
 }
 
 app.whenReady().then(() => {
-  const hub = setUpHub();
+  const settings = new Settings(path.join(app.getPath("userData"), "settings.json"), safeStorage, hostname());
+  const hub = setUpHub(settings);
+  setUpCompiler(settings);
   let said = false;
   // Say bye to the hub before the app goes.
   app.on("before-quit", (event) => {

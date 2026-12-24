@@ -1,13 +1,12 @@
 // The screens' way to the hub. Only what HubApi names, and only from our own window.
-import { app, BrowserWindow, ipcMain, safeStorage } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
 import { readFile } from "node:fs/promises";
-import { hostname } from "node:os";
 import path from "node:path";
 import { OPEN_MESSAGES, type ProgramToSave, type RadioResult, type Result } from "../../shared/hub";
 import { errorCode, HubError } from "./errors";
 import { Radio, sortHubs } from "./radio";
 import { HubSession } from "./session";
-import { Settings } from "./settings";
+import type { Settings } from "../settings";
 import { listPorts, openUsb } from "./usb";
 import { versionIn } from "./version";
 import { openWifi } from "./wifi";
@@ -18,8 +17,7 @@ function image(name: string): string {
   return path.join(images, name);
 }
 
-export function setUpHub(): HubSession {
-  const settings = new Settings(path.join(app.getPath("userData"), "hubs.json"), safeStorage, hostname());
+export function setUpHub(settings: Settings): HubSession {
   // The radio is in the app's window.
   const radio = new Radio((command) => tell("radio:command", command));
   const session = new HubSession({

@@ -40,5 +40,21 @@
       "face-no-card": "Faces need the memory card. Put it in the hub.",
       "face-no-pictures": "The memory card has no faces yet. Connect the hub with a USB cable."
     }
+  },
+  "compiler": {
+    "errors": {
+      "pack-not-published": "The compiler files aren't available for this computer yet.",
+      "no-space": "There isn't enough free space. Free some space or choose another folder.",
+      "download-failed": "The download stopped. Check the internet and try again. It will go on where it stopped.",
+      "bad-pack": "This file isn't the right compiler pack, or it is damaged. Get it again.",
+      "needs-admin": "The app can't write in this folder. Choose a folder that doesn't need an administrator.",
+      "drive-not-connected": "The drive for this folder isn't connected.",
+      "arabic-letters": "The folder's path has Arabic letters, which the compiler can't use. Choose another folder.",
+      "path-too-long": "The folder's path is too long for Windows. Choose a shorter one.",
+      "folder-not-empty": "This folder already has other files in it. Choose another folder.",
+      "busy": "The compiler files are already being installed.",
+      "cancelled": "Cancelled.",
+      "failed": "That didn't work. Try again."
+    }
   }
 }

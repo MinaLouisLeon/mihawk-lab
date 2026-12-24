@@ -1,5 +1,6 @@
 // `window.hub`. A sandboxed preload can't load our other files, so it imports only types.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
+import type { CompilerApi } from "../shared/compiler";
 import type { HubApi, RadioBridge } from "../shared/hub";
 
 const call = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(`hub:${channel}`, ...args);
@@ -43,6 +44,19 @@ const hub: HubApi = {
   onProgress: on("progress"),
 };
 
+const compiler: CompilerApi = {
+  status: () => ipcRenderer.invoke("compiler:status"),
+  download: () => ipcRenderer.invoke("compiler:download"),
+  installFromFile: (file) => ipcRenderer.invoke("compiler:installFromFile", file),
+  cancel: () => ipcRenderer.invoke("compiler:cancel"),
+  setFolder: (folder) => ipcRenderer.invoke("compiler:setFolder", folder),
+  onProgress: (listener) => {
+    const pass = (_event: IpcRendererEvent, progress: Parameters<typeof listener>[0]) => listener(progress);
+    ipcRenderer.on("compiler:progress", pass);
+    return () => void ipcRenderer.removeListener("compiler:progress", pass);
+  },
+};
+
 const radio: RadioBridge = {
   onCommand: (listener) => void ipcRenderer.on("radio:command", (_event, command) => listener(command)),
   answer: (id, result) => ipcRenderer.send("radio:answer", id, result),
@@ -51,4 +65,5 @@ const radio: RadioBridge = {
 };
 
 contextBridge.exposeInMainWorld("hub", hub);
+contextBridge.exposeInMainWorld("compiler", compiler);
 contextBridge.exposeInMainWorld("radio", radio);
