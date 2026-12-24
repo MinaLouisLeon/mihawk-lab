@@ -41,7 +41,9 @@ Versions are in `pnpm-lock.yaml`.
 - **serialport** 13.0.0 (USB serial in the desktop app; its native part comes ready-built as `@serialport/bindings-cpp` 13.0.0, also MIT): MIT. https://github.com/serialport/node-serialport. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **use-intl** 4.16.2 (the desktop screens' sentences; it brings `intl-messageformat` 12.2.2, BSD-3-Clause, and small MIT libraries): MIT. https://github.com/amannn/next-intl. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **fflate** 0.8.4 (the desktop app's project files, D-029 point 13; no dependencies): MIT. https://github.com/101arrowz/fflate. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
-- **Blockly** 13.5.1 (the block editor, D-014; so far only the pictures of the screens use it): Apache-2.0. https://github.com/RaspberryPiFoundation/blockly. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24). Its peer `jsdom` (MIT) is installed with it for development.
+- **Blockly** 13.5.1 (the block editor, D-014): Apache-2.0. https://github.com/RaspberryPiFoundation/blockly. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24). Its peer `jsdom` (MIT) is installed with it for development.
+- **JS-Interpreter** 6.0.2 (runs the blocks in the app, D-014 stack 6; from the package `js-interpreter`, which packs Neil Fraser's original and also brings `minimist`, MIT, for its command line): Apache-2.0. https://github.com/NeilFraser/JS-Interpreter. Commercial use: yes. Status: checked (package metadata and licence file, and its source compared with the original, 2026-12-24).
+- **Zustand** 5.1.1 (what the desktop screens remember, D-014): MIT. https://github.com/pmndrs/zustand. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **supabase-js** 2.121.0: MIT. https://github.com/supabase/supabase-js. Commercial use: yes. Used by the courses upload script. Status: checked (package metadata).
 
 ## Libraries approved but not added yet (D-014, D-025)
@@ -55,7 +57,6 @@ Each must have its licence checked before use.
 - **Aedes**: MIT. https://github.com/moscajs/aedes. Status: to check.
 - **uPlot**: MIT. https://github.com/leeoniya/uPlot. Status: to check.
 - **Papa Parse**: MIT. https://github.com/mholt/PapaParse. Status: to check.
-- **Zustand**: MIT. https://github.com/pmndrs/zustand. Status: to check.
 - **QR code library inside the ESP32 tools** (Espressif `esp_qrcode`, in use): Apache-2.0. https://components.espressif.com/components/espressif/qrcode. Commercial use: yes. Status: checked (licence line in its header file, 2026-12-24). It replaces ricmoo's QRCode (D-028).
 - **LovyanGFX** 1.3.2 (in use): FreeBSD (BSD-2-Clause); its licence file also carries the Adafruit header its code comes from. https://github.com/lovyan03/LovyanGFX. Commercial use: yes. Status: checked for the code (its licence file, 2026-12-24); its bundled fonts have their own licences, but we use none of them.
 - **LVGL** 9.6.1 (in use): MIT. https://github.com/lvgl/lvgl. Commercial use: yes. Status: checked (its licence file, 2026-12-24).
@@ -65,7 +66,7 @@ Each must have its licence checked before use.
 
 ## Fonts
 
-- **Manrope** (hub screen, from the package `@fontsource/manrope` 5.3.2): OFL-1.1. https://github.com/sharanda/manrope. Commercial use: yes. Status: checked (package metadata, 2026-12-24).
+- **Manrope** (hub screen and desktop app, from the package `@fontsource/manrope` 5.3.2): OFL-1.1. https://github.com/sharanda/manrope. Commercial use: yes. Status: checked (package metadata, 2026-12-24).
 
 ## Tools that make the hub's fonts and pictures (not shipped)
 

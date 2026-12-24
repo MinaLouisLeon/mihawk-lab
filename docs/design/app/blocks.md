@@ -1,16 +1,16 @@
 # Kit 1 blocks
 
-Status: **approved by the owner on 2026-12-24** (D-029 point 3), with all the recommendations at the end of this file. The names of five commands of the hub library are still open (answer 1).
+Status: **approved by the owner on 2026-12-24** (D-029 point 3), with all the recommendations at the end of this file. The names of the last five commands followed the same day (D-028 point 67).
 
 Pictures of every block: `12-blocks-picture-mode.png`, `13a-blocks-block-mode.png` and `13b-blocks-block-mode.png` (made by `draw_blocks.py`). The category colours and the small pictures on the Picture mode blocks are approved with them.
 
-The list comes from the Kit 1 skills, hardware and robots (D-018), the hub messages (`docs/protocol/app-to-hub.md`) and the commands of the hub library (D-028 points 59–66). Where those left something open, the block names the answer (Q1, Q2, …) at the end of this file.
+The list comes from the Kit 1 skills, hardware and robots (D-018), the hub messages (`docs/protocol/app-to-hub.md`) and the commands of the hub library (D-028 points 59–68). Where those left something open, the block names the answer (Q1, Q2, …) at the end of this file.
 
 How to read the tables:
 
 - **Modes:** P = Picture mode, B = Block mode.
 - **Live:** what happens when the learner presses Run. The words in `code` are the hub messages.
-- **C++:** what "Save to robot" makes. **No name yet** = the hub library has no approved command for it (Q1): Run works, "Save to robot" says which block it can't save yet.
+- **C++:** what "Save to robot" makes.
 - **In brackets** = the value a new block starts with.
 - A number over a limit changes to the limit (Q2).
 
@@ -20,7 +20,7 @@ How to read the tables:
 |---|---|---|---|---|
 | when Run is pressed | P, B | none | Runs the blocks under it. On the robot: when the program starts | the body of `setup()`; at its end `Mihawk::blocksEnded();` (D-028 point 63) |
 | when button (left) is pressed | P, B | left, OK, right | event `button`. A press while its blocks still run does nothing | `whenPressed(BUTTON_LEFT, part1);` |
-| when the robot is (shaken) | P, B | picked up, shaken, bumped | event `motion` | **No name yet** |
+| when the robot is (shaken) | P, B | picked up, shaken, bumped | event `motion`. Bumped only counts while the robot is driving | `whenPickedUp(part1);`, `whenShaken(part1);`, `whenBumped(part1);` |
 
 Holding OK keeps its own meaning: it stops everything (D-028 points 20 and 63).
 
@@ -48,8 +48,8 @@ Holding OK keeps its own meaning: it stops everything (D-028 points 20 and 63).
 | Block | Modes | Fields | Live | C++ |
 |---|---|---|---|---|
 | show face (happy) | P, B | calm, happy, laughing, sad, angry, surprised, sleepy, love, dizzy, wink | `face.show`, goes on at once | `face.show(HAPPY);` |
-| show (distance) on the screen, port (1) | P, B | distance, line, turned degrees, battery; port 1–5 for distance and line | `face.value`; the hub keeps it up to date | **No name yet** |
-| show radar, servo (1), port (1) | P, B | servo 1 or 2; port 1–5 | `face.radar`; the hub moves the servo until another face or servo block | **No name yet** |
+| show (distance) on the screen, port (1) | P, B | distance, line, turned degrees, battery; port 1–5 for distance and line | `face.value`; the hub keeps it up to date | `face.show(sonar1);`, `face.show(line1);`, `face.showTurned();`, `face.showBattery();` |
+| show radar, servo (1), port (1) | P, B | servo 1 or 2; port 1–5 | `face.radar`; the hub moves the servo until another face block, or a block for the same servo. If it is on when the blocks end, it goes on until Stop, or until OK is held (D-028 point 68) | `face.radar(servo1, sonar1);` |
 
 ## Sound
 
@@ -83,8 +83,8 @@ These blocks go inside others, only in Block mode.
 |---|---|---|---|---|
 | distance on port (1) | number, cm | port 1–5 | `watch` `distance`; 400 when nothing is near | `DistanceSensor sonar1(1);` once at the top, then `sonar1.distance()` |
 | line seen on port (1)? | yes or no | port 1–5 | `watch` `line` | `LineSensor line1(1);` once at the top, then `line1.seen()` |
-| button (left) held? | yes or no | left, OK, right | the `button` events | **No name yet** |
-| degrees turned | number, right is plus | none | `watch` `motion`, counted from Run | **No name yet** (Q8) |
+| button (left) held? | yes or no | left, OK, right | the `button` events | `held(BUTTON_LEFT)` |
+| degrees turned | number, right is plus | none | `watch` `motion`, counted from Run (Q8) | `robot.turned()` |
 
 Before Run, the app sets up each port that a block uses (`port.setup`). One port with two different sensors is marked on the blocks, and Run waits until it is corrected.
 
@@ -152,7 +152,7 @@ Robots 3, 4 and 10 were only checked on paper, not on a real robot.
 
 Approved by the owner on 2026-12-24.
 
-1. **Commands with no name yet**: when picked up, shaken or bumped; a value on the screen; the radar; a held button; degrees turned. The owner gets proposals for their names. Until then these blocks work with Run, and "Save to robot" says which block it can't save yet.
+1. **Commands with no name yet**: when picked up, shaken or bumped; a value on the screen; the radar; a held button; degrees turned. Their names were approved the same day (D-028 point 67).
 2. **Limits:** the numbers in the tables. A bigger number changes to the limit.
 3. **Speed:** one block, "set speed", only in Block mode. Picture mode always uses 50 %.
 4. **Curves in Picture mode:** one block with four pictures. The curve values (one wheel 50, the other 20) are start values, to test on a real robot.
@@ -162,7 +162,7 @@ Approved by the owner on 2026-12-24.
 8. **Degrees turned** as a value: yes, only in Block mode.
 9. **Random numbers:** yes, only in Block mode.
 10. **Phone buttons:** "when pressed" and "when let go". If nothing is under "when let go", the driving stops by itself, for safety.
-11. **When a program ends:** with only "when Run" blocks, at the end of the last one. With a button or motion start block, it goes on until Stop, or until OK is held on the hub.
+11. **When a program ends:** with only "when Run" blocks, at the end of the last one (a radar that is on goes on until Stop, D-028 point 68). With a button or motion start block, it goes on until Stop, or until OK is held on the hub.
 12. **Categories:** in Block mode Start, Move, Servo, Face, Sound, Control, Sense, Numbers, Variables. In Picture mode the first six.
 13. **Left out on purpose:** moving a servo slowly, releasing a servo, stopping a sound, the battery as a number, and own blocks.
 14. **The port in a new block:** port 1. After that, the app remembers the last port chosen for that sensor in the project.
