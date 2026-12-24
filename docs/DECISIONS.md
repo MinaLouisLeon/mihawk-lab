@@ -699,6 +699,7 @@ Consequences:
 - Lessons use real screenshots, so the UI for a kit should be stable before its lessons are written. Later UI changes can make old screenshots outdated, so automated screenshot capture is worth planning (also for future languages).
 - The software roadmap (D-014) follows the kit order.
 - Clarification (2026-12-22): only delivery is kit by kit. The tech stack is decided once, up front, for all four kits' features, because it can't be changed later. Features are then built and released kit by kit on that stack.
+- App order CHANGED (owner, 2026-12-24): the app features of all four kits are finished before the Windows installer is made. The owner chooses which features are urgent, from a list. **Not decided yet:** that order.
 
 ## D-025: Repository structure (stage 0)
 Status: LOCKED (2026-12-22).
