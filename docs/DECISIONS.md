@@ -796,7 +796,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–28)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–29)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -834,3 +834,4 @@ Live mode (owner approved points 17–26, 2026-12-24):
 Faces and sensor screens:
 
 28. Face style (owner, 2026-12-24): eyes and a mouth, version B in `docs/design/faces/1-style.png`. Rejected: eyes only, because some feelings are harder to tell apart.
+29. The faces (owner, 2026-12-24): ten, approved as drawn in `docs/design/faces/2-faces.png`. Their names in messages: `calm`, `happy`, `laughing`, `sad`, `angry`, `surprised`, `sleepy`, `love`, `dizzy` and `wink`. They move a little: the eyes blink now and then, and the "z" floats on `sleepy`.

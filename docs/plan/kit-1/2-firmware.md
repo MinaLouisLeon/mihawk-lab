@@ -107,8 +107,8 @@ Switching back to live mode needs no re-flashing.
 ## 8. Hub features for Kit 1
 
 - [ ] Built-in round screen faces and reactions, and showing sensor readings and the battery level on the screen (D-018).
-  - The faces have eyes and a mouth (D-028). Drawings: `docs/design/faces/`.
-  - **Not decided yet:** the list of faces, and the look of the radar and the sensor screens. Drawn, waiting for the owner.
+  - Ten faces with eyes and a mouth, moving a little (D-028). Drawings: `docs/design/faces/`.
+  - **Not decided yet:** the look of the radar and the sensor screens. Drawn, waiting for the owner.
 - [ ] The radar view on the screen, for robot 6 (D-018).
 - [ ] Re-initialise the screen when the face module is plugged back in, using the detect wire and the screen's software reset command (D-022).
 - [ ] Send nothing to the screen, and keep its signal pins quiet, until the detect wire shows a face is plugged in. Stop again when it is removed (D-022).

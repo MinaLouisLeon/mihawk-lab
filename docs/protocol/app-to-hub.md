@@ -51,7 +51,7 @@ Each message is one short line of JSON text, so it is easy to read and test.
 | `motor.setDistance` | `cm` measured by the learner; the hub remembers it |
 | `servo.move` | `servo` 1 or 2, `angle` 0–180, `ms` (optional, for a slow move) |
 | `servo.off` | `servo` |
-| `face.show` | `face`, for example `happy` |
+| `face.show` | `face`: `calm`, `happy`, `laughing`, `sad`, `angry`, `surprised`, `sleepy`, `love`, `dizzy` or `wink` |
 | `face.value` | `source`: `distance`, `line`, `motion` or `battery`; `port` when needed |
 | `face.radar` | `servo`, `port`; the hub sweeps and draws the radar itself |
 | `sound.note` | `note` (for example `C4`, `F#5` or `Bb3`; `-` is silence), `ms` |
