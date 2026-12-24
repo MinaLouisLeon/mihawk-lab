@@ -847,7 +847,7 @@ Bluetooth:
 
 Points 32–39 approved by the owner (2026-12-24). The numbers are start values.
 
-32. Choosing the hub: the app lists the hubs nearby by name, for example "Mihawk-4F2A", with the strongest signal first. "Connect?" appears on the chosen hub.
+32. Choosing the hub: the app lists the hubs nearby by name, for example "Mihawk-4F2A". Hubs this computer already knows come first, then the others, sorted by name. "Connect?" appears on the chosen hub. Changed the same day (owner): it was "strongest signal first", but Electron gives only the hubs' names, not their signal strength. Rejected: another Bluetooth library in the app that can read the signal (more work, and tests on Windows, macOS and Linux).
 33. Recognising a computer: after OK, the hub gives the app a secret key, and the app shows it next time. The computer's own Bluetooth pairing is not used. The messages aren't encrypted; they hold robot actions and the computer's name, no other personal data.
 34. Holding OK on the hub disconnects, and the hub also forgets that computer. It must ask "Connect?" again.
 35. The hub remembers the last 8 computers. A ninth replaces the oldest.
