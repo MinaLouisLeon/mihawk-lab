@@ -80,6 +80,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - The project's hidden ID finds its slot. A new project gets the lowest free number, up to 99.
   - After saving, tell the learner to press OK on the hub. The app never starts a saved program by itself.
   - When the hub is off, ask to switch it on. When the card can't be read, offer to format it, after a warning that everything on it is erased. After formatting, put the default `/system` files back.
+- [ ] Settings: a "New Wi-Fi password" button, over USB only (D-028 point 54).
 - [ ] Project file: one `.mihawk` file per project (a zip). It holds:
   - `project.json` (name, hidden ID, kit, mode, board, format version);
   - blocks (Blockly JSON) and/or C++ code;
@@ -94,6 +95,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] Our own drag-and-drop builder, in React with dnd-kit (MIT), on a phone-shaped canvas.
 - [ ] Our own widgets, with Blockly for page logic.
 - [ ] Kit 1 scope: simple drag-and-drop remote-control buttons (D-013), for robot 9, the phone remote car.
+- [ ] The pages say "Someone else is driving" when another phone or app is connected, and try again (D-028 point 52).
 - [ ] Export: clean HTML, CSS and JS, plus a tiny runtime script that connects widgets to the hub over WebSockets.
 - [ ] Pages are compressed and stored on the hub's microSD card.
 

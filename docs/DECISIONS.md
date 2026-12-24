@@ -866,3 +866,14 @@ Saving programs to the card. Points 40–47 approved by the owner (2026-12-24):
 45. Cable pulled or power lost: the old program still works. The hub cleans up the unfinished copy at the next start.
 46. Saving needs the hub switched on, because the card isn't used on USB power alone. It is allowed during the low-battery warning and refused at the stop level.
 47. A card the hub can't read: the hub shows "Can't read card" (it was "Insert card"). The app offers to format it, after a warning that everything on it is erased.
+
+Wi-Fi in the Launcher. Points 48–55 approved by the owner (2026-12-24):
+
+48. Wi-Fi turns on when the child opens "Phone". It turns off when a program starts, or after 10 minutes (start value) with nobody joined. This saves battery and avoids a full class of networks.
+49. Bluetooth is off while Wi-Fi is on, because the hub may not have enough memory for both. It comes back when Wi-Fi turns off.
+50. After a phone has joined, the hub shows a second QR code, which opens the page. Rejected: a page that pops up by itself, because it behaves differently on each phone and can close by itself.
+51. The hub has a small built-in page that lists the programs with their own web page. If only one has a page, it opens directly.
+52. Up to 4 phones can join. The first one drives; the others see "Someone else is driving" until it leaves.
+53. The phone's "No internet" message is accepted, because the hub has no internet. The lesson tells the child to tap "Stay connected". To test on real Android phones and iPhones.
+54. The app has a "New Wi-Fi password" button. It works only over USB.
+55. Wi-Fi inside programs on the card comes later, with the program library. Until then Wi-Fi works only in the Launcher.

@@ -31,6 +31,9 @@ static const struct {
   {"left", "left"},
   {"cantReadCard", "Can't read card"},
   {"dontUnplug", "Don't unplug"},
+  {"openPage", "Open page"},
+  {"choosePage", "Choose a page"},
+  {"noPages", "No pages yet"},
 };
 static char *translated[TEXT_COUNT];
 

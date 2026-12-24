@@ -65,7 +65,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - Written (2026-12-24): choosing, starting and leaving programs, and all the approved screens (`firmware/hub/`, `firmware/libraries/MihawkScreens/`). 16 tests run the real screens on the computer (`pnpm firmware:test`); pictures: `docs/design/launcher/real-1.png` and `real-2.png`.
   - A program never stays the "good" firmware, so the ESP32's own start-up code returns to the Launcher after a crash, a switch-off or OK held for 1.5 s (start value). Compiled only, not run on a hub.
   - The "Updating" ring stays still: during a Nano update the Nano listens on the screen's wires, so nothing may be drawn.
-  - Left: the Wi-Fi network behind the QR code, and tests on a real hub: crash and return (`firmware/tests/slot-program/`), copying time, screen and card on the same wires.
+  - Left: tests on a real hub: crash and return (`firmware/tests/slot-program/`), copying time, screen and card on the same wires.
   - Program icons: ten, one for each Kit 1 robot, in the hub (2026-12-24) (D-028). Drawings: `firmware/art/programs/`.
   - A broken program file shows "Send it again" (written and tested on the computer, 2026-12-24) (D-028).
   - A name longer than about 15 letters slides slowly to its end and back (written and tested on the computer, 2026-12-24) (D-028). The hub's font has English and Western European letters only.
@@ -74,7 +74,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 - [ ] Safe saving: write a new copy, then replace the old one. Warn before a low-battery shutdown.
 - [ ] Saving programs from the app, and the file messages (D-028 points 40–47).
   - Written (2026-12-24): `Files`, `FileJobs` and `Unpack` in `firmware/libraries/MihawkRobot/`, and `firmware/hub/card_files.cpp` and `card.cpp`. Packed programs, slots, the file tree, formatting, safe saving and clean-up after a power loss, and the new screens (`docs/design/launcher/real-saving.png`). Tested on the computer with a folder in place of the card (`firmware/tests/card.test.mjs`), also with the power going at every step of a save.
-  - Left: tests on a real hub: sending time at 921,600 baud, formatting, a card that can't be read, pulling the cable and the power, and enough memory to unpack (43 KB) with Bluetooth on. The messages `settings.get`, `settings.set` and `wifi.info` aren't built yet.
+  - Left: tests on a real hub: sending time at 921,600 baud, formatting, a card that can't be read, pulling the cable and the power, and enough memory to unpack (43 KB) with Bluetooth on. The messages `settings.get` and `settings.set` aren't built yet.
 
 ## 5. System services (D-014 stack 6)
 
@@ -99,14 +99,18 @@ Switching back to live mode needs no re-flashing.
 - [ ] The hub stops the motors if the link drops.
 - [ ] How live mode behaves: D-028 points 17–27 (2026-12-24).
   - Written (2026-12-24), over USB and Bluetooth: connecting, driving, turning, servos, sounds, ports, pins, faces, the radar, sensor values, motion events, losing contact, and holding OK to disconnect (`firmware/libraries/MihawkRobot/`, `firmware/hub/live_mode.cpp`). 33 tests run the real message code with a pretend robot on the computer (`pnpm firmware:test`).
-  - Left: sending files, Wi-Fi, and everything on a real hub: motor directions, turning, bump, pick-up and shake limits, and USB speeds.
+  - Left: everything on a real hub: motor directions, turning, bump, pick-up and shake limits, and USB speeds.
 - [ ] The line sensor uses signal 1 (A) of its port (D-028). Written; left: test with a real sensor.
 
 ## 7. Wi-Fi and identity (D-013, D-021)
 
 - [ ] Every hub has a unique Wi-Fi name and password from the factory (for example "Mihawk-4F2A"). The hub creates them at its first start and keeps them in its own memory, not on the card (D-028).
 - [ ] The name and password are shown on the hub screen, with a QR code to connect. The QR code uses the library inside the ESP32 tools (Apache-2.0) (D-028).
-  - Name, password and QR screen written (2026-12-24): `firmware/hub/identity.cpp`. Left: the Wi-Fi network itself.
+  - Name, password and QR screen written (2026-12-24): `firmware/hub/identity.cpp`. Wi-Fi may be switched off and on again, and the password changed from the app over USB (D-028 point 54).
+- [ ] The Wi-Fi network in the Launcher (D-028 points 48–55).
+  - Written (2026-12-24): the network, the web server, the second QR code, the hub's own page and `/ws` for the messages (`firmware/hub/hub_wifi.cpp`, `hub_page.h`). Pictures: `docs/design/launcher/real-wifi.png`. Who drives, the page addresses, the list and the screens are tested on the computer; the network and the web server are only compiled.
+  - Left: tests on a real hub with `firmware/tests/test-page/`: Android phones and iPhones, "No internet", 4 phones at once, enough memory, and Bluetooth coming back after Wi-Fi.
+  - Left: Wi-Fi inside programs on the card, with the program library (point 55).
 - [ ] Setup must be very simple for young kids.
 - [ ] The hub serves the web creator pages (D-013). Pages are compressed and stored on the microSD card (D-014 stack 8).
 

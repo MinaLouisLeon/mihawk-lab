@@ -49,6 +49,13 @@ function keepWork(work, sketchFolder) {
   if (!count) return;
   options.additionalFiles = Array(count).fill(one).join(",");
   writeFileSync(file, JSON.stringify(options, null, 2));
+  // It copies the sketch into the work folder, and would also compile the copies of files that are gone.
+  const copies = join(work, "sketch");
+  const now = new Set(readdirSync(sketchFolder));
+  for (const f of existsSync(copies) ? readdirSync(copies) : []) {
+    const source = f.replace(/(\.libsdetect)?\.(d|o)$/, "");
+    if (/\.(c|cpp|S|h|hh|hpp)$/.test(source) && !source.endsWith(".ino.cpp") && !now.has(source)) rmSync(join(copies, f));
+  }
 }
 
 async function build({ name, sketch, fqbn }) {

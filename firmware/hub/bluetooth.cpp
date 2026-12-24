@@ -50,8 +50,8 @@ void bluetoothBegin(const char *name) {
   static Links links;
   static Incoming incoming;
   static Outgoing outgoing;
-  in = xStreamBufferCreate(WAITING, 1);
-  out = xStreamBufferCreate(WAITING, 1);
+  if (!in) in = xStreamBufferCreate(WAITING, 1);
+  if (!out) out = xStreamBufferCreate(WAITING, 1);
   if (!in || !out || !NimBLEDevice::init(name)) {
     Serial.println("Bluetooth didn't start");
     return;
@@ -71,6 +71,21 @@ void bluetoothBegin(const char *name) {
   server->start();
   on = true;
   Serial.printf("Bluetooth is on, %u bytes of memory free\n", static_cast<unsigned>(ESP.getFreeHeap()));
+}
+
+void bluetoothEnd() {
+  if (!on) return;
+  on = false;
+  if (bluetoothLinked()) {
+    server->disconnect(current);
+    delay(50);
+  }
+  NimBLEDevice::deinit(true);
+  server = nullptr;
+  current = BLE_HS_CONN_HANDLE_NONE;
+  listening = false;
+  xStreamBufferReset(in);
+  xStreamBufferReset(out);
 }
 
 bool bluetoothOn() { return on; }

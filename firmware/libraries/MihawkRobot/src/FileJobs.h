@@ -42,6 +42,8 @@ class FileJobs {
   volatile uint32_t epoch = 0;
 };
 
+bool goodPath(const char *path);  // a whole path that is safe to use on the card
+
 // Text made safe for inside JSON quotes; what doesn't fit is left out.
 struct Written {
   explicit Written(const char *words);

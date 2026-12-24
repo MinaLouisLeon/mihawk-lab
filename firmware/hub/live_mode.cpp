@@ -11,12 +11,14 @@
 #include "bluetooth.h"
 #include "card_files.h"
 #include "identity.h"
+#include "hub_wifi.h"
 
 using namespace Mihawk;
 using namespace MihawkPort;
 using namespace MihawkRobot;
 
 static const uint32_t EVERY_MS = 10;
+static volatile bool passwordChanged = false;
 static const uint32_t HOLD_OK_MS = 1500;  // as long as for leaving a program
 
 class HubBody : public Body {
@@ -27,7 +29,13 @@ class HubBody : public Body {
   void tone(int hz) override { buzzerTone(hz); }
   void send(Link link, const char *text, size_t length) override {
     if (link == Link::USB) Serial.write(text, length);
-    else bluetoothSend(text, length);
+    else if (link == Link::BLUETOOTH) bluetoothSend(text, length);
+    else wifiSend(static_cast<int>(link) - static_cast<int>(Link::WIFI), text + 1, length - 2);  // no start byte and new line
+  }
+  const char *newWifiPassword() override {
+    const char *password = ::newWifiPassword();
+    if (password) passwordChanged = true;
+    return password;
   }
   void hangUp() override { bluetoothHangUp(); }
   void random(uint8_t *bytes, size_t count) override { esp_fill_random(bytes, count); }  // real chance: the radio is on
@@ -84,8 +92,27 @@ struct Turn {
 
 static bool hubIsOn;  // Bluetooth is off while the hub is switched off
 
+static void wifi(uint32_t now) {
+  static bool was = false;
+  if (was && !wifiOn())
+    for (int i = 0; i < WIFI_LINKS; i++) live.wifiDown(wifiLink(i), now);
+  was = wifiOn();
+  int who;
+  const char *text;
+  size_t length;
+  for (WifiNews news; (news = wifiRead(who, text, length)) != WifiNews::NOTHING;) {
+    if (news == WifiNews::GONE) live.wifiDown(wifiLink(who), now);
+    else live.receiveAll(wifiLink(who), text, length, now);
+  }
+}
+
 static void bluetooth(uint32_t now) {
   static bool linked = false;
+  if (!bluetoothOn()) {
+    if (linked) live.bluetoothDown(now);
+    linked = false;
+    return;
+  }
   static uint16_t ended = 0;
   const uint16_t count = bluetoothEnded();
   if (linked && count != ended) {
@@ -115,7 +142,8 @@ static void robot(void *) {
       if (motionRead(r)) live.motionReading(r.x, r.y, r.z, r.turn, now);
       else live.motionFailed();
       while (Serial.available()) live.receive(Link::USB, static_cast<char>(Serial.read()), now);
-      if (bluetoothOn()) bluetooth(now);
+      bluetooth(now);
+      wifi(now);
       live.loop(now);
     }
     if (xTaskDelayUntil(&wake, pdMS_TO_TICKS(EVERY_MS)) == pdFALSE) {  // it took too long: let the others work
@@ -146,7 +174,33 @@ void liveBegin() {
   }
   live.info.name = identity().name.c_str();
   live.info.firmware = version();
+  live.info.password = identity().password;
   xTaskCreatePinnedToCore(robot, "robot", 6144, nullptr, 3, nullptr, 1);
+}
+
+static bool bluetoothTried = false;  // once is enough, if it doesn't work
+
+bool liveNewPassword() {
+  const bool was = passwordChanged;
+  passwordChanged = false;
+  return was;
+}
+
+void liveWifi(bool on) {
+  if (on) {
+    {
+      Turn turn;  // the robot's task doesn't use Bluetooth now
+      bluetoothEnd();
+    }
+    if (wifiBegin(identity().name.c_str(), identity().password)) return;
+  } else {
+    wifiEnd();
+  }
+  {
+    Turn turn;
+    wifiForget();
+  }
+  bluetoothTried = false;  // liveLoop() turns Bluetooth on again
 }
 
 void liveLoop(bool hubOn, bool card, const BatteryGauge &battery, uint16_t cell1, uint16_t cell2) {
@@ -155,10 +209,9 @@ void liveLoop(bool hubOn, bool card, const BatteryGauge &battery, uint16_t cell1
   static char nano[12] = "";
   static bool pressedHere = false;  // the OK that answers "Connect?" doesn't disconnect again
   const Button now = buttonHeld();
-  if (hubOn && !bluetoothOn()) {
-    static bool tried = false;
-    if (!tried) bluetoothBegin(identity().name.c_str());
-    tried = true;
+  if (hubOn && !bluetoothOn() && !wifiOn() && !bluetoothTried) {
+    bluetoothTried = true;
+    bluetoothBegin(identity().name.c_str());
   }
   Turn turn;
   hubIsOn = hubOn;
@@ -167,6 +220,7 @@ void liveLoop(bool hubOn, bool card, const BatteryGauge &battery, uint16_t cell1
   else nano[0] = 0;
   live.info.nano = nano;
   live.info.card = card;
+  live.info.wifiOn = wifiOn();
   live.setPower({hubOn, battery.state() != BATTERY_OK, battery.state() == BATTERY_EMPTY, cell1, cell2, battery.percent()}, millis());
   if (now != before) {
     if (before != NO_BUTTON) live.button(NAMES[before], false);

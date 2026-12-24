@@ -7,6 +7,8 @@
 #include <stdint.h>
 
 void usbBegin();
+bool liveNewPassword();  // told once: the app made a new Wi-Fi password
+void liveWifi(bool on);  // turns Wi-Fi on or off, and Bluetooth the other way round
 void liveBegin();  // after identity() and nanoBegin()
 // Call from loop(), after buttonPressed(). `cell1` and `cell2` in mV, 0 = not measured yet.
 void liveLoop(bool hubOn, bool card, const Mihawk::BatteryGauge &battery, uint16_t cell1, uint16_t cell2);

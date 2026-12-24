@@ -46,6 +46,8 @@ struct Robot : Body {
     if (f != hz) printf("tone %d\n", f);
     hz = f;
   }
+  bool radio = true;
+  const char *newWifiPassword() override { return radio ? "newpass2" : nullptr; }
   void hangUp() override { printf("hang up\n"); }
   void random(uint8_t *bytes, size_t count) override {
     static uint8_t next = 0;
@@ -59,7 +61,8 @@ struct Robot : Body {
   }
   void send(Link link, const char *text, size_t length) override {
     if (*text != 0x1E || text[length - 1] != '\n') printf("wrong frame\n");
-    printf("%s %.*s", link == Link::USB ? "<" : "<<", static_cast<int>(length) - 1, text + 1);
+    if (link >= Link::WIFI) printf("%d", static_cast<int>(link) - static_cast<int>(Link::WIFI));
+    printf("%s %.*s", link == Link::USB || link >= Link::WIFI ? "<" : "<<", static_cast<int>(length) - 1, text + 1);
   }
   void usbSpeed(uint32_t baud) override { printf("usb %u\n", baud); }
   void saveCmPerSecond(float v) override { printf("save %.1f\n", v); }
@@ -196,7 +199,7 @@ static void run(uint32_t ms) {
 }
 
 int main() {
-  live.info = {"Mihawk-4F2A", "0.0.0", "0.1.0", true};
+  live.info = {"Mihawk-4F2A", "0.0.0", "0.1.0", true, "k7m4x2q9", false};
   live.setPower(power, now);
   run(1000);  // long enough to measure the drift
   static char raw[8192];
@@ -260,6 +263,15 @@ int main() {
       card.out.close();
       card.changesLeft = -1;
       files.recover();
+    } else if (what == "phone") {  // number, message
+      live.receiveAll(wifiLink(rest[0] - '0'), rest + 2, strlen(rest + 2), now);
+    } else if (what == "phoneDown") live.wifiDown(wifiLink(static_cast<int>(v)), now);
+    else if (what == "radio") robot.radio = v;
+    else if (what == "pages") printf("%s\n", files.pages(static_cast<uint32_t>(v)));
+    else if (what == "page") {
+      char path[FileJob::PATH];
+      const bool good = pageFile(rest, path, sizeof(path));
+      printf("%s|%s\n", good ? path : "-", good ? pageType(path) : "-");
     } else if (what == "recoverNow") files.recover();
     else if (what == "cancelSave") files.cancel(true);
     else if (what == "programStarts") live.programStarts(rest, now);

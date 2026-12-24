@@ -29,6 +29,9 @@ enum Text {
   TEXT_LEFT,
   TEXT_CANT_READ_CARD,
   TEXT_DONT_UNPLUG,
+  TEXT_OPEN_PAGE,
+  TEXT_CHOOSE_PAGE,  // these two are on the phone
+  TEXT_NO_PAGES,
   TEXT_COUNT
 };
 

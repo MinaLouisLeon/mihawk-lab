@@ -43,11 +43,16 @@ void Live::receive(Link link, char c, uint32_t ms) {
     return;
   }
   line[length] = 0;
+  const int all = length;
+  length = -1;
+  receiveAll(link, line, all, ms);
+}
+
+void Live::receiveAll(Link link, const char *line, size_t length, uint32_t ms) {
   static jsmntok_t tokens[TOKENS];
   jsmn_parser parser;
   jsmn_init(&parser);
   const int count = jsmn_parse(&parser, line, length, tokens, TOKENS);
-  length = -1;
   from = link;
   if (count < 1 || tokens[0].type != JSMN_OBJECT) {
     reply("{\"ok\":false,\"error\":\"bad-value\"}");
@@ -277,6 +282,12 @@ void Live::answer(bool yes, uint32_t ms) {
   say("{\"event\":\"pair\",\"accepted\":true,\"key\":\"%s\"}", hex);
 }
 
+void Live::wifiDown(Link link, uint32_t ms) {
+  if (!open || owner != link) return;
+  open = false;
+  close(End::LOST, ms);
+}
+
 void Live::bluetoothUp(uint32_t ms) {
   linked = true;
   greeted = false;
@@ -308,7 +319,7 @@ const char *Live::handle(const Message &m, uint32_t ms) {
     m.words(m.find("app"), name, sizeof(name));
     m.words(m.find("key"), key, sizeof(key));
     const bool fits = atoi(protocol) == 1;
-    const bool known = from == Link::USB || useKey(key);
+    const bool known = from != Link::BLUETOOTH || useKey(key);  // Wi-Fi: its password was enough
     if (from == Link::BLUETOOTH) {
       greeted = fits;
       asking = false;
@@ -364,6 +375,18 @@ const char *Live::handle(const Message &m, uint32_t ms) {
     if (!canAct(error)) return error;
     error = jobs.add(job, m, id);
     return error ? error : "";  // the answer comes when it is done
+  }
+  if (is("wifi.info") || is("wifi.newPassword")) {
+    if (from != Link::USB) return "wrong-mode";
+    if (is("wifi.info")) {
+      reply("{\"id\":%d,\"ok\":true,\"name\":\"%s\",\"password\":\"%s\",\"on\":%s}", id, info.name, info.password, info.wifiOn ? "true" : "false");
+      return "";
+    }
+    if (!power.hubOn) return "hub-off";
+    const char *password = body.newWifiPassword();
+    if (!password) return "failed";
+    reply("{\"id\":%d,\"ok\":true,\"password\":\"%s\"}", id, password);
+    return "";
   }
   if (is("stop")) return stopAll(End::STOPPED, true, ms), nullptr;
   if (is("end")) return stopAll(End::STOPPED, false, ms), nullptr;

@@ -20,7 +20,9 @@ struct Power {
 };
 
 // The ways an app can reach the hub.
-enum class Link : uint8_t { USB, BLUETOOTH };
+enum class Link : uint8_t { USB, BLUETOOTH, WIFI };  // WIFI, WIFI + 1, ...: each phone or computer
+static const int WIFI_LINKS = 4;
+inline Link wifiLink(int i) { return static_cast<Link>(static_cast<int>(Link::WIFI) + i); }
 
 // The real parts. The hub's version is HubRobot.cpp; the tests have a pretend robot.
 class Body {
@@ -34,6 +36,7 @@ class Body {
   virtual void hangUp() = 0;  // ends the link, after what was sent has arrived
   virtual void random(uint8_t *bytes, size_t count) = 0;
   virtual void saveKeys(const uint8_t *keys, int count) = 0;
+  virtual const char *newWifiPassword() = 0;  // nullptr: not possible now
   // The Nano. False: it didn't work.
   virtual bool servo(uint8_t servo, uint16_t us, uint16_t ms) = 0;
   virtual bool servoOff(uint8_t servo) = 0;
@@ -50,16 +53,20 @@ class Body {
 struct HubInfo {
   const char *name, *firmware, *nano;
   bool card;
+  const char *password;  // Wi-Fi
+  bool wifiOn;
 };
 
 class Live {
  public:
   explicit Live(Body &body) : body(body) {}
-  HubInfo info = {"", "", "", false};
+  HubInfo info = {"", "", "", false, "", false};
 
   static const int KEY = 16, KEYS = 8;  // bytes in a key; computers the hub remembers (D-028 point 35)
 
   void receive(Link link, char c, uint32_t ms);  // each byte
+  void receiveAll(Link link, const char *text, size_t length, uint32_t ms);  // Wi-Fi: a whole message; text[length] is 0
+  void wifiDown(Link link, uint32_t ms);                                      // that phone is gone
   void bluetoothUp(uint32_t ms);                 // a computer has made the Bluetooth link
   void bluetoothDown(uint32_t ms);               // and it is gone
   void loadKeys(const uint8_t *stored, int count);

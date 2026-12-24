@@ -3,6 +3,7 @@
 #include <Preferences.h>
 #include <SD.h>
 #include <esp_ota_ops.h>
+#include <vector>
 
 using namespace Mihawk;
 
@@ -47,12 +48,12 @@ static bool copy(File &file, const esp_partition_t *space, void (*progress)(int)
   esp_ota_handle_t writer;
   // Clears the flash piece by piece while writing, so the ring moves from the start.
   if (esp_ota_begin(space, OTA_WITH_SEQUENTIAL_WRITES, &writer) != ESP_OK) return false;
-  static uint8_t piece[4096];
+  std::vector<uint8_t> piece(4096);
   size_t done = 0;
   int shown = -1;
   while (done < size) {
-    const size_t n = file.read(piece, min(sizeof(piece), size - done));
-    if (n == 0 || n > sizeof(piece) || esp_ota_write(writer, piece, n) != ESP_OK) {
+    const size_t n = file.read(piece.data(), min(piece.size(), size - done));
+    if (n == 0 || n > piece.size() || esp_ota_write(writer, piece.data(), n) != ESP_OK) {
       esp_ota_abort(writer);
       return false;
     }

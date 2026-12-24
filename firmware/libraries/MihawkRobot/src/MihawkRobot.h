@@ -3,4 +3,5 @@
 #include "Files.h"
 #include "Live.h"
 #include "Motion.h"
+#include "Pages.h"
 #include "Sound.h"

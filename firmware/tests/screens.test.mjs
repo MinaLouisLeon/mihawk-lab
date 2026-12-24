@@ -17,6 +17,7 @@ const NOTHING = 0;
 const START = 1;
 const ALLOW = 2;
 const REFUSE = 3;
+const WIFI_ON = 4;
 
 let exe;
 before(() => {
@@ -113,11 +114,59 @@ test("left and right choose; the ends stop; the last item opens the QR code", as
   for (const at of [1, 2, 3, 4, 4]) assert.equal((await h.press(RIGHT)).selected, at);
   const phone = await h.look("choose-phone");
   await h.send("qr", ...testCode());
-  assert.equal((await h.press(OK)).todo, NOTHING);
+  assert.equal((await h.press(OK)).todo, WIFI_ON);
   const code = await h.look("phone");
   assert.ok(!same(phone, code));
   await h.press(OK);
-  assert.ok(same(phone, await h.look("choose-phone")), "a button closes the QR code");
+  assert.ok(same(phone, await h.look("choose-phone")), "OK closes the QR code");
+  assert.equal((await h.press(OK)).todo, NOTHING, "Wi-Fi is still on");
+});
+
+/** The phone's QR code is on the screen. */
+async function phoneOpen() {
+  const h = hub();
+  await h.send("changed", 0);
+  await h.send("qr", ...testCode());
+  await h.run(50);
+  assert.equal((await h.press(OK)).todo, WIFI_ON);
+  return h;
+}
+
+test("after a phone has joined, the second code opens the page; left and right change between them", async () => {
+  const h = await phoneOpen();
+  const join = await h.look("phone");
+  await h.send("joined", 1);
+  await h.run(50);
+  const page = await h.look("phone-page");
+  assert.ok(!same(join, page));
+  await h.press(LEFT);
+  assert.ok(same(join, await h.look("phone")), "left: how a second phone joins");
+  await h.press(RIGHT);
+  assert.ok(same(page, await h.look("phone-page")));
+  await h.press(LEFT);
+  await h.send("joined", 2);
+  await h.run(50);
+  assert.ok(same(page, await h.look("phone-page")), "a second phone has joined");
+  await h.send("joined", 0);
+  await h.run(50);
+  assert.ok(same(join, await h.look("phone")), "everyone left");
+});
+
+test("Wi-Fi goes off after 10 minutes with nobody joined, and the code goes away", async () => {
+  const h = await phoneOpen();
+  const join = await h.look("phone");
+  await h.send("joined", 1);
+  await h.run(700_000);
+  assert.ok(!same(join, await h.look("phone-page")));
+  await h.send("joined", 0);
+  await h.run(590_000);
+  assert.ok(same(join, await h.look("phone")), "still on");
+  await h.run(11_000);
+  assert.ok(!same(join, await h.look("choose-wifi-off")));
+  assert.equal((await h.press(OK)).todo, WIFI_ON, "and on again");
+  await h.send("wifi", 0);
+  await h.run(50);
+  assert.ok(!same(join, await h.look("choose-wifi-off")), "Wi-Fi didn't start: no code that doesn't work");
 });
 
 test("sliding ends exactly where a fresh screen would be", async () => {

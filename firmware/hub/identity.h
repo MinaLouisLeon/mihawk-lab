@@ -5,7 +5,8 @@
 
 struct Identity {
   String name;      // for example "Mihawk-4F2A"
-  String password;
+  char password[9];
 };
 const Identity &identity();  // the first call must come before anything uses the analog pins
-void showPhoneScreen();      // the name, the password and the QR code
+void showPhoneScreen(bool page);  // the QR code to join the network, or the one that opens the page
+const char *newWifiPassword();    // nullptr: not now. Only with a radio on, because that makes the numbers random

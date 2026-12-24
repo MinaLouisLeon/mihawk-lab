@@ -1,6 +1,6 @@
 # Hub messages: app to hub
 
-Status: approved by the owner (2026-12-24) (D-028 point 6), updated the same day with the live-mode decisions (D-028 points 17–27) and the saving decisions (points 40–47). Protocol version: 1.0.
+Status: approved by the owner (2026-12-24) (D-028 point 6), updated the same day with the live-mode decisions (D-028 points 17–27) the saving decisions (points 40–47) and the Wi-Fi decisions (points 48–55). Protocol version: 1.0.
 
 The desktop app and the web creator pages send these messages to the hub. They are the same over USB, Bluetooth and Wi-Fi. The virtual hub in the simulator understands them too (D-014 stack 6). Values marked *(start value)* are first settings to tune on the sample boards.
 
@@ -19,7 +19,7 @@ Each message is one short line of JSON text, so it is easy to read and test.
 - A new action for a part that is still busy replaces the old one. The parts are: the motors, each servo, and the sound.
 - **USB:** each message starts with the byte `0x1E` and ends with a new line, because a learner's `Serial.print` text uses the same cable. The app shows everything else in the Serial Monitor. Speed: 115,200 baud; the app switches to 921,600 only for sending files (`usb.speed`).
 - **Bluetooth:** the same as USB, cut into pieces that fit in Bluetooth packets. Service `8ef59903-217a-45af-9cf4-28a9995b1e8e`; the app writes to `8ef59904-…` and listens to `8ef59905-…` (the rest of the number is the same). No Bluetooth pairing.
-- **Wi-Fi:** WebSocket at `/ws`, one message per frame.
+- **Wi-Fi:** WebSocket at `ws://192.168.4.1/ws`, one message per text frame, without the start byte. Up to 4 at the same time.
 - Longest message: 2,048 bytes *(start value)*.
 
 ## Connecting
@@ -97,7 +97,8 @@ Files and slots work over USB or Wi-Fi, not Bluetooth (D-014). They work only wh
 | `card.info` | none. The answer carries `sizeKB` and `freeKB` |
 | `card.format` | `confirm: true` |
 | `settings.get`, `settings.set` | `language` |
-| `wifi.info` | none. Name and password, answered over USB only |
+| `wifi.info` | none. The answer carries `name`, `password` and `on`. Over USB only |
+| `wifi.newPassword` | none. Makes a new password and answers with `password`. Phones that have joined are let go. Over USB only, with the hub switched on |
 
 `/system` is protected: writing, renaming or deleting there gives the error `protected` (D-014). One exception: after formatting or on a new card, the app itself puts the default `/system` files back, with `"restore":true` in `file.write` and `file.finish`. The file tree never offers this to the learner.
 
@@ -111,6 +112,12 @@ Saving a program (D-028 points 40–47):
 - One file at a time. A new `file.write` with `from` 0 drops an unfinished one. Lost contact, `bye` or holding OK on the hub also drops it; after holding OK, the next piece gets `cancelled`.
 - If the hub has no memory left to unpack, the first piece gets `failed`, and the app sends the file unpacked.
 - Paths have up to 120 bytes. Names can't contain `\ : * ? " < > |`, or end with a dot or a space.
+
+Web pages (D-028 points 48–52), while Wi-Fi is on:
+
+- `http://192.168.4.1/` is the hub's own page. It lists the programs that have `web/index.html`, or opens the only one.
+- `/p/<slot folder>/…` gives the files in that slot's `web/` folder. If the card has the same file with `.gz` at the end, the hub sends that one, packed.
+- A page says `hello` like the app. The error `busy` means that someone else is driving: the page says so and tries again every 2 seconds.
 
 Hub updates and "Restore hub" (D-028) don't use these messages. The app writes them over USB with esptool, so they work even when the hub firmware is broken.
 

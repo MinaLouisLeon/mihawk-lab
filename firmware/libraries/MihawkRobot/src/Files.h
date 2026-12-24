@@ -41,6 +41,7 @@ class Files {
  public:
   explicit Files(Disk &disk) : disk(disk) {}
   const char *run(const FileJob &job);  // the answer, as JSON; valid until the next call
+  const char *pages(uint32_t from);     // like slot.list, but only the programs with a web page
   void cancel(bool byLearner = false);  // drops an unfinished file; the old one stays
   void recover();                       // when a card was put in, before it is read
 
@@ -64,7 +65,7 @@ class Files {
   const char *doIt(const FileJob &j);
   const char *write(const FileJob &j);
   const char *finish(const FileJob &j);
-  const char *listSlots(uint32_t from);
+  const char *listSlots(uint32_t from, bool onlyPages = false);
   const char *listFiles(const FileJob &j);
   const char *read(const FileJob &j);
   bool findSlot(int slot);

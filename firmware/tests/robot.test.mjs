@@ -575,3 +575,52 @@ test("pick-up, shake and bump", async () => {
   await r.app("motor.run", { left: 50, right: 50 });
   assert.deepEqual(kinds(await r.cmd("feel -1.5 0 1 1.5 3")), ["bump"]);
 });
+
+const fromPhone = async (r, n, what, values = {}) => {
+  const sign = `${n}< `;
+  return (await r.cmd(`phone ${n} ${JSON.stringify({ do: what, id: 1, ...values })}`)).filter((l) => l.startsWith(sign)).map((l) => JSON.parse(l.slice(sign.length)))[0];
+};
+
+test("Wi-Fi: the first phone drives, the second gets busy until the first one leaves", async () => {
+  const r = pretendRobot();
+  const hello = { app: "Phone", protocol: "1.0" };
+  assert.equal((await fromPhone(r, 0, "motor.run", { left: 50, right: 50 })).error, "not-paired");
+  const h = await fromPhone(r, 0, "hello", hello);
+  assert.deepEqual([h.ok, h.paired], [true, true], "the password was enough");
+  assert.equal((await fromPhone(r, 1, "hello", hello)).error, "busy");
+  assert.equal((await r.hello()).error, "busy");
+  await fromPhone(r, 0, "motor.run", { left: 50, right: 50 });
+  assert.equal((await fromPhone(r, 1, "stop")).error, "not-paired");
+  await r.cmd("phoneDown 1");
+  await r.cmd("run 300");
+  assert.ok((await r.where()).left > 0, "the other phone changes nothing");
+  await r.cmd("phoneDown 0");
+  await r.cmd("run 20");
+  assert.equal((await r.where()).left, 0, "it left: the robot stops at once");
+  assert.equal((await fromPhone(r, 1, "hello", hello)).ok, true);
+});
+
+test("Wi-Fi: a phone that went silent stops the robot and loses its turn", async () => {
+  const r = pretendRobot();
+  const hello = { app: "Phone", protocol: "1.0" };
+  await fromPhone(r, 0, "hello", hello);
+  await fromPhone(r, 0, "motor.run", { left: 50, right: 50 });
+  await r.cmd("run 2100");
+  assert.equal((await r.where()).left, 0);
+  assert.equal((await fromPhone(r, 3, "hello", hello)).ok, true);
+  assert.equal((await fromPhone(r, 0, "ping")).error, "not-paired");
+});
+
+test("the Wi-Fi password: only over USB, and a new one only with a radio on", async () => {
+  const r = await connected();
+  const i = await r.app("wifi.info");
+  assert.deepEqual([i.name, i.password, i.on], ["Mihawk-4F2A", "k7m4x2q9", false]);
+  assert.equal((await r.app("wifi.newPassword")).password, "newpass2");
+  await r.cmd("radio 0");
+  assert.equal((await r.app("wifi.newPassword")).error, "failed");
+  await r.cmd("hub 0");
+  assert.equal((await r.app("wifi.newPassword")).error, "hub-off");
+  await r.app("bye");
+  assert.equal((await fromPhone(r, 0, "hello", { app: "Phone", protocol: "1.0" })).ok, true);
+  for (const what of ["wifi.info", "wifi.newPassword", "usb.speed"]) assert.equal((await fromPhone(r, 0, what, { baud: 921600 })).error, "wrong-mode", what);
+});

@@ -2,7 +2,7 @@
 
 Built with the same arduino-cli that the desktop app bundles (D-025).
 
-- `hub/`: Launcher and system services (ESP32). So far: choosing and starting programs from the card, the hub power check, the battery, the link to the Nano, the Nano's updates, live mode over USB and Bluetooth, and saving programs to the card. Build it with `pnpm firmware:build`, which first makes the Nano's image (`hub/nano_image.h`)
+- `hub/`: Launcher and system services (ESP32). So far: choosing and starting programs from the card, the hub power check, the battery, the link to the Nano, the Nano's updates, live mode over USB, Bluetooth and Wi-Fi, and saving programs to the card. Build it with `pnpm firmware:build`, which first makes the Nano's image (`hub/nano_image.h`)
 - `atmega/`: Nano (ATmega328P) helper firmware: ports, servos, battery reading
 - `camera/`: ESP32-CAM firmware (Kit 4)
 - `libraries/Mihawk/`: the two-layer hub library
@@ -10,7 +10,7 @@ Built with the same arduino-cli that the desktop app bundles (D-025).
 - `libraries/MihawkScreens/`: the hub's own screens and their words, drawn with LVGL
 - `art/`: the drawings of the icons and screens. After a change, run `pnpm firmware:art`
 - `lvgl/`: our LVGL settings
-- `tests/`: the Nano tests on a simulated Nano and the Launcher tests on this computer (`pnpm firmware:test`; the Launcher tests need a C++ compiler), a small program for the bench test (`slot-program/`) and the flash size test (`bash firmware/tests/size-test.sh`)
+- `tests/`: the Nano tests on a simulated Nano and the Launcher tests on this computer (`pnpm firmware:test`; the Launcher tests need a C++ compiler), a small program and a web page for the bench test (`slot-program/`, `test-page/`) and the flash size test (`bash firmware/tests/size-test.sh`)
 - `boards.json`: the board (FQBN) for each image, read by the release workflow
 
 The camera sketch is a stage 0 stub that only compiles.

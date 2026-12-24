@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- For the bench test of the hub's Wi-Fi: copy the folder test-page to the card as /slots/90-test-page.
+     Hold an arrow to drive. It is not a page of the web creator. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Test page</title>
+<style>
+body{margin:0;height:100vh;height:100dvh;display:grid;place-content:center;gap:20px;background:#0f1b2d;color:#f6f4ee;font:600 20px system-ui,sans-serif;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#keys{display:grid;grid-template-columns:repeat(3,90px);gap:12px}
+button{height:90px;border:0;border-radius:20px;background:#d9b653;color:#0f1b2d;font-size:34px;touch-action:none}
+button:active{background:#f0d27c}body:not(.on) #keys{opacity:.3;pointer-events:none}
+</style></head><body><p id="say">Connecting…</p>
+<div id="keys"><span></span><button data-l="50" data-r="50" aria-label="Forward">↑</button><span></span>
+<button data-l="-40" data-r="40" aria-label="Left">←</button><button data-l="-50" data-r="-50" aria-label="Back">↓</button><button data-l="40" data-r="-40" aria-label="Right">→</button></div>
+<script>
+let ws, id = 0, helloId, timer;
+const say = document.getElementById("say");
+const send = (what, more) => ws.readyState === 1 && ws.send(JSON.stringify({ id: ++id, do: what, ...more }));
+const show = (words, on) => { say.textContent = words; document.body.classList.toggle("on", !!on); };
+const hello = () => { send("hello", { app: "Phone", protocol: "1.0" }); helloId = id; };
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = hello;
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.event === "disconnected") return show("The hub said goodbye. Open the page again.");
+    if (m.event === "program") return show(`${m.name} has started`);
+    if (m.id === helloId && m.ok) { show("Hold an arrow", true); clearInterval(timer); timer = setInterval(() => send("ping"), 1000); }
+    else if (m.error === "busy" || m.error === "not-paired") { show("Someone else is driving"); clearInterval(timer); clearTimeout(connect.again); connect.again = setTimeout(hello, 2000); }
+  };
+  ws.onclose = () => { show("Connecting…"); clearInterval(timer); setTimeout(connect, 1000); };
+}
+for (const b of document.querySelectorAll("button")) {
+  b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); send("motor.run", { left: +b.dataset.l, right: +b.dataset.r }); };
+  b.onpointerup = b.onpointercancel = () => send("motor.stop");
+}
+document.addEventListener("visibilitychange", () => document.hidden && send("motor.stop"));
+connect();
+</script></body></html>

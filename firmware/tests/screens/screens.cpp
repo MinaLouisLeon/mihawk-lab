@@ -32,7 +32,9 @@ struct Programs : MihawkScreens::Items {
 // A test pattern in place of a real QR code: the hub makes the real one with Espressif's library.
 static std::vector<std::string> qrRows;
 static bool dark(void *, int x, int y) { return qrRows[y][x] == '1'; }
-static void showPhone() { MihawkScreens::phone((int)qrRows.size(), dark, nullptr, "Mihawk-4F2A", "k7m4x2q9"); }
+static void showPhone(bool page) {
+  MihawkScreens::phone((int)qrRows.size(), dark, nullptr, page ? MihawkScreens::text(MihawkScreens::TEXT_OPEN_PAGE) : "Mihawk-4F2A", page ? "192.168.4.1" : "k7m4x2q9");
+}
 
 static Launcher launcher(programs, showPhone);
 static Facts facts = {true, true, false, Mihawk::BATTERY_OK, 75, nullptr, nullptr, {}};
@@ -68,6 +70,8 @@ int main() {
     else if (c == "broken") launcher.programBroken();
     else if (c == "hub") facts.hubOn = number(1);
     else if (c == "card") facts.card = number(1);
+    else if (c == "wifi") facts.wifiOn = number(1);
+    else if (c == "joined") facts.joined = (uint8_t)number(1);
     else if (c == "badCard") facts.badCard = number(1);
     else if (c == "saving") {  // name, icon, percent
       facts.saving = (saves = a[1]).empty() ? nullptr : saves.c_str();
@@ -95,10 +99,15 @@ int main() {
       const int ms = c == "run" ? number(1) : 0;
       const Mihawk::Button b = c == "press" ? (Mihawk::Button)number(1) : Mihawk::NO_BUTTON;
       Do todo = launcher.loop(facts, b, now);
+      const auto wifi = [&](Do d) {  // as hub.ino does
+        if (d == Do::WIFI_ON) facts.wifiOn = true;
+        if (d == Do::WIFI_OFF) facts.wifiOn = false, facts.joined = 0;
+      };
+      wifi(todo);
       lv_timer_handler();
       for (int t = 0; t < ms; t += 5) {
         now += 5;
-        launcher.loop(facts, Mihawk::NO_BUTTON, now);
+        wifi(launcher.loop(facts, Mihawk::NO_BUTTON, now));
         lv_timer_handler();
       }
       answer = std::to_string((int)todo) + " " + std::to_string(launcher.selected());

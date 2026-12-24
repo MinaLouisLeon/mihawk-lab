@@ -116,3 +116,11 @@ void filesCancel(bool byLearner) { files.cancel(byLearner); }
 const char *filesSaving() { return files.saving(); }
 const char *filesIcon() { return files.savingIcon(); }
 int filesPercent() { return files.percent(); }
+
+const char *filesPages(uint32_t from) { return files.pages(from); }
+int filesRead(const char *path, uint32_t from, char *data, int length, uint32_t &size) {
+  Disk::Entry e;
+  if (!card.in() || !disk.find(path, e) || e.folder) return -1;
+  size = e.size;
+  return from < size ? disk.read(path, from, reinterpret_cast<uint8_t *>(data), length) : 0;
+}

@@ -12,7 +12,7 @@ All 10 robots are built on the same chassis. Each works in Picture mode (ages 6â
 6. **Radar scanner:** a servo sweeps the ultrasonic sensor, with a radar on the screen.
 7. **Gripper bot:** 2 servos, for the claw and the lift.
 8. **Dancing robot:** servos, motors, buzzer and screen, synced to music.
-9. **Phone remote car:** web creator mode.
+9. **Phone remote car:** web creator mode. The lesson says to tap "Stay connected" when the phone says there is no internet (D-028 point 53).
 10. **Final challenge:** robot sumo or rescue.
 
 A getting-started note explains how to install the app and allow it past the Windows and macOS warnings, because the installers are not signed at first (D-025).

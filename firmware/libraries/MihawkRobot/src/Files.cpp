@@ -142,7 +142,16 @@ const char *Files::listFiles(const FileJob &j) {
   return nullptr;
 }
 
-const char *Files::listSlots(uint32_t from) {
+const char *Files::pages(uint32_t from) {
+  length = 0;
+  add("{\"ok\":true");
+  if (disk.state() != Disk::READY) add(",\"slots\":[]");
+  else listSlots(from, true);
+  add("}");
+  return answer;
+}
+
+const char *Files::listSlots(uint32_t from, bool onlyPages) {
   add(",\"slots\":[");
   if (!disk.open("/slots")) return add("]"), nullptr;  // a new card
   Disk::Entry e;
@@ -153,6 +162,12 @@ const char *Files::listSlots(uint32_t from) {
       add("],\"next\":%lu", static_cast<unsigned long>(i));
       disk.close();
       return nullptr;
+    }
+    if (onlyPages) {
+      char page[FileJob::PATH + 24];
+      Disk::Entry file;
+      snprintf(page, sizeof(page), "/slots/%s/web/index.html", e.name);
+      if (!disk.find(page, file) && !disk.find(strcat(page, ".gz"), file)) continue;
     }
     char project[65];
     char title[sizeof(name)], picture[sizeof(icon)];

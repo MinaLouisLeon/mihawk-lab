@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 void bluetoothBegin(const char *name);  // from loop(); takes a moment
+void bluetoothEnd();                    // from loop(), while the robot's task leaves it alone; gives its memory back
 bool bluetoothOn();
 
 // The others only from the robot's task.

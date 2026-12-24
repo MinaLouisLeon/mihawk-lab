@@ -356,3 +356,33 @@ test("a program starts: the app is told and let go, and no app gets in before th
   await h.cmd("programFailed");
   assert.equal((await h.send("hello", { app: "A", protocol: "1.0" }))[0].ok, true);
 });
+
+test("the phone's list has only the programs with a web page, also over several parts", async () => {
+  const h = await hub();
+  const pages = async (from) => JSON.parse((await h.cmd(`pages ${from}`))[0]);
+  assert.deepEqual((await pages(0)).slots, []);
+  h.put(`${LINE}program.bin`, "x");
+  h.put("/slots/09-car/info.json", info("Phone car", "p9"));
+  h.put("/slots/09-car/web/index.html", "x");
+  h.put("/slots/10-lamp/web/index.html.gz", "x");
+  assert.deepEqual((await pages(0)).slots.map((s) => [s.folder, s.name]), [["09-car", "Phone car"], ["10-lamp", "10-lamp"]]);
+  for (let n = 11; n <= 50; n++) h.put(`/slots/${n}-page/web/index.html`, "x");
+  const all = [];
+  for (let from = 0; from !== undefined; ) {
+    const r = await pages(from);
+    all.push(...r.slots);
+    from = r.next;
+  }
+  assert.equal(all.length, 42);
+  await h.cmd("cardState 0");
+  assert.deepEqual((await pages(0)).slots, []);
+});
+
+test("page addresses reach the web folder of a slot, and nothing else", async () => {
+  const h = await hub();
+  const page = async (address) => (await h.cmd(`page ${address}`))[0];
+  assert.equal(await page("/p/09-car/"), "/slots/09-car/web/index.html|text/html; charset=utf-8");
+  assert.equal(await page("/p/09-car/img/my%20car.png?v=2"), "/slots/09-car/web/img/my car.png|image/png");
+  for (const bad of ["/", "/p/", "/p/09-car", "/p//x", "/p/../system/settings.json", "/p/09-car/../program.bin", "/p/09-car/%2e%2e/info.json", "/p/09-car/..%2finfo.json", "/p/09-car/a%00.html", "/p/09-car/%4", "/p/09-car/a:b", `/p/09-car/${"a".repeat(120)}`, "/system/settings.json"])
+    assert.equal(await page(bad), "-|-", bad);
+});

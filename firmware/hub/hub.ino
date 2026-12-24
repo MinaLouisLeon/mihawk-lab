@@ -1,6 +1,6 @@
 // Mihawk hub firmware: the Launcher and system services (D-025).
 // So far: choosing and starting programs, the hub power check, the battery, the link to the Nano,
-// the Nano's updates, live mode over USB and Bluetooth, and saving programs to the card. Wi-Fi comes next.
+// the Nano's updates, live mode over USB, Bluetooth and Wi-Fi, and saving programs to the card.
 #include <BatteryGauge.h>
 #include <HubButtons.h>
 #include <HubNano.h>
@@ -16,6 +16,7 @@
 #include "live_mode.h"
 #include "nano_update.h"
 #include "start_program.h"
+#include "hub_wifi.h"
 
 using namespace Mihawk;
 
@@ -113,7 +114,8 @@ void loop() {
   const Button pressed = buttonPressed();
   liveLoop(hubOn, card.in(), battery, cell1, cell2);
   Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), liveAsks(), liveApp(), liveScene(),
-                 card.bad(), filesSaving(), filesIcon(), filesPercent()};
+                 card.bad(), filesSaving(), filesIcon(), filesPercent(),
+                 wifiOn(), wifiJoined()};
   const Do todo = launcher.loop(facts, pressed, millis());
   if (facts.updatingNano) {
     screenDrawNow();
@@ -121,6 +123,16 @@ void loop() {
   }
   if (todo == Do::START_PROGRAM) run(launcher.selected());
   if (todo == Do::ALLOW || todo == Do::REFUSE) liveAnswer(todo == Do::ALLOW);
+  if (todo == Do::WIFI_ON) liveWifi(true);
+  if (wifiOn() && (todo == Do::WIFI_OFF || !hubOn || battery.state() == BATTERY_EMPTY)) liveWifi(false);
+  if (liveNewPassword()) {
+    if (wifiOn()) {  // everyone joins again, with the new one
+      liveWifi(false);
+      liveWifi(true);
+    }
+    launcher.drawAgain();
+  }
+  wifiPages();
   screenLoop();
   delay(2);
 }

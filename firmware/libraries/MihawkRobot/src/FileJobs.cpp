@@ -25,10 +25,7 @@ static bool wholeNumber(const Message &m, const char *key, uint32_t &v, bool *th
   return true;
 }
 
-static bool path(const Message &m, const char *key, char *to) {
-  const int i = m.find(key);
-  if (i < 0 || m.tokens[i].type != JSMN_STRING || m.tokens[i].end - m.tokens[i].start >= FileJob::PATH) return false;
-  m.words(i, to, FileJob::PATH);
+bool goodPath(const char *to) {
   if (*to != '/') return false;
   if (!to[1]) return true;  // the whole card
   for (const char *c = to; *c; c++) {
@@ -36,6 +33,13 @@ static bool path(const Message &m, const char *key, char *to) {
     if ((*c == '/' || *c == '.' || *c == ' ') && (c[1] == '/' || !c[1])) return false;  // empty names, "..", and ends the card would drop
   }
   return true;
+}
+
+static bool path(const Message &m, const char *key, char *to) {
+  const int i = m.find(key);
+  if (i < 0 || m.tokens[i].type != JSMN_STRING || m.tokens[i].end - m.tokens[i].start >= FileJob::PATH) return false;
+  m.words(i, to, FileJob::PATH);
+  return goodPath(to);
 }
 
 static int unpack64(const char *c, const char *end, uint8_t *to) {

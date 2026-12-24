@@ -5,6 +5,9 @@
 #define LV_COLOR_FORMAT_DEFAULT LV_COLOR_FORMAT_RGB565
 #define LV_USE_OS LV_OS_NONE
 #define LV_MEM_SIZE (40 * 1024U)
+// From the shared memory: with Wi-Fi, the ESP32's area for fixed variables is too small for it.
+#define LV_MEM_POOL_INCLUDE <stdlib.h>
+#define LV_MEM_POOL_ALLOC malloc
 #define LV_DEF_REFR_PERIOD 20
 #define LV_USE_LOG 0
 
