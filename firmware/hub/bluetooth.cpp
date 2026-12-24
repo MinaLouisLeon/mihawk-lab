@@ -20,17 +20,17 @@ static StreamBufferHandle_t in, out;
 static NimBLEServer *server;
 static NimBLECharacteristic *fromHub;
 static std::atomic<bool> on{false}, listening{false};
-static std::atomic<uint16_t> link{BLE_HS_CONN_HANDLE_NONE}, ended{0};
+static std::atomic<uint16_t> current{BLE_HS_CONN_HANDLE_NONE}, ended{0};
 
 // These run in the Bluetooth library's own task.
 class Links : public NimBLEServerCallbacks {
   void onConnect(NimBLEServer *s, NimBLEConnInfo &who) override {
     listening = false;
-    link = who.getConnHandle();
+    current = who.getConnHandle();
     s->updateConnParams(who.getConnHandle(), FAST, SLOW, 0, LOST);
   }
   void onDisconnect(NimBLEServer *, NimBLEConnInfo &, int) override {
-    link = BLE_HS_CONN_HANDLE_NONE;
+    current = BLE_HS_CONN_HANDLE_NONE;
     listening = false;
     ended++;
   }
@@ -74,7 +74,7 @@ void bluetoothBegin(const char *name) {
 }
 
 bool bluetoothOn() { return on; }
-bool bluetoothLinked() { return link != BLE_HS_CONN_HANDLE_NONE; }
+bool bluetoothLinked() { return current != BLE_HS_CONN_HANDLE_NONE; }
 uint16_t bluetoothEnded() { return ended; }
 
 int bluetoothRead() {
@@ -99,7 +99,7 @@ static void sendWaiting() {
   static uint8_t packet[PACKET];
   static size_t size = 0;  // this packet hasn't been sent yet
   static uint16_t to = BLE_HS_CONN_HANDLE_NONE;
-  const uint16_t now = link;
+  const uint16_t now = current;
   if (now != to || !listening) {  // another link: what is left was for the old one
     if (now != to) {
       xStreamBufferReset(out);
@@ -122,7 +122,7 @@ void bluetoothLoop(bool visible) {
   sendWaiting();
   if (hangingUp && static_cast<int32_t>(millis() - hangUpAt) >= 0) {
     hangingUp = false;
-    if (bluetoothLinked()) server->disconnect(link);
+    if (bluetoothLinked()) server->disconnect(current);
   }
   static bool was = false;
   static uint32_t looked = 0;
