@@ -626,7 +626,7 @@ Locked (2026-12-22):
   - Wires (2026-12-22): SCK, MOSI, CS, DC, backlight, detect, power, ground. The screen resets itself on the module when power arrives (plus a software reset command), so the RESET wire is freed to be the "face plugged in" detect wire.
   - Face detection on a spare ESP32 input pin; the hub reinitialises the screen when the module is plugged back in. Series protection resistors and the automatic power switch below make hot-plugging safe (was power-first contacts, changed 2026-12-23: all the pins of a plain header are the same length).
   - Automatic power switch for the face port (2026-12-23): the hub powers the port only while a face is plugged in.
-    - The face joins the detect wire to ground. On the hub, that turns on an S8550 PNP transistor (through-hole), which feeds 3.3 V to the port after a short delay, and tells the ESP32 (pin 36) that a face is there. No extra ESP32 pin is used.
+    - The face joins the detect wire to ground. On the hub, that turns on an S8550 PNP transistor (through-hole), which feeds 3.3 V to the port after a short delay, and tells the ESP32 (pin 36; ESP32-S3 pin 5 since 2026-12-24, D-004) that a face is there. No extra ESP32 pin is used.
     - Parts on the hub board: 1 × S8550, 2 × 330 Ω (detect wire to the switch), 1 × 10 kΩ (keeps the switch off with no face), 1 × 100 µF (delay), and 5 × 100 Ω (one in series with each of SCK, MOSI, CS, DC and backlight).
     - The firmware sends nothing to the screen until the face is detected.
     - The values are starting values, confirmed in the schematic. Verify by testing: the screen's current, the voltage lost in the switch, and the length of the delay.
@@ -822,7 +822,7 @@ Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–68)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
-1. Program size (D-014 stack 9): the Launcher and a slot program share the 4 MB flash. The size is tested first, on the computer. If it doesn't fit, slot programs draw faces in a lighter way, without LVGL, and only the Launcher keeps the full animations. Result (2026-12-24): both fit with full animations; details in `docs/plan/kit-1/2-firmware.md`.
+1. Program size (D-014 stack 9): the Launcher and a slot program share the 4 MB flash (16 MB since 2026-12-24, D-004). The size is tested first, on the computer. If it doesn't fit, slot programs draw faces in a lighter way, without LVGL, and only the Launcher keeps the full animations. Result (2026-12-24): both fit with full animations; details in `docs/plan/kit-1/2-firmware.md`.
 2. Flash order (D-020): slot programs sit at the place in flash where the Arduino IDE writes, and the Launcher sits after them, so an upload from the Arduino IDE doesn't erase the Launcher. The app has a "Restore hub" button that puts the Launcher back.
 3. Switching on: the hub always starts in the Launcher, with the last program already selected. OK runs it. A program that crashes also returns to the Launcher.
 4. Port names (D-020): `PORT1_A`, `PORT1_B` up to `PORT5_A`, `PORT5_B`, then `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B`. A is signal 1 and B is signal 2. On ports 1–4, A can also read analog values.

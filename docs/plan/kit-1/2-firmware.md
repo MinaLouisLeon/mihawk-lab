@@ -4,7 +4,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 
 ## 1. Early test (do this first)
 
-- [x] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9). If they don't fit, slot programs draw faces without LVGL, and only the Launcher keeps the full animations (D-028).
+- [x] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9; the ESP32-S3 has 16 MB since 2026-12-24, D-004). If they don't fit, slot programs draw faces without LVGL, and only the Launcher keeps the full animations (D-028).
   - Result (2026-12-24, compiled only, not run on a hub): both fit, with full animations. Each has a 1,920 KB space, and 192 KB is left for small files. Test files: `firmware/tests/`.
 
     | Version | Size | Free |
