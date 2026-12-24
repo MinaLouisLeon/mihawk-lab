@@ -18,7 +18,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 
 ## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
 
-- [ ] Arduino AVR firmware, with our own versioned I²C "port protocol" to the ESP32. Claude writes its message list first, for the owner's approval (D-028).
+- [ ] Arduino AVR firmware, with our own versioned I²C "port protocol" to the ESP32. Message list drafted (2026-12-24), **waiting for the owner's approval**: `docs/protocol/hub-to-nano.md` (D-028).
 - [ ] It runs the 5 sensor ports (5 V) and the 2 servo sockets.
 - [ ] It offers software PWM on any port pin, for LEDs (D-006).
 - [ ] It protects the ESP32 from kids' wiring mistakes (D-004).
@@ -71,14 +71,14 @@ Switching back to live mode needs no re-flashing.
 ## 6. Live mode on the hub (D-011, D-014 stack 6)
 
 - [ ] The hub receives each action as a command from the app, over USB, Bluetooth LE or Wi-Fi.
-- [ ] Message list between the app and the hub, with a version number, the same over USB, Bluetooth and Wi-Fi. Claude writes it for the owner's approval (D-028).
+- [ ] Message list between the app and the hub, with a version number, the same over USB, Bluetooth and Wi-Fi. Drafted (2026-12-24), **waiting for the owner's approval**: `docs/protocol/app-to-hub.md` (D-028).
 - [ ] First Bluetooth connection: the hub asks "Connect?" and the learner presses OK on the hub (D-028).
 - [ ] The hub stops the motors if the link drops.
 
 ## 7. Wi-Fi and identity (D-013, D-021)
 
 - [ ] Every hub has a unique Wi-Fi name and password from the factory (for example "Mihawk-4F2A"). The hub creates them at its first start and keeps them in its own memory, not on the card (D-028).
-- [ ] The name and password are shown on the hub screen, with a QR code to connect. The QR code uses the QRCode library by ricmoo (MIT, checked 2026-12-24) (D-025). Issue found (2026-12-24): its file name `qrcode.h` is also used by a QR code library inside the ESP32 tools, so it doesn't compile as it is. Which one we use: **Not decided yet**.
+- [ ] The name and password are shown on the hub screen, with a QR code to connect. The QR code uses the library inside the ESP32 tools (Apache-2.0) (D-028).
 - [ ] Setup must be very simple for young kids.
 - [ ] The hub serves the web creator pages (D-013). Pages are compressed and stored on the microSD card (D-014 stack 8).
 

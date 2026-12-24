@@ -692,7 +692,7 @@ Locked (2026-12-22):
   - The same workflow compiles the firmware images (Launcher, ATmega helper, ESP32-CAM) and attaches them to the same release, so app and firmware versions match.
   - CI does not run Playwright. Lesson screenshots are generated only on the owner's machine, from the Windows build of the app, and stored in the private lessons repository.
   - Exported web pages live inside each .mihawk project on the learner's computer, not in the repository.
-  - Small libraries APPROVED (2026-12-22), each added to the licence register with its licence checked before use: electron-builder (MIT, installers), serialport (MIT, USB serial), bonjour-service (MIT, mDNS), Aedes (MIT, laptop MQTT broker), Electron's built-in Web Bluetooth (no extra library), uPlot (MIT, charts), Papa Parse (MIT, CSV), Zustand (MIT, app state), QRCode by ricmoo (MIT, verify licence; QR code on the hub screen).
+  - Small libraries APPROVED (2026-12-22), each added to the licence register with its licence checked before use: electron-builder (MIT, installers), serialport (MIT, USB serial), bonjour-service (MIT, mDNS), Aedes (MIT, laptop MQTT broker), Electron's built-in Web Bluetooth (no extra library), uPlot (MIT, charts), Papa Parse (MIT, CSV), Zustand (MIT, app state), QRCode by ricmoo (replaced 2026-12-24, D-028 point 11; MIT; QR code on the hub screen).
   - Installers (2026-12-22): Windows, macOS (Apple Silicon and Intel) and Linux (.deb and .rpm). No code signing at first; the lessons explain how to allow the app past the Windows and macOS warnings. Updates by manual download: the app or the website shows that a new version exists, and the teacher downloads and installs it by hand.
   - Release notes carry no AI attribution.
 - Lessons (2026-12-22, supersedes the separate private lessons repository in D-014 and D-015): there is no separate lessons repository. Lessons live in this repository in a courses/ folder, with one folder per kit (courses/kit-1/ …) and one folder per lesson inside each kit folder. The whole courses/ folder is listed in .gitignore, so no lesson content is ever committed to the public repository. A script in package.json uploads all the courses to Supabase (the private Storage bucket, D-014). Screenshots are generated on the owner's machine (see above) and stored with the lessons.
@@ -795,7 +795,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved all ten points)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then point 11)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -809,3 +809,4 @@ The firmware plan was checked against these decisions and the version 2 boards. 
 8. Wi-Fi name and password (D-021): the hub creates them at its first start and keeps them in its own memory, not on the card. Changing the card loses nothing.
 9. Updates: the app offers hub firmware updates over USB. The hub then updates the Nano by itself; nobody programs the Nano by hand.
 10. Low battery (D-009): the hub warns at 3.4 V and stops at 3.2 V on the weakest cell, not on the total. The hub can't switch itself fully off, so after stopping it beeps now and then until someone switches it off. The final values still come from bench testing.
+11. QR code library (owner, 2026-12-24): the hub uses the QR code library inside the ESP32 tools (Espressif, Apache-2.0), not ricmoo's QRCode (D-025). Reason: both have a file named `qrcode.h`, so ricmoo's doesn't compile as it is. Rejected: keeping ricmoo's library in a renamed copy of our own.

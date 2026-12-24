@@ -59,7 +59,8 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 - [ ] Licences for software, hardware and courses, before the first public release (D-002).
 - [ ] The external 2-slot USB Li-ion charger model (D-009).
 - [ ] Prices and the bill of materials (D-010).
-- [ ] Which QR code library the hub uses: ricmoo's, or the one inside the ESP32 tools (D-025, D-028).
+- [x] Which QR code library the hub uses: the one inside the ESP32 tools (D-028).
+- [ ] The two message lists in `docs/protocol/`, drafted and waiting for the owner's approval (D-028).
 - [ ] Kit 3 mechanics and structure, after advice from the 3D printing and mechanical team (D-020).
 - [ ] Company site changes before launch (D-014):
   - a `beforeFiles` rewrite in `next.config.ts` for `/:locale/lab/...`;

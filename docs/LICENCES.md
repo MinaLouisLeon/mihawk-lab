@@ -54,7 +54,7 @@ Each must have its licence checked before use.
 - **uPlot**: MIT. https://github.com/leeoniya/uPlot. Status: to check.
 - **Papa Parse**: MIT. https://github.com/mholt/PapaParse. Status: to check.
 - **Zustand**: MIT. https://github.com/pmndrs/zustand. Status: to check.
-- **QRCode** by ricmoo 0.0.1: MIT. https://github.com/ricmoo/QRCode. Commercial use: yes. Status: checked (its licence file, 2026-12-24).
+- **QR code library inside the ESP32 tools** (Espressif `esp_qrcode`): Apache-2.0. https://components.espressif.com/components/espressif/qrcode. Commercial use: yes. Status: checked (licence line in its header file, 2026-12-24). It replaces ricmoo's QRCode (D-028).
 - **LovyanGFX** 1.3.2: FreeBSD (BSD-2-Clause); its licence file also carries the Adafruit header its code comes from. https://github.com/lovyan03/LovyanGFX. Commercial use: yes. Status: checked for the code (its licence file, 2026-12-24); its bundled fonts have their own licences, to check for each font used.
 - **LVGL** 9.6.1: MIT. https://github.com/lvgl/lvgl. Commercial use: yes. Status: checked (its licence file, 2026-12-24).
 - **NimBLE-Arduino** 2.6.1: Apache-2.0. https://github.com/h2zero/NimBLE-Arduino. Commercial use: yes. Status: checked (its licence file, 2026-12-24).
