@@ -4,11 +4,11 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 
 ## 1. Early test (do this first)
 
-- [ ] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9).
+- [ ] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9). If they don't fit, slot programs draw faces without LVGL, and only the Launcher keeps the full animations (D-028).
 
 ## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
 
-- [ ] Arduino AVR firmware, with our own versioned I²C "port protocol" to the ESP32.
+- [ ] Arduino AVR firmware, with our own versioned I²C "port protocol" to the ESP32. Claude writes its message list first, for the owner's approval (D-028).
 - [ ] It runs the 5 sensor ports (5 V) and the 2 servo sockets.
 - [ ] It offers software PWM on any port pin, for LEDs (D-006).
 - [ ] It protects the ESP32 from kids' wiring mistakes (D-004).
@@ -27,7 +27,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - LVGL draws in partial buffers, because there is no PSRAM.
 - [ ] Networking: the ESP-IDF HTTP server with WebSockets, NimBLE-Arduino for Bluetooth LE, and ESP-IDF mDNS.
 - [ ] Storage: LittleFS on flash, and FAT32 on the microSD card.
-- [ ] The ESP32 reprograms the ATmega by ISP, over the shared SPI wires plus one reset pin.
+- [ ] The ESP32 reprograms the ATmega by ISP, over the shared SPI wires plus one reset pin. After a hub update, the hub updates the ATmega by itself (D-028).
 
 ## 4. Storage, slots and Launcher (D-014 stack 9)
 
@@ -39,8 +39,11 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - It copies the chosen slot's program into the app partition and restarts into it. Measure the time; about 5–15 s is expected *(verify)*.
   - The same slot starts instantly if it is already loaded.
   - Holding OK returns to the Launcher.
+  - The hub always starts in the Launcher, with the last program already selected; OK runs it (D-028).
+  - A program that crashes returns to the Launcher (D-028).
   - The Launcher also runs live mode.
   - Without a card, only the Launcher and live mode work, and the screen shows "Insert card".
+- [ ] Flash order: slot programs sit where the Arduino IDE writes, and the Launcher after them, so an Arduino IDE upload doesn't erase the Launcher (D-028).
 - [ ] Safe saving: write a new copy, then replace the old one. Warn before a low-battery shutdown.
 
 ## 5. System services (D-014 stack 6)
@@ -58,11 +61,13 @@ Switching back to live mode needs no re-flashing.
 ## 6. Live mode on the hub (D-011, D-014 stack 6)
 
 - [ ] The hub receives each action as a command from the app, over USB, Bluetooth LE or Wi-Fi.
+- [ ] Message list between the app and the hub, with a version number, the same over USB, Bluetooth and Wi-Fi. Claude writes it for the owner's approval (D-028).
+- [ ] First Bluetooth connection: the hub asks "Connect?" and the learner presses OK on the hub (D-028).
 - [ ] The hub stops the motors if the link drops.
 
 ## 7. Wi-Fi and identity (D-013, D-021)
 
-- [ ] Every hub has a unique Wi-Fi name and password from the factory (for example "Mihawk-4F2A").
+- [ ] Every hub has a unique Wi-Fi name and password from the factory (for example "Mihawk-4F2A"). The hub creates them at its first start and keeps them in its own memory, not on the card (D-028).
 - [ ] The name and password are shown on the hub screen, with a QR code to connect. The QR code uses the QRCode library by ricmoo (MIT, *verify licence*) (D-025).
 - [ ] Setup must be very simple for young kids.
 - [ ] The hub serves the web creator pages (D-013). Pages are compressed and stored on the microSD card (D-014 stack 8).
@@ -78,12 +83,15 @@ Switching back to live mode needs no re-flashing.
 - [ ] A wrong-port warning on the hub screen, when an expected device is missing or the wrong kind of device is plugged in (D-006). Simple sensors have no ID chip, and learners choose the port number in code (D-006).
 - [ ] TT motors through the MX1508 (D-007):
   - turns and straight driving corrected with the MPU6050 gyro;
-  - distance based on time;
+  - distance based on time, in cm: `robot.forward(30)` means 30 cm. The learner does one short test drive and types in the measured cm (D-028);
+  - motor A is the left motor, motor B the right (D-028);
   - motor speed limited so the motors average no more than about 6 V (D-009).
 - [ ] MPU6050 events: pick-up and shake (robot 5), and bump detection (D-018).
 - [ ] Battery level and low-battery behaviour (D-009):
-  - at 6.8 V, show a warning on the screen;
-  - at 6.4 V, stop the motors and servos, save open files and put the hub into deep sleep;
+  - both limits act on the weakest cell (D-028);
+  - at 3.4 V, show a warning on the screen;
+  - at 3.2 V, stop the motors and servos, save open files and put the hub into deep sleep;
+  - then beep now and then until someone switches the hub off (D-028);
   - confirm the final values by bench testing.
 - [ ] Hub switched off while USB is connected (D-009, 2026-12-23):
   - read ESP32 pin 34 at startup and while running; the switching voltage comes from the bench test;
@@ -97,5 +105,5 @@ Switching back to live mode needs no re-flashing.
 
 - [ ] The hub library that the blocks' generated C++ uses (D-011, D-014 stack 6).
 - [ ] Its friendly layer and raw Arduino layer are locked in D-020. Lessons start with the friendly layer, for example `robot.forward(30)`, `face.show(HAPPY)` and `sonar.distance()`.
-- [ ] Port names in both layers, never chip pin numbers, for example `digitalWrite(PORT1_A, HIGH)` (D-020, 2026-12-23). One table in the library holds the real pins. The exact names: **Not decided yet**.
+- [ ] Port names in both layers, never chip pin numbers, for example `digitalWrite(PORT1_A, HIGH)` (D-020, 2026-12-23). One table in the library holds the real pins. The names: `PORT1_A`, `PORT1_B` up to `PORT5_B`, `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B` (D-028).
 - [ ] Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano *(verify by testing on the sample boards, before the PCB is ordered)* (D-020).

@@ -222,7 +222,7 @@ Locked (2026-12-22):
   - On/off switch (2026-12-23): one red 3-pin rocker switch, 6 A at 250 V AC, 17 × 11.6 mm (Makers, 3.75 EGP, https://makerselectronics.com/product/rocker-switch-spdt-2-position-on-off/), recessed in the case wall (D-022).
     - Rejected: KCD1-11 rocker (3 A at 250 V AC, less margin) and the 3-pin slide switch (no current rating given).
   - Verify by testing: run the hub at full load for a while and measure the battery current; the fuse must not cut off and the switch must stay cool.
-- Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protection circuit on the hub board is the last backstop (was: the protected cells' own circuit; changed 2026-12-23). Final values are confirmed by bench testing.
+- Low-battery behaviour (2026-12-22): firmware only, with no hardware cut-off circuit. At 6.8 V (about 3.4 V per cell) the hub shows a warning; at 6.4 V (about 3.2 V per cell) the firmware stops the motors and servos, saves open files and puts the hub into deep sleep. The protection circuit on the hub board is the last backstop (was: the protected cells' own circuit; changed 2026-12-23). Both limits act on the weakest cell, and the hub beeps until it is switched off (2026-12-24, D-028). Final values are confirmed by bench testing.
 - Voltage supplies:
   - 5 V power line (about 5 A buck regulator) for servos. (Changed 2026-12-22: the Kit 4 pump, fan and LED ring now use a separate Kit 4 power supply, see D-021.)
     - Part (2026-12-23): a second MINI560 module, fixed 5 V, up to 5 A (RAM, 55.00 EGP, https://www.ram-e-shop.com/shop/dc-dc-110-5v-dc-dc-5v-5a-step-down-voltage-converter-5a-mini560-5v-20vdc-to-fixed-output-5v-5a-sku-dc110-9206), only for the servos. The hub has two MINI560 modules: one for the servos, one for the logic line.
@@ -474,7 +474,7 @@ Locked (2026-12-22):
   - Editors: our own platform editor (plain-language errors for kids, Serial Monitor and Plotter, linked to blocks and the simulator), and the official Arduino IDE in the final lessons.
   - Path from blocks to code: (1) edit the code behind your blocks, one-way, with a warning; (2) pure code with a block-to-C++ reference card; (3) move a project into the Arduino IDE and install libraries.
   - Hub library in two layers: a friendly layer (e.g. robot.forward(30), face.show(HAPPY), sonar.distance()) and the raw Arduino layer (digitalWrite, analogRead, Servo). Lessons start friendly, then open it up.
-    - Port names (owner, 2026-12-23): learners' code uses port names, never chip pin numbers, in both layers. The raw layer looks like normal Arduino code, for example `digitalWrite(PORT1_A, HIGH)`. The library knows which chip and pin each name means, so a pin change never changes the learner's code. The exact names: Not decided yet (`PORT1_A` is the working example).
+    - Port names (owner, 2026-12-23): learners' code uses port names, never chip pin numbers, in both layers. The raw layer looks like normal Arduino code, for example `digitalWrite(PORT1_A, HIGH)`. The library knows which chip and pin each name means, so a pin change never changes the learner's code. The exact names are in D-028 (2026-12-24).
     - Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano, not the ESP32. Verify by testing on the sample boards before the PCB is ordered.
     - Support for more Arduino libraries on the sensor ports can be added later, through updates of our library and the Nano firmware (owner asked, 2026-12-23). Limit: the Nano's memory and pins.
   - Text code always runs by upload; live mode is for blocks only.
@@ -793,3 +793,19 @@ Locked (2026-12-22):
 Not decided yet:
 - Who makes the PCB, and how the first prototype is built.
 - Whether the same workflow applies to Kits 2–4.
+
+## D-028: Kit 1 firmware gaps
+Status: LOCKED (2026-12-24, owner approved all ten points)
+
+The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
+
+1. Program size (D-014 stack 9): the Launcher and a slot program share the 4 MB flash. The size is tested first, on the computer. If it doesn't fit, slot programs draw faces in a lighter way, without LVGL, and only the Launcher keeps the full animations.
+2. Flash order (D-020): slot programs sit at the place in flash where the Arduino IDE writes, and the Launcher sits after them, so an upload from the Arduino IDE doesn't erase the Launcher. The app has a "Restore hub" button that puts the Launcher back.
+3. Switching on: the hub always starts in the Launcher, with the last program already selected. OK runs it. A program that crashes also returns to the Launcher.
+4. Port names (D-020): `PORT1_A`, `PORT1_B` up to `PORT5_A`, `PORT5_B`, then `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B`. A is signal 1 and B is signal 2. On ports 1–4, A can also read analog values.
+5. Driving (D-007): `robot.forward(30)` means 30 cm. Motor A is the left motor, motor B the right. The motors have no distance sensors, so the learner does one short test drive and types in the measured cm. Distances are approximate.
+6. Messages: Claude writes two message lists for the owner's approval: app to hub, and hub to Nano (the port protocol). USB, Bluetooth and Wi-Fi use the same app messages. Both lists have a version number.
+7. First Bluetooth connection: the hub asks "Connect?" and the learner presses OK on the hub, so nobody controls another learner's robot by mistake.
+8. Wi-Fi name and password (D-021): the hub creates them at its first start and keeps them in its own memory, not on the card. Changing the card loses nothing.
+9. Updates: the app offers hub firmware updates over USB. The hub then updates the Nano by itself; nobody programs the Nano by hand.
+10. Low battery (D-009): the hub warns at 3.4 V and stops at 3.2 V on the weakest cell, not on the total. The hub can't switch itself fully off, so after stopping it beeps now and then until someone switches it off. The final values still come from bench testing.

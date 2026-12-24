@@ -49,7 +49,8 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 
 - [ ] **Live mode**, the default for Kit 1:
   - blocks run in the app on JS-Interpreter (Apache-2.0), with block highlighting, pause and step;
-  - each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi.
+  - each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi, with the same message list (D-028);
+  - test drive for distances: the learner types in the measured cm (D-028).
 - [ ] **Upload mode:** blocks generate Arduino C++, which is compiled and saved on the robot. Untethered, fast robots (sumo, line race) use upload mode.
 - [ ] Hub-off warning (D-009, 2026-12-23): when the hub reports that it runs from USB only, show "Your hub is switched off. Turn it on to use motors, servos and sensors." It disappears when the hub is turned on. Uploading code to the ESP32 still works. The text is in the translation files (D-016).
 - [ ] Compiler and upload: arduino-cli (GPL-3.0), a separate program with its source offered. It comes in the compiler pack (D-026) with:
@@ -94,6 +95,8 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] Libraries for Kit 1: serialport (USB serial), Electron's built-in Web Bluetooth, and Zustand (app state). Add each to the licence register (D-025).
 - [ ] No code signing at first.
 - [ ] Updates by manual download: the app shows that a new version exists, and the teacher downloads it from GitHub Releases.
+- [ ] The app offers hub firmware updates over USB; the hub then updates the Nano by itself (D-028).
+- [ ] A "Restore hub" button puts the Launcher back on the hub (D-028).
 
 ## 9. Faces and melodies (D-018)
 
