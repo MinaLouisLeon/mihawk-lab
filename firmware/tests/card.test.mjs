@@ -283,6 +283,28 @@ test("/system is protected, except for putting the default files back", async ()
     assert.equal((await h.app("file.write", { path, from: 0, size: 0, data: "" })).error, "bad-value", path);
 });
 
+test("the hub's language: English at first, and only one whose words are on the card", async () => {
+  const h = await hub();
+  const now = async () => (await h.app("settings.get")).language;
+  assert.equal(await now(), "en");
+  assert.equal((await h.app("settings.set", { language: "ar" })).error, "not-found");
+  assert.ok(!h.has("/system/settings.json"));
+  h.put("/system/lang/ar.json", "{}");
+  await h.did();
+  assert.equal((await h.app("settings.set", { language: "ar" })).ok, true);
+  assert.equal((await h.did()).changed, true, "the hub reads its words again");
+  assert.deepEqual(JSON.parse(readFileSync(h.at("/system/settings.json"), "utf8")), { language: "ar" });
+  assert.equal(await now(), "ar");
+  assert.equal((await h.app("settings.set", { language: "en" })).ok, true);
+  assert.equal(await now(), "en");
+  assert.deepEqual(readdirSync(h.at("/system")).sort(), ["lang", "settings.json"], "nothing is left over");
+  for (const language of [undefined, 5, "", "a", "../x", "EN", "-ar", "ar-", "toolongname"]) assert.equal((await h.app("settings.set", { language })).error, "bad-value", String(language));
+  h.put("/system/settings.json", "broken");
+  assert.equal(await now(), "en");
+  assert.equal(await h.save("/a.bin", program(5000), { until: 1 }), "stopped");
+  assert.equal((await h.app("settings.set", { language: "ar" })).error, "busy", "while a file is coming in");
+});
+
 test("slots: a list in parts, with names, icons and project IDs", async () => {
   const h = await hub();
   assert.deepEqual((await h.app("slot.list")).slots, []);

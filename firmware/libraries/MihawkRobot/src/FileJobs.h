@@ -8,7 +8,7 @@ namespace MihawkRobot {
 struct Message;
 
 enum class FileDo : uint8_t {
-  SLOT_LIST, SLOT_RUN, FILE_LIST, FILE_READ, FILE_WRITE, FILE_FINISH, FILE_DELETE, FILE_RENAME, CARD_INFO, CARD_FORMAT,
+  SLOT_LIST, SLOT_RUN, FILE_LIST, FILE_READ, FILE_WRITE, FILE_FINISH, FILE_DELETE, FILE_RENAME, CARD_INFO, CARD_FORMAT, SETTINGS_GET, SETTINGS_SET,
   NOTHING
 };
 
@@ -16,7 +16,7 @@ struct FileJob {
   static const int PATH = 121, PIECE = 1024;
   FileDo what;
   int id;
-  char path[PATH], to[PATH];
+  char path[PATH], to[PATH];  // `to` is the language for SETTINGS_SET
   uint32_t from, size, check;
   bool hasSize, packed, restore, confirm;
   uint8_t slot;

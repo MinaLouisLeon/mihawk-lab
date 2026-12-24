@@ -96,7 +96,7 @@ Files and slots work over USB or Wi-Fi, not Bluetooth (D-014). They work only wh
 | `file.delete`, `file.rename` | `path`, and `to` for the new full path. Works for files and folders |
 | `card.info` | none. The answer carries `sizeKB` and `freeKB` |
 | `card.format` | `confirm: true` |
-| `settings.get`, `settings.set` | `language` |
+| `settings.get`, `settings.set` | `language`, for example `en` or `pt-br`. The answer to `settings.get` carries it. `settings.set` gives `not-found` when the card has no `/system/lang/<language>.json`; English always works |
 | `wifi.info` | none. The answer carries `name`, `password` and `on`. Over USB only |
 | `wifi.newPassword` | none. Makes a new password and answers with `password`. Phones that have joined are let go. Over USB only, with the hub switched on |
 

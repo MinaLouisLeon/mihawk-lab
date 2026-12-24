@@ -77,7 +77,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 - [ ] Safe saving: write a new copy, then replace the old one. Warn before a low-battery shutdown.
 - [ ] Saving programs from the app, and the file messages (D-028 points 40–47).
   - Written (2026-12-24): `Files`, `FileJobs` and `Unpack` in `firmware/libraries/MihawkRobot/`, and `firmware/hub/card_files.cpp` and `card.cpp`. Packed programs, slots, the file tree, formatting, safe saving and clean-up after a power loss, and the new screens (`docs/design/launcher/real-saving.png`). Tested on the computer with a folder in place of the card (`firmware/tests/card.test.mjs`), also with the power going at every step of a save.
-  - Left: tests on a real hub: sending time at 921,600 baud, formatting, a card that can't be read, pulling the cable and the power, and enough memory to unpack (43 KB) with Bluetooth on. The messages `settings.get` and `settings.set` aren't built yet.
+  - Left: tests on a real hub: sending time at 921,600 baud, formatting, a card that can't be read, pulling the cable and the power, and enough memory to unpack (43 KB) with Bluetooth on. The messages `settings.get` and `settings.set` (the hub's language) are written and tested on the computer.
 
 ## 5. System services (D-014 stack 6)
 
@@ -152,7 +152,7 @@ Switching back to live mode needs no re-flashing.
   - tell the app, so it can show its warning;
   - return to normal when the hub is turned on.
 - [ ] Hub screen messages come from a language file on the card (`/system/lang/en.json`), so a new language needs no firmware change. Use icons wherever possible (D-014 stack 10).
-  - Written (2026-12-24): `firmware/hub/card.cpp`; a missing word stays English. The English file is `firmware/card/system/lang/en.json`; a test keeps it the same as the firmware. Left: how the app puts language files on the card, and `settings.set` to choose the language.
+  - Written (2026-12-24): `firmware/hub/card.cpp`; a missing word stays English. The English file is `firmware/card/system/lang/en.json`; a test keeps it the same as the firmware. The app can choose the language with `settings.set`. **Not decided yet:** when the app puts the language files on the card.
 
 ## 9. Hub library
 

@@ -68,6 +68,8 @@ class Files {
   const char *listSlots(uint32_t from, bool onlyPages = false);
   const char *listFiles(const FileJob &j);
   const char *read(const FileJob &j);
+  void tellSettings();
+  const char *setLanguage(const char *language);
   bool findSlot(int slot);
   void readInfo(const char *slotFolder, char *project, size_t size);
   bool makeFolders(const char *path);
