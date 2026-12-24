@@ -3,3 +3,4 @@ export * from "./spec.js";
 export * from "./program.js";
 export { toCpp } from "./cpp.js";
 export { LiveRun, type LiveHub, type LiveOptions, type Trouble } from "./live.js";
+export { toBlockMode } from "./convert.js";
