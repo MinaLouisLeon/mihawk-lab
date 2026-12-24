@@ -28,7 +28,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| ESP32-S3 board, N16R8 (16 MB flash, 8 MB PSRAM), USB-C | 1 | RAM | 475.00 | To confirm | https://www.ram-e-shop.com/shop/kit-esp32-s3-1n16r8-wroom-1-esp32-s3-1n16r8-wifi-bluetooth-5-0-ble-mesh-development-board-9280 | Found (D-004, 2026-12-24). One sample first. Store: Not decided yet. Other: Future Electronics, 490.00, https://store.fut-electronics.com/products/esp32-s3-devkitc-1-copy |
+| ESP32-S3 board, N16R8 (16 MB flash, 8 MB PSRAM), USB-C | 1 | RAM | 475.00 | To confirm | https://www.ram-e-shop.com/shop/kit-esp32-s3-1n16r8-wroom-1-esp32-s3-1n16r8-wifi-bluetooth-5-0-ble-mesh-development-board-9280 | Found (D-004, 2026-12-24). Ordered together with all parts and the hub boards. Store: Not decided yet. Other: Future Electronics, 490.00, https://store.fut-electronics.com/products/esp32-s3-devkitc-1-copy |
 | ~~ESP32 dev board, 30-pin, CP2102, USB-C~~ | — | Makers | 325.00 | In stock | https://makerselectronics.com/product/esp32-development-board-wifi-and-blu/ | Replaced by the ESP32-S3 (D-004, 2026-12-24) |
 | Arduino Nano, CH340, USB-C | 1 | ElectroHub | 195.00 | In stock | https://electrohub-eg.com/product/arduino-nano-with-ch340-uploader-usb-type-c/ | Found (owner's choice, D-006 2026-12-23). The page does not name the chip: confirm it is an ATmega328P with A6 and A7 before buying in bulk |
 | Nano update wire: resistors that lower 5 V to 3.3 V | 2 | — | — | — | — | Listed in section 5a (D-006, 2026-12-23) |

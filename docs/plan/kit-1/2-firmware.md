@@ -166,5 +166,5 @@ Switching back to live mode needs no re-flashing.
 - [ ] Its friendly layer and raw Arduino layer are locked in D-020. Lessons start with the friendly layer, for example `robot.forward(30)`, `face.show(HAPPY)` and `sonar.distance()`.
 - [ ] Port names in both layers, never chip pin numbers, for example `digitalWrite(PORT1_A, HIGH)` (D-020, 2026-12-23). One table in the library holds the real pins. The names: `PORT1_A`, `PORT1_B` up to `PORT5_B`, `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B` (D-028).
   - Written (2026-12-24): `pinMode`, `digitalWrite`, `digitalRead`, `analogRead`, `analogWrite`, `pulseIn` and `Servo`. The motors take `analogWrite` from -255 (backwards) to 255.
-- [ ] Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano *(verify by testing on the sample boards, before the PCB is ordered)* (D-020).
+- [ ] Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano *(verify by testing on the hub boards, when the full order arrives; D-004, 2026-12-24)* (D-020).
   - Written (2026-12-24). The test program measures the same distance in both ways: `d` and `p` in its Serial Monitor.
