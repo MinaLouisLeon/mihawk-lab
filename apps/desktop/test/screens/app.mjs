@@ -65,7 +65,7 @@ async function openApp({ lang, compiler = true, ports = ["COM7"], firmware = nul
     assert.fail(`never: ${what}\n${errors.join("\n")}`);
   };
   /** A real mouse press in the middle of something. `find`: code that gives an element. */
-  const where = (find) => until(`(() => { const e = ${find}; if (!e) return; const b = e.getBoundingClientRect(); return b.width && { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })()`, find);
+  const where = (find) => until(`(() => { const e = ${find}; if (!e) return; if (e.closest("main.pad")) e.scrollIntoView({ block: "nearest" }); const b = e.getBoundingClientRect(); return b.width && { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; })()`, find);
   const mouse = (type, { x, y }) => win.webContents.sendInputEvent({ type, x, y, button: "left", clickCount: 1 });
   const press = async (place) => {
     mouse("mouseMove", place);
