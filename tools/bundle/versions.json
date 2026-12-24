@@ -85,7 +85,17 @@
       ],
       "arduino": "*",
       "builtin": "*"
-    }
+    },
+    "remove": {
+      "$comment": "Files taken out of the kept tools, because their paths are too long for Windows (D-026). None of our builds use them: the header files of Matter, and one mbedtls header with a very long name. Matter's library file stays, because the ESP32 tools always name it when they build. `*` stands for any part of one name.",
+      "esp32": [
+        "*-libs/*/include/esp_matter*",
+        "*-libs/*/include/espressif__esp_matter",
+        "*-libs/*/include/esp-idf/espressif__esp_matter",
+        "*-libs/*/include/mbedtls/mbedtls/tf-psa-crypto/drivers/everest/include/tf-psa-crypto/private/everest/kremlib/FStar_UInt64_*"
+      ]
+    },
+    "longestPath": 180
   },
   "libraries": {
     "$comment": "Arduino libraries used by our hub firmware (D-014 stack 9). They ship inside the app with our own libraries, not in the compiler pack (D-026), so they don't change the pack version. Installed by arduino-cli, which checks each archive against the Arduino library index.",
