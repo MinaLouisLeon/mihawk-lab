@@ -103,7 +103,11 @@ Brain CHANGED (owner, 2026-12-24): the main brain becomes an ESP32-S3 board, sta
   - Not usable: 35, 36, 37 (memory), 0, 3, 45, 46 (start-up), 19, 20 (USB), 43, 44 (USB chip), 48 (the board's colour light). 24 pins stay free for the hub, which needs 22.
   - Buttons and hub power check must be on pins 1 to 10, the only ones that measure voltage while Wi-Fi is on.
   - The board has its own diode on its 5 V pin, so USB power doesn't flow back into the hub while its "IN-OUT" solder bridge is open. It is open in the photos. With our 1N5817 there would be two diodes in a row, and the board would get a lower voltage.
-- **Not decided yet:** which store, the new pin map (drawn on 2026-12-24 in `hardware/carrier/single-layer-v2/pin-map.md`, waiting for the owner; the boards, circuit and firmware already follow it), whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, the new flash layout (written as 3 MB for programs and 3 MB for the Launcher, waiting for the owner), and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
+- Pin map and hub board APPROVED (owner, 2026-12-24). The pins are in `hardware/carrier/single-layer-v2/pin-map.md`; the circuit, both boards and the firmware follow them. The Arduino Nano's pins, the ports, the top board's cable and the board size did not change. 86 pins join the two boards, in 20 strips and 3 single pins. The upper board's antenna cut-out is smaller, because the ESP32-S3 board is longer.
+  - SPI: SCK 18, MOSI 9, MISO 10. Screen: CS 8, DC 40, backlight 42. microSD: CS 13. Wide port: CS 21, DC 11, second CS 47.
+  - Nano reset 16, "new event" line 15. I²C: SDA 1, SCL 2. Motor A: 17, 38. Motor B: 41, 39. Buzzer 12.
+  - Hub power check 6, buttons 7, face detect 5. Spare: 4, 14.
+- **Not decided yet:** which store, whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, the new flash layout (written as 3 MB for programs and 3 MB for the Launcher, waiting for the owner), and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
 
 Brain LOCKED (2026-12-22), option 3 of research/04 (the main brain changed on 2026-12-24, see above):
 - Main brain: classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), makerselectronics.com, 325 EGP. The ESP32-S3 was dropped because it isn't available locally without a camera module.
@@ -115,7 +119,7 @@ Brain LOCKED (2026-12-22), option 3 of research/04 (the main brain changed on 20
 Draft pin maps APPROVED (2026-12-22). These must be checked against the real board's pinout image and datasheet before the carrier is designed; any change comes back to the owner.
 Checked (2026-12-23): every ESP32 pin below is printed on the board in the Makers product photo. Still to check on a real board.
 Pin map CHANGED (2026-12-24, owner): the hub version 2 map (D-027) replaces the first one. The lists below show the new pins. The old and new pins are side by side in `hardware/carrier/single-layer-v2/pin-map.md`. The learner's code does not change, because it uses port names (D-020).
-- ESP32 30-pin:
+- Classic ESP32 30-pin (replaced by the ESP32-S3 pins above, 2026-12-24):
   - Shared SPI bus: SCK 25, MOSI 27, MISO 16. These are not the ESP32's native SPI pins: test the screen and microSD speed on samples.
   - Screen: CS 26, DC 5, backlight 21.
   - microSD: CS 13.

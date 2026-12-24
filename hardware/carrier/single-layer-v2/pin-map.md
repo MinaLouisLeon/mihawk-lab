@@ -1,6 +1,6 @@
 # Hub version 2: pin map
 
-Status: the ESP32-S3 pins are drawn and **wait for the owner's approval** (D-004, 2026-12-24). The Arduino Nano pins are approved and did not change (D-027). The ports keep their places and jobs. The learner's code uses port names, so it does not change (D-020).
+Status: approved by the owner (D-004, 2026-12-24). The Arduino Nano pins did not change (D-027). The ports keep their places and jobs. The learner's code uses port names, so it does not change (D-020).
 
 ## ESP32-S3 (GPIO numbers)
 
