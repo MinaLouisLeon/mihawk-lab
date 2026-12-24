@@ -23,7 +23,7 @@ const cpp = (blocks) => {
   const program = readProgram(blocks);
   assert.deepEqual(program.problems, []);
   // "not not" is the same as nothing.
-  return toCpp(program, { yes: "yes", no: "no" }).replace(/while \(!\(!\((.*)\)\)\) /, "while ($1) ");
+  return toCpp(program, { yes: "yes", no: "no" }).replace(/!\(!\((.*)\)\)(?=\) delay)/, "$1").replace(/!\(!(.*)\)(?=\) delay)/, "$1");
 };
 
 for (const type of types)
