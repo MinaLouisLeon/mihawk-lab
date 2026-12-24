@@ -7,18 +7,21 @@
 // Needs the compiler files first: pnpm bundle:tools
 // Usage: pnpm firmware:build [--platform win32-x64|darwin-arm64|darwin-x64|linux-x64] [--jobs 8]
 //        pnpm firmware:build --program firmware/tests/slot-program   only this program for the card
+//        pnpm firmware:build --ready                                 the ready-made hub library for the app
 
 import { execFile } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { writeNanoImage } from "./nano-image.mjs";
+import { packLibrary } from "./ready-library.mjs";
 import { launcherFirst } from "./start-choice.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const option = (name, otherwise) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : otherwise);
 const platform = option("--platform", `${process.platform}-${process.arch}`);
-const program = option("--program");
+const ready = process.argv.includes("--ready");
+const program = ready ? "firmware/tests/slot-program" : option("--program");
 
 const sources = join(root, "downloaded-sources");
 const exe = join(sources, "compiler", platform, "arduino-cli", platform.startsWith("win32") ? "arduino-cli.exe" : "arduino-cli");
@@ -63,8 +66,8 @@ function keepWork(work, sketchFolder) {
 async function build({ name, sketch, fqbn }) {
   const out = join(buildDir, name);
   rmSync(out, { recursive: true, force: true });
-  // LVGL looks for our settings (lv_conf.h) in this folder.
   // The hub answers one computer at a time and never looks for other devices: a smaller Bluetooth library.
+  // LVGL looks for our settings (lv_conf.h) in this folder.
   const lvgl = `"-I${join(root, "firmware", "lvgl").replaceAll("\\", "/")}" ${BLUETOOTH.map((d) => `-D${d}`).join(" ")}`;
   const settings = fqbn.startsWith("esp32:") ? ["compiler.c.extra_flags", "compiler.cpp.extra_flags"].flatMap((k) => ["--build-property", `${k}=${lvgl}`]) : [];
   keepWork(join(buildDir, "work", name), join(root, sketch));
@@ -90,7 +93,13 @@ async function build({ name, sketch, fqbn }) {
 
 try {
   if (program) {
-    await build({ name: "program", sketch: program, fqbn: images.find((i) => i.name === "hub").fqbn });
+    const { fqbn } = images.find((i) => i.name === "hub");
+    await build({ name: "program", sketch: program, fqbn });
+    if (ready) {
+      const flags = BLUETOOTH.map((d) => `-D${d}`).join(" ");
+      const size = packLibrary({ root, work: join(buildDir, "work", "program"), out: join(buildDir, "ready"), tools: join(sources, "compiler", platform, "arduino-data", "packages", "esp32", "tools"), fqbn, flags });
+      console.log(`Ready-made hub library: ${(size / 1e6).toFixed(1)} MB, in firmware/build/ready`);
+    }
     process.exit(0);
   }
   // The Nano first, because its image goes inside the hub firmware. The others don't wait for each other.

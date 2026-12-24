@@ -17,7 +17,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - The free space must hold our own code, the learner's code and the Kit 4 additions, so check the size again as the firmware grows.
 - [ ] Check on a real ESP32 that the working memory (RAM) is enough with Wi-Fi and Bluetooth both on *(verify by testing)*.
 
-- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Everything written so far is built for the classic ESP32.
+- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Done (2026-12-24): it builds for the S3 with the new pins and fills 54% of its program space, and all tests pass on the computer. The pin map and the flash layout are approved. The firmware's 22 pins match the KiCad boards, and one program with every Kit 1 block builds for the S3 and fills 24% of its program space (2026-12-24). Left: tests on a real board.
 
 ## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
 
@@ -48,7 +48,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 - [ ] Storage: LittleFS on flash, and FAT32 on the microSD card.
 - [ ] The ESP32 reprograms the ATmega by ISP, over the shared SPI wires plus one reset pin. After a hub update, the hub updates the ATmega by itself (D-028).
   - Written (2026-12-24): `firmware/hub/nano_update.cpp`. The Nano's image is inside the hub firmware. It updates an empty, old or broken Nano, reads everything back, and repeats a broken update. Simulated time: about 3 seconds.
-  - Left: test on a real hub, with the voltage on ESP32 pin 16 (D-006).
+  - Left: test on a real hub, with the voltage on ESP32-S3 pin 10 (D-006).
 
 ## 4. Storage, slots and Launcher (D-014 stack 9)
 
@@ -146,13 +146,13 @@ Switching back to live mode needs no re-flashing.
   - confirm the final values by bench testing;
   - written for the Launcher (2026-12-24): the warning, and after 10 s of "Battery empty" deep sleep with a beep every 30 s (start values). A limit counts only after 5 readings in a row, so a short dip doesn't trigger it. Left: the same inside programs, saving open files, and a real hub.
 - [ ] Hub switched off while USB is connected (D-009, 2026-12-23):
-  - read ESP32 pin 34 at startup and while running; the switching voltage comes from the bench test (written 2026-12-24 with start values: on above 1.8 V, off below 1.2 V; the Nano's wires are off and updates are refused while the hub is off);
+  - read ESP32-S3 pin 6 at startup and while running; the switching voltage comes from the bench test (written 2026-12-24 with start values: on above 1.8 V, off below 1.2 V; the Nano's wires are off and updates are refused while the hub is off);
   - until 5 V is present, keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates;
   - draw a "switch me on" picture on the round screen once, then leave the shared SPI wires quiet and use the card as little as possible;
   - tell the app, so it can show its warning;
   - return to normal when the hub is turned on.
 - [ ] Hub screen messages come from a language file on the card (`/system/lang/en.json`), so a new language needs no firmware change. Use icons wherever possible (D-014 stack 10).
-  - Written (2026-12-24): `firmware/hub/card.cpp`; a missing word stays English. Left: the files that go on the card.
+  - Written (2026-12-24): `firmware/hub/card.cpp`; a missing word stays English. The English file is `firmware/card/system/lang/en.json`; a test keeps it the same as the firmware. Left: how the app puts language files on the card, and `settings.set` to choose the language.
 
 ## 9. Hub library
 
@@ -160,7 +160,8 @@ Switching back to live mode needs no re-flashing.
   - Written (2026-12-24): `firmware/libraries/Mihawk/`. The parts it shares with live mode are in `firmware/libraries/MihawkRobot/src/Actions.cpp`; the hub's real parts moved to `firmware/libraries/MihawkHub/`. 24 tests run learner programs on a pretend robot (`firmware/tests/program.test.mjs`).
   - Left: everything on a real hub, with `firmware/tests/slot-program/`; also the memory that is left for the learner's code.
   - Hub switched off during a program, with the USB cable in: the hub goes back to the Launcher, as it does without the cable (point 3). A program that starts while the hub is off waits for it.
-  - **Not decided yet:** the names of the commands that points 60 and 62 don't list: melodies, servo off, showing sensor values and the radar, motion events (pick up, shake, bump), reading a button, the battery level and the turned degrees; and what the screen shows before the program's first face (now: nothing).
+  - The commands for motion events, a held button, the turned degrees, values on the screen and the radar: D-028 point 67 (written and tested on the computer, 2026-12-24).
+  - **Not decided yet:** the names of the commands for melodies, servo off and the battery level as a number (Kit 1 has no blocks for the last two, D-029 point 3); and what the screen shows before the program's first face (now: nothing).
   - Programs don't answer the app's messages: over USB the app restarts the hub into the Launcher first (`docs/protocol/app-to-hub.md`).
 - [ ] Its friendly layer and raw Arduino layer are locked in D-020. Lessons start with the friendly layer, for example `robot.forward(30)`, `face.show(HAPPY)` and `sonar.distance()`.
 - [ ] Port names in both layers, never chip pin numbers, for example `digitalWrite(PORT1_A, HIGH)` (D-020, 2026-12-23). One table in the library holds the real pins. The names: `PORT1_A`, `PORT1_B` up to `PORT5_B`, `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B` (D-028).

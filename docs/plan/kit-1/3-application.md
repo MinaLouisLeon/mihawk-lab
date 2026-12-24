@@ -41,7 +41,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - **Picture mode** for ages 6–7: large icon blocks, ScratchJr style, almost no text. It uses our own horizontal, large-icon renderer.
   - **Block mode** for ages 8+: Scratch-style text and icon blocks, using Blockly's Zelos renderer.
 - [ ] The same robots and lessons work in both modes.
-- [ ] The learner chooses the mode for each new project. Picture mode can change to Block mode, but not back (D-029 point 2).
+- [ ] The learner chooses the mode for each new project. Picture mode can change to Block mode, but not back: tapping the project's name opens a menu with "Rename" and "Change to Block mode", and the app asks "Are you sure?" first (D-029 point 2, 2026-12-24).
 - [ ] The full list of Kit 1 blocks for both modes, approved by the owner (D-029 point 3). The list is approved (`docs/design/app/blocks.md`). Left: build the blocks.
 - [ ] One set of block definitions generates three things:
   - C++ for upload;
@@ -71,10 +71,11 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] Compiler files on first use (D-026):
   - at every launch, check for the compiler files and use them if they are there and complete;
   - if they are missing, a dialog offers **Download** (from the GitHub release named after the pack version, with checksum and free-space checks and resume) or **Install from file** (a pack file, for example from a USB stick);
+  - the learner can close that window and still use Run; it opens again at the next launch, when they press "Save to robot" while the files are missing, and from a "Get the compiler files" button in Settings, under "Compiler files folder" (2026-12-24);
   - Settings: a "Compiler files folder" option; when it is not set, use the default folder (Windows: `C:\Users\<name>\AppData\Local\Mihawk Lab\compiler\<pack version>`; macOS: `~/Library/Application Support/Mihawk Lab/compiler/<pack version>`; Linux: `~/.local/share/mihawk-lab/compiler/<pack version>`, or under `$XDG_DATA_HOME` when it is set);
   - one folder per pack version, so an app update does not break older files;
   - check a chosen folder and explain problems: admin rights needed, drive not connected, Arabic letters in the path, Windows' 260-character path limit.
-- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. In the size test (2026-12-24), the first build took about 9 minutes and later builds about 80 seconds, without pre-compiled files. They ship inside the app, built for the app's compiler pack version (D-026).
+- [ ] Hub core files ship pre-compiled, so the first upload compiles in seconds *(verify by testing)*. In the size test (2026-12-24), the first build took about 9 minutes and later builds about 80 seconds, without pre-compiled files. They ship inside the app, built for the app's compiler pack version (D-026). Made (2026-12-24): `pnpm firmware:build --ready` packs the hub library into `firmware/build/ready` (50 MB). Measured on one computer: the first build takes 45 seconds (5 min 51 s without it), later builds 14 seconds. Left: the app uses it, and the first build is still not "seconds", because the ESP32 board core is compiled on each computer once.
 
 ## 6. Hub files (D-014)
 

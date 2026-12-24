@@ -103,7 +103,12 @@ Brain CHANGED (owner, 2026-12-24): the main brain becomes an ESP32-S3 board, sta
   - Not usable: 35, 36, 37 (memory), 0, 3, 45, 46 (start-up), 19, 20 (USB), 43, 44 (USB chip), 48 (the board's colour light). 24 pins stay free for the hub, which needs 22.
   - Buttons and hub power check must be on pins 1 to 10, the only ones that measure voltage while Wi-Fi is on.
   - The board has its own diode on its 5 V pin, so USB power doesn't flow back into the hub while its "IN-OUT" solder bridge is open. It is open in the photos. With our 1N5817 there would be two diodes in a row, and the board would get a lower voltage.
-- **Not decided yet:** which store, the new pin map (being drawn), whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, the new flash layout (written as 3 MB for programs and 3 MB for the Launcher, waiting for the owner), and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
+- Pin map and hub board APPROVED (owner, 2026-12-24). The pins are in `hardware/carrier/single-layer-v2/pin-map.md`; the circuit, both boards and the firmware follow them. The Arduino Nano's pins, the ports, the top board's cable and the board size did not change. 86 pins join the two boards, in 20 strips and 3 single pins. The upper board's antenna cut-out is smaller, because the ESP32-S3 board is longer.
+  - SPI: SCK 18, MOSI 9, MISO 10. Screen: CS 8, DC 40, backlight 42. microSD: CS 13. Wide port: CS 21, DC 11, second CS 47.
+  - Nano reset 16, "new event" line 15. I²C: SDA 1, SCL 2. Motor A: 17, 38. Motor B: 41, 39. Buzzer 12.
+  - Hub power check 6, buttons 7, face detect 5. Spare: 4, 14.
+- Flash layout APPROVED (owner, 2026-12-24): 3 MB for the learner's program, 3 MB for the Launcher, and the other 10 MB free for files (`firmware/hub/partitions.csv`). The first two have the same places as the Arduino IDE's "16M Flash (3MB APP/9.9MB FATFS)" choice, so an upload from the Arduino IDE with that choice never touches the Launcher.
+- **Not decided yet:** which store, whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
 
 Brain LOCKED (2026-12-22), option 3 of research/04 (the main brain changed on 2026-12-24, see above):
 - Main brain: classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), makerselectronics.com, 325 EGP. The ESP32-S3 was dropped because it isn't available locally without a camera module.
@@ -115,7 +120,7 @@ Brain LOCKED (2026-12-22), option 3 of research/04 (the main brain changed on 20
 Draft pin maps APPROVED (2026-12-22). These must be checked against the real board's pinout image and datasheet before the carrier is designed; any change comes back to the owner.
 Checked (2026-12-23): every ESP32 pin below is printed on the board in the Makers product photo. Still to check on a real board.
 Pin map CHANGED (2026-12-24, owner): the hub version 2 map (D-027) replaces the first one. The lists below show the new pins. The old and new pins are side by side in `hardware/carrier/single-layer-v2/pin-map.md`. The learner's code does not change, because it uses port names (D-020).
-- ESP32 30-pin:
+- Classic ESP32 30-pin (replaced by the ESP32-S3 pins above, 2026-12-24):
   - Shared SPI bus: SCK 25, MOSI 27, MISO 16. These are not the ESP32's native SPI pins: test the screen and microSD speed on samples.
   - Screen: CS 26, DC 5, backlight 21.
   - microSD: CS 13.
@@ -219,12 +224,12 @@ Locked (2026-12-22):
     - Rejected: 1N5819 (loses slightly more voltage) and SR360 (3 A, bigger; kept as the backup if the ESP32 board needs more current).
     - Verify by testing: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on.
   - Hub switched off while USB is connected (2026-12-23): USB then powers only the ESP32, so the hub detects it and warns the user.
-    - Detection: ESP32 pin 34 watches the hub's 5 V logic line, on the hub side of the 1N5817, through two 100 kΩ resistors (5 V reads as about 2.5 V). 5 V present means the hub is on; no 5 V means the ESP32 runs from USB only.
+    - Detection: ESP32 pin 34 (ESP32-S3 pin 6 since 2026-12-24, D-004) watches the hub's 5 V logic line, on the hub side of the 1N5817, through two 100 kΩ resistors (5 V reads as about 2.5 V). 5 V present means the hub is on; no 5 V means the ESP32 runs from USB only.
     - Firmware, while the hub is off: keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates. Code upload to the ESP32 over USB still works.
     - App warning: "Your hub is switched off. Turn it on to use motors, servos and sensors."
     - Round screen: a "switch me on" picture. Both warnings disappear when the hub is turned on.
     - Limit: firmware can't stop all the leakage into the Nano. The level converter's own resistors leak a little (estimated under 1 mA). The screen and microSD card share the SCK and MOSI wires with the Nano, so while they are in use up to about 8 mA per wire can pass through the 330 Ω resistors (estimate). So the picture is drawn once and then left still, and the card is used as little as possible while the hub is off.
-    - Verify by testing: with USB connected and the hub off, measure the leakage and the voltage on the 5 V line, and check that pin 34 still tells on from off. The switching voltage used in the firmware comes from this test.
+    - Verify by testing: with USB connected and the hub off, measure the leakage and the voltage on the 5 V line, and check that the power-check pin (ESP32-S3 pin 6 since 2026-12-24) still tells on from off. The switching voltage used in the firmware comes from this test.
 - Battery safety extras: a plastic storage case for spare cells and a battery safety card for parents.
 - Built-in safety parts: reverse-battery protection, a resettable fuse, a main on/off switch, a low-battery warning on screen and automatic shutdown before the cells are too empty.
   - Reverse-battery part (2026-12-23): one SUP75P05-08 P-channel MOSFET (55 V, 75 A, through-hole; Makers, 30.00 EGP, https://makerselectronics.com/product/sup75p05-08-p-ch-mosfet-transistor-55v-75a/), between the protection module's output and the rest of the hub. It also needs one resistor, whose value comes from the schematic.
@@ -727,10 +732,11 @@ Locked (2026-12-22):
 - At every launch the app checks for the compiler files and uses them if they are there and complete. If they are missing, it opens a dialog with two choices:
   - Download: the app downloads the pinned files, checks every checksum and free disk space, and can resume an interrupted download.
   - Install from file: the app installs a compiler pack file, for example from a USB stick, with no internet. A teacher downloads the pack once and installs it on every computer in the lab.
+- Closing the dialog (owner, 2026-12-24): the learner can close it and still use Run. It opens again at the next launch, when they press "Save to robot" while the files are missing, and from a "Get the compiler files" button in Settings, under "Compiler files folder". Rejected: only when they press "Save to robot".
 - Settings has a "Compiler files folder" option for advanced users and teachers. When it is set, the app checks and uses that folder every time; when it is not set, the app uses its default folder.
 - The files are stored per version, so an app update that needs newer compiler files does not break the older ones.
 - The app still never depends on tools the user installed themselves (for example an Arduino IDE install): it uses only files it downloaded or installed itself, checked against our pinned checksums.
-- What the compiler files hold (2026-12-22): arduino-cli, clangd, and the ESP32 and AVR cores trimmed to the chips our boards use (classic ESP32 for the hub and the ESP32-CAM, ATmega328P). Nothing ships in the installer. The parts for other ESP32 chips (RISC-V compiler, debuggers, per-chip libraries) are removed. Measured in stage 0: about 2 GB on disk, a 699 MB pack for Windows.
+- What the compiler files hold (2026-12-22): arduino-cli, clangd, and the ESP32 and AVR cores trimmed to the chips our boards use (classic ESP32 for the hub and the ESP32-CAM, ATmega328P; since 2026-12-24 the ESP32-S3 for the hub and the classic ESP32 for the ESP32-CAM, D-004). Nothing ships in the installer. The parts for other ESP32 chips (RISC-V compiler, debuggers, per-chip libraries) are removed. Measured in stage 0: about 2 GB on disk, a 699 MB pack for Windows.
 - Hosting (2026-12-22): GitHub Releases. The packs, one file per platform, go in their own release named after the pack version (compiler-v1, compiler-v2, …), separate from the app release, so an app update downloads a new pack only when the pack version changes. A pack version is never overwritten.
 - Default folders (2026-12-22):
   - Windows: C:\Users\<name>\AppData\Local\Mihawk Lab\compiler\<pack version>
@@ -760,7 +766,7 @@ Locked (2026-12-22):
 2. Schematics: after the list is confirmed, Claude creates the schematics in KiCad. The owner checks and reviews them.
    - Approved (2026-12-23): the owner approved the hub schematic (`hardware/carrier/`) and the face module schematic (`hardware/face-module/`). Still to check on real parts: whether the protection board gives power as soon as the cells go in (D-009), and the module pin orders that were read from store photos. Any change these checks need comes back to the owner.
    - Small parts (2026-12-23): the values in the first draft schematics are approved as starting values (through-hole, all from Makers, about 37 EGP per kit). The list, with links, is in `docs/plan/kit-1/parts.md`, section 5a. If a bench test shows a value must change, it comes back to the owner.
-     - Battery reading: 4 × 100 kΩ. Hub power check on ESP32 pin 34: 2 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
+     - Battery reading: 4 × 100 kΩ. Hub power check on ESP32 pin 34 (ESP32-S3 pin 6 since 2026-12-24): 2 × 100 kΩ. Buttons: 2.2 kΩ (left), 4.7 kΩ (OK), 10 kΩ (right), and 10 kΩ to 3.3 V.
      - Buzzer: S8050, 1N4148, 1 kΩ, and 10 kΩ holding pin 12 low. Nano answer wire: 1.8 kΩ and 3.3 kΩ. Reverse-battery part: 10 kΩ.
      - Capacitors: 1000 µF (servo 5 V), 470 µF (battery line), 470 µF (logic 5 V), 100 µF (ESP32 supply), 100 µF (microSD), 10 µF (3.3 V), and 10 × 100 nF on the hub.
      - Face module: 10 kΩ and 10 µF (screen reset), 10 µF and 100 nF (power).
@@ -924,7 +930,7 @@ Status: LOCKED (2026-12-24, owner approved points 1–12, then points 13 and 14)
 The app plan was checked against these decisions. These points were missing.
 
 1. Look: Claude draws pictures of the main screens first, and the owner approves them before they are built. Colours and font (Manrope) are the company website's, as on the hub (D-028 point 12). The style of the screens is approved (owner, 2026-12-24). The blocks were redrawn in Scratch style, as D-011 and D-014 say, and the owner approved that style for both modes the same day: Block mode with Blockly's Zelos renderer and coloured categories on the left; Picture mode with picture blocks that join side by side. The blocks and categories shown are samples; the block list is approved separately (point 3).
-2. Picture mode or Block mode (D-011): the learner chooses for each new project. A project can change from Picture to Block mode, but not back.
+2. Picture mode or Block mode (D-011): the learner chooses for each new project. A project can change from Picture to Block mode, but not back. Where (owner, 2026-12-24): tapping the project's name at the top opens a small menu with "Rename" and "Change to Block mode". The app asks "Are you sure?" before it changes the mode. Rejected: a button that is always visible next to "Save to robot".
 3. Kit 1 blocks: Claude writes the full list, for both modes, and the owner approves it. Approved (owner, 2026-12-24): the list in `docs/design/app/blocks.md` and its pictures 12, 13a and 13b, with all its recommendations:
    - Limits: 500 cm, 360 degrees, 100 repeats, 60 seconds.
    - Speed: a "set speed" block, only in Block mode. Picture mode always drives at 50 %.
