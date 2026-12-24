@@ -375,13 +375,13 @@ PICTURES = [
         ('Connecting', '', arabic_connect())]),
 ]
 
-def render(name, title, lead, screens, work):
+def render(name, title, lead, screens, work, js=BLOCKS_JS):
     body = f'<h1>{title}</h1><div class="lead">{lead}</div>' + ''.join(
         f'<div class="cap">{t}{"<small>" + s + "</small>" if s else ""}</div>{h}' for t, s, h in screens)
     page = work / f'{name}.html'
     # The page writes its own height into its title, so the picture fits it.
     scripts = ''.join(f'<script src="{(BLOCKLY / f).as_uri()}"></script>' for f in ('blockly_compressed.js', 'blocks_compressed.js', 'msg/en.js'))
-    setup = f'<script>const MEDIA="{(BLOCKLY / "media").as_uri()}/";{BLOCKS_JS}</script>'
+    setup = f'<script>const MEDIA="{(BLOCKLY / "media").as_uri()}/";{js}</script>'
     page.write_text(f'<!doctype html><meta charset="utf8"><style>{CSS}</style><body>{body}{scripts}{setup}', encoding='utf8')
     edge = [EDGE_EXE, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files',
             '--virtual-time-budget=6000', f'--user-data-dir={work / "edge"}']
@@ -390,8 +390,12 @@ def render(name, title, lead, screens, work):
     subprocess.run(edge + [f'--window-size=1080,{height}', f'--screenshot={HERE / name}.png', page.as_uri()], capture_output=True, timeout=60)
     print(name, height, 'CUT: ' + cut if cut else '')
 
-with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-    for picture in PICTURES:
-        if len(sys.argv) > 1 and picture[0].split("-")[0] not in sys.argv[1:]:
-            continue
-        render(*picture, pathlib.Path(folder))
+def draw(pictures, js=BLOCKS_JS):
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        for picture in pictures:
+            if len(sys.argv) > 1 and picture[0].split("-")[0] not in sys.argv[1:]:
+                continue
+            render(*picture, pathlib.Path(folder), js)
+
+if __name__ == '__main__':
+    draw(PICTURES)

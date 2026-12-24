@@ -2,6 +2,8 @@
 
 Status: **waiting for the owner's approval** (D-029 point 3). No block here is built before that. The block style is approved (2026-12-24); the blocks in the pictures are samples.
 
+Pictures of every block: `12-blocks-picture-mode.png`, `13a-blocks-block-mode.png` and `13b-blocks-block-mode.png` (made by `draw_blocks.py`). The category colours and the small pictures on the Picture mode blocks are part of the proposal.
+
 The list comes from the Kit 1 skills, hardware and robots (D-018), the hub messages (`docs/protocol/app-to-hub.md`) and the commands of the hub library (D-028 points 59–66). Where those leave something open, the block names a question (Q1, Q2, …) from the end of this file.
 
 How to read the tables:
@@ -80,7 +82,7 @@ These blocks go inside others, only in Block mode.
 | Block | Shape | Fields | Live | C++ |
 |---|---|---|---|---|
 | distance on port (1) | number, cm | port 1–5 | `watch` `distance`; 400 when nothing is near | `DistanceSensor sonar1(1);` once at the top, then `sonar1.distance()` |
-| line seen on port (2)? | yes or no | port 1–5 | `watch` `line` | `LineSensor line2(2);` once at the top, then `line2.seen()` |
+| line seen on port (1)? | yes or no | port 1–5 | `watch` `line` | `LineSensor line1(1);` once at the top, then `line1.seen()` |
 | button (left) held? | yes or no | left, OK, right | the `button` events | **No name yet** |
 | degrees turned | number, right is plus | none | `watch` `motion`, counted from Run | **No name yet** (Q8) |
 
