@@ -796,7 +796,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–30)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–31)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -840,3 +840,7 @@ Faces and sensor screens:
     - Distance: a big number in cm and a ring that is full at 1 metre; "Nothing near" when nothing is in range.
     - Line sensor: a picture of the line, with "Line" or "No line". Motion: how many degrees the robot turned, and to which side. Battery: the level in percent.
     - A blue square shows the port number.
+
+Bluetooth:
+
+31. Bluetooth stays in Kit 1 (owner, 2026-12-24), for live mode without a cable: the robot drives freely, and the computer keeps its own Wi-Fi and internet. Rejected: leaving it for Kit 4 and using only USB and Wi-Fi in Kit 1.
