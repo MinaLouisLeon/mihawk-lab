@@ -1,6 +1,6 @@
 // Mihawk hub firmware: the Launcher and system services (D-025).
 // So far: choosing and starting programs, the hub power check, the battery, the link to the Nano,
-// and the Nano's updates. Live mode, Bluetooth and Wi-Fi come next.
+// the Nano's updates, and live mode over USB. Bluetooth and Wi-Fi come next.
 #include <BatteryGauge.h>
 #include <HubButtons.h>
 #include <HubNano.h>
@@ -12,6 +12,7 @@
 #include "card.h"
 #include "identity.h"
 #include "launcher.h"
+#include "live_mode.h"
 #include "nano_update.h"
 #include "start_program.h"
 
@@ -22,6 +23,7 @@ static const uint32_t EMPTY_SHOWN_MS = 10000;  // then the hub sleeps and beeps 
 
 static Launcher launcher(card, showPhoneScreen);
 static BatteryGauge battery;
+static uint16_t cell1, cell2;  // mV, 0 = not measured yet
 
 static void showProgress(int percent) {
   MihawkScreens::progress(percent);
@@ -39,10 +41,12 @@ static void runSelected() {
 
 static void readBattery(bool hubOn) {
   static uint32_t last = 0;
-  if (!hubOn) battery.hubSwitchedOff();
+  if (!hubOn) {
+    battery.hubSwitchedOff();
+    cell1 = cell2 = 0;
+  }
   if (nanoKeeper.state() != MihawkPort::NanoKeeper::READY || millis() - last < BATTERY_EVERY_MS) return;
   last = millis();
-  uint16_t cell1, cell2;
   if (nanoLink.battery(cell1, cell2) == MihawkPort::OK) battery.add(cell1, cell2);
 }
 
@@ -77,12 +81,13 @@ void setup() {
     pinMode(pin, OUTPUT);
   }
   if (wokeToBeep() && hubSwitchedOn()) beepAndSleep();
-  Serial.begin(115200);
+  usbBegin();
   Serial.printf("Mihawk hub %s\n", version());
   identity();
   screenBegin();
   MihawkScreens::begin();
   nanoBegin();
+  liveBegin();
   if (lastProgramCrashed()) launcher.programStopped();
 }
 
@@ -94,8 +99,10 @@ void loop() {
   sleepWhenEmpty();
   if (card.loop(hubOn) && card.in()) launcher.programsChanged(card.find(lastProgram()));
 
-  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), nullptr, nullptr};
-  const Do todo = launcher.loop(facts, buttonPressed(), millis());
+  const Button pressed = buttonPressed();
+  liveLoop(hubOn, card.in(), battery, cell1, cell2);
+  Facts facts = {hubOn, card.in(), nanoUpdateDue(), battery.state(), battery.percent(), nullptr, liveApp()};
+  const Do todo = launcher.loop(facts, pressed, millis());
   if (facts.updatingNano) {
     screenDrawNow();
     nanoUpdate();

@@ -1,0 +1,350 @@
+// Tests the hub's live mode (firmware/libraries/MihawkRobot) with a pretend robot
+// (docs/protocol/app-to-hub.md, D-028 points 17-27).
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createInterface } from "node:readline";
+import { after, before, test } from "node:test";
+import { buildRobot } from "./pc-build.mjs";
+
+let exe;
+before(() => {
+  exe = buildRobot();
+});
+const running = [];
+after(() => running.forEach((p) => p.kill()));
+
+function pretendRobot() {
+  const child = spawn(exe, { stdio: ["pipe", "pipe", "inherit"] });
+  running.push(child);
+  const lines = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+  let id = 0;
+  const cmd = async (text) => {
+    child.stdin.write(`${text}\n`);
+    const out = [];
+    for (;;) {
+      const { value, done } = await lines.next();
+      assert.ok(!done, `the hub code crashed at: ${text}`);
+      if (value === "=") return out;
+      out.push(value);
+    }
+  };
+  const messages = (out) => out.filter((l) => l.startsWith("< ")).map((l) => JSON.parse(l.slice(2)));
+  const r = {
+    cmd,
+    // Sends a message; answers the reply. `all` has everything that happened.
+    app: async (what, values = {}) => {
+      const out = await cmd(`app ${JSON.stringify({ do: what, id: ++id, ...values })}`);
+      const reply = messages(out).find((m) => m.id === id && !m.event);
+      assert.ok(reply, `no reply to ${what}`);
+      return { ...reply, all: out, events: messages(out).filter((m) => m.event) };
+    },
+    hello: () => r.app("hello", { app: "Mihawk Lab", protocol: "1.0" }),
+    // Time passes. The app sends a ping every second, like the real one.
+    run: async (ms) => {
+      const events = [];
+      for (let left = ms; left > 0; left -= 500) {
+        await cmd('app {"do":"ping"}');
+        events.push(...messages(await cmd(`run ${Math.min(left, 500)}`)).filter((m) => m.event));
+      }
+      return events;
+    },
+    where: async () => {
+      const [cm, degrees, left, right, brake] = (await cmd("where"))[0].split(" ").map(Number);
+      return { cm, degrees, left, right, brake };
+    },
+    lastId: () => id,
+  };
+  return r;
+}
+
+async function connected() {
+  const r = pretendRobot();
+  assert.equal((await r.hello()).ok, true);
+  return r;
+}
+const near = (value, want, by, what) => assert.ok(Math.abs(value - want) <= by, `${what}: ${value}, wanted ${want} ± ${by}`);
+
+test("hello comes first, and says who the hub is", async () => {
+  const r = pretendRobot();
+  assert.equal((await r.app("motor.run", { left: 50, right: 50 })).error, "not-paired");
+  const h = await r.hello();
+  assert.deepEqual(
+    [h.ok, h.name, h.protocol, h.firmware, h.nano, h.mode, h.card, h.hubOn, h.paired],
+    [true, "Mihawk-4F2A", "1.0", "0.0.0", "0.1.0", "launcher", true, true, true],
+  );
+  assert.deepEqual(await r.cmd("connected"), ["Mihawk Lab"]);
+});
+
+test("an app with another main version can only say hello", async () => {
+  const r = pretendRobot();
+  assert.equal((await r.app("hello", { app: "New", protocol: "2.0" })).ok, true);
+  assert.equal((await r.app("ping")).error, "not-paired");
+});
+
+test("a learner's own text on the cable, broken and too long messages do no harm", async () => {
+  const r = await connected();
+  assert.deepEqual(await r.cmd('text hello from Serial.print {"do":"motor.run","left":50,"right":50}'), []);
+  for (const bad of ['{"do":', "[]", "{}", '{"do"}', '{"do":5}', '{"id":1,"do":"motor.drive","cm":"far"}', '{"do":"motor.drive","cm":nan}', '{"do":"sound.melody","notes":[[[1,2],3]]}'])
+    assert.match((await r.cmd(`app ${bad}`))[0], /"ok":false,"error":"bad-value"/, bad);
+  assert.deepEqual(await r.cmd(`app {"do":"ping","x":"${"a".repeat(3000)}"}`), []);
+  assert.equal((await r.app("ping")).ok, true);
+  assert.equal((await r.app("fly")).error, "unknown");
+  assert.equal((await r.where()).left, 0);
+});
+
+test("the app's name: letters of other languages, and never half a letter", async () => {
+  const r = pretendRobot();
+  await r.cmd('app {"do":"hello","protocol":"1.0","app":"Caf\\u00e9 \\"1\\""}');
+  assert.deepEqual(await r.cmd("connected"), ['Café "1"']);
+  await r.cmd(`app {"do":"hello","protocol":"1.0","app":"${"a".repeat(31)}é"}`);
+  assert.deepEqual(await r.cmd("connected"), ["a".repeat(31)]);
+});
+
+test("driving is straight, although one motor is stronger, and tells when it ends", async () => {
+  const r = await connected();
+  assert.equal((await r.app("motor.drive", { cm: 60 })).ok, true);
+  const id = r.lastId();
+  const events = await r.run(4000);
+  assert.deepEqual(events, [{ event: "done", id }]);
+  const w = await r.where();
+  near(w.degrees, 0, 4, "direction");
+  assert.ok(w.cm > 40 && w.cm < 80, `${w.cm} cm`);
+  assert.equal(w.left, 0);
+});
+
+test("without the motion sensor it still drives, but turning gives an error", async () => {
+  const r = await connected();
+  await r.cmd("sensor 0");
+  await r.run(100);
+  assert.equal((await r.app("motor.turn", { deg: 90 })).error, "no-device");
+  assert.equal((await r.app("read", { source: "motion" })).error, "no-device");
+  await r.app("motor.drive", { cm: 60 });
+  assert.equal((await r.run(4000)).length, 1);
+  assert.ok((await r.where()).cm > 40);
+});
+
+test("the test drive teaches the hub real centimetres", async () => {
+  const r = await connected();
+  await r.app("motor.testDrive");
+  assert.equal((await r.run(3000)).length, 1);
+  const measured = (await r.where()).cm;
+  const set = await r.app("motor.setDistance", { cm: measured });
+  assert.match(set.all.join(), /save/);
+  await r.app("motor.drive", { cm: 50 });
+  await r.run(4000);
+  near((await r.where()).cm - measured, 50, 3, "cm");
+  await r.app("motor.drive", { cm: -50 });
+  await r.run(4000);
+  near((await r.where()).cm - measured, 0, 5, "cm back");
+});
+
+test("turning right, left and a full circle", async () => {
+  const r = await connected();
+  let at = 0;
+  for (const deg of [90, -90, 45, 360]) {
+    await r.app("motor.turn", { deg });
+    const id = r.lastId();
+    assert.deepEqual(await r.run(6000), [{ event: "done", id }]);
+    at += deg;
+    near((await r.where()).degrees, at, 6, `turn ${deg}`);
+    near((await r.app("read", { source: "motion" })).value, (await r.where()).degrees, 3, "the motion value");
+  }
+});
+
+test("a robot that is stuck gives up turning", async () => {
+  const r = await connected();
+  await r.cmd("stuck 1");
+  await r.app("motor.turn", { deg: 90 });
+  const id = r.lastId();
+  assert.deepEqual(await r.run(4000), [{ event: "done", id, stopped: true, why: "stuck" }]);
+  assert.equal((await r.where()).left, 0);
+});
+
+test("a new action replaces the old one; other parts go on", async () => {
+  const r = await connected();
+  await r.app("motor.drive", { cm: 200 });
+  const first = r.lastId();
+  await r.app("sound.note", { note: "A4", ms: 1000 });
+  const note = r.lastId();
+  const second = await r.app("motor.run", { left: -30, right: 30 });
+  assert.deepEqual(second.events, [{ event: "done", id: first, stopped: true, why: "replaced" }]);
+  assert.deepEqual(await r.run(1500), [{ event: "done", id: note }]);
+  const w = await r.where();
+  assert.ok(w.left < 0 && w.right > 0);
+});
+
+test("the motors never get more than about 6 V", async () => {
+  const r = await connected();
+  for (const volts of [8.4, 7.4, 6.6]) {
+    await r.cmd(`volts ${volts}`);
+    await r.app("motor.run", { left: 100, right: 100 });
+    await r.run(100);
+    const w = await r.where();
+    assert.ok((Math.max(w.left, w.right) / 1000) * volts <= 6.01, `${volts} V`);
+  }
+  await r.cmd("unknown");
+  await r.run(100);
+  assert.ok(((await r.where()).left / 1000) * 8.4 <= 6.01, "battery not measured yet");
+});
+
+test("the blocks end by themselves: servos hold. Stop also releases them", async () => {
+  const r = await connected();
+  await r.app("servo.move", { servo: 1, angle: 90 });
+  await r.app("motor.run", { left: 50, right: 50 });
+  await r.run(500);
+  const end = await r.app("end");
+  assert.doesNotMatch(end.all.join(), /servoOff/);
+  await r.run(500);
+  assert.equal((await r.where()).left, 0);
+  await r.app("sound.melody", { notes: [["C4", 500], ["-", 100], ["F#5", 500]] });
+  const id = r.lastId();
+  const stop = await r.app("stop");
+  assert.match(stop.all.join(), /nano servoOff 0/);
+  assert.deepEqual(stop.events, [{ event: "done", id, stopped: true, why: "stop" }]);
+});
+
+test("servos: the angle, the limits, and when they arrive", async () => {
+  const r = await connected();
+  assert.match((await r.app("servo.move", { servo: 2, angle: 180, ms: 1000 })).all.join(), /nano servo 1 2400 1000/);
+  const id = r.lastId();
+  assert.deepEqual(await r.run(1000), []);
+  assert.deepEqual(await r.run(500), [{ event: "done", id }]);
+  for (const bad of [{ servo: 3, angle: 90 }, { servo: 1, angle: 181 }, { servo: 1 }]) assert.equal((await r.app("servo.move", bad)).error, "bad-value");
+});
+
+test("notes and melodies", async () => {
+  const r = await connected();
+  await r.app("sound.melody", { notes: [["A4", 200], ["-", 100], ["C4", 200]] });
+  const tones = (await r.cmd("run 600")).filter((l) => l.startsWith("tone")).map((l) => Number(l.slice(5)));
+  assert.deepEqual(tones, [440, 0, 262, 0]);
+  for (const note of ["H4", "C9", "", "c4", "C"]) assert.equal((await r.app("sound.note", { note, ms: 100 })).error, "bad-value", note);
+  assert.equal((await r.app("sound.melody", { notes: Array(128).fill(["C4", 10]) })).ok, true);
+  assert.equal((await r.app("sound.melody", { notes: Array(129).fill(["C4", 10]) })).error, "bad-value");
+});
+
+test("distance and line sensors", async () => {
+  const r = await connected();
+  assert.equal((await r.app("read", { source: "distance", port: 2 })).error, "wrong-mode");
+  assert.match((await r.app("port.setup", { port: 2, device: "distance" })).all.join(), /nano port 2 2/);
+  assert.equal((await r.app("read", { source: "distance", port: 2 })).error, "busy");
+  await r.run(200);
+  assert.equal((await r.app("read", { source: "distance", port: 2 })).value, 12.3);
+  await r.cmd("mm 65535");
+  assert.equal((await r.app("read", { source: "distance", port: 2 })).value, 400);
+  await r.cmd("missing 2");
+  assert.deepEqual(await r.run(100), [{ event: "port", port: 2, problem: "missing" }]);
+  assert.equal((await r.app("read", { source: "distance", port: 2 })).error, "no-device");
+  await r.app("port.setup", { port: 1, device: "line" });
+  assert.equal((await r.app("read", { source: "line", port: 1 })).value, false);
+  await r.cmd("bits 1");
+  assert.equal((await r.app("read", { source: "line", port: 1 })).value, true);
+});
+
+test("pins", async () => {
+  const r = await connected();
+  assert.equal((await r.app("pin.write", { pin: "PORT2_A", value: 1 })).error, "wrong-mode");
+  await r.app("port.setup", { port: 2, device: "pins" });
+  assert.match((await r.app("pin.mode", { pin: "PORT2_B", mode: "output" })).all.join(), /nano mode 3 3/);
+  assert.match((await r.app("pin.write", { pin: "PORT2_B", value: 1 })).all.join(), /nano write 3 1/);
+  await r.cmd("bits 8");
+  assert.equal((await r.app("read", { source: "pin", pin: "PORT2_B" })).value, 1);
+  await r.app("pin.mode", { pin: "PORT2_A", mode: "analog" });
+  await r.cmd("analog 777");
+  assert.equal((await r.app("read", { source: "pin", pin: "PORT2_A" })).value, 777);
+  assert.equal((await r.app("pin.mode", { pin: "PORT2_B", mode: "analog" })).error, "bad-value");
+  assert.equal((await r.app("read", { source: "pin", pin: "PORT6_A" })).error, "bad-value");
+  await r.cmd("nano 0");
+  assert.equal((await r.app("pin.write", { pin: "PORT2_B", value: 0 })).error, "failed");
+});
+
+test("watched values come by themselves, also after a short silence", async () => {
+  const r = await connected();
+  await r.app("port.setup", { port: 3, device: "distance" });
+  await r.app("watch", { list: [{ source: "battery" }, { source: "distance", port: 3 }, { source: "line", port: 4 }, { source: "button" }], everyMs: 100 });
+  await r.run(200);
+  await r.cmd("press");
+  const events = await r.run(500);
+  assert.equal(events.length, 5);
+  assert.deepEqual(events[4].values, [80, 12.3, null, "left"]);
+  await r.cmd("run 3000");
+  assert.equal((await r.run(500)).length, 5);
+  await r.app("watch", { list: [] });
+  assert.deepEqual(await r.run(500), []);
+  assert.equal((await r.app("watch", { list: Array(9).fill({ source: "battery" }) })).error, "bad-value");
+});
+
+test("two seconds without the app: everything stops, and the next message continues", async () => {
+  const r = await connected();
+  await r.app("servo.move", { servo: 1, angle: 10 });
+  await r.run(1000);
+  await r.app("motor.run", { left: 50, right: 50 });
+  await r.app("usb.speed", { baud: 921600 });
+  assert.deepEqual(await r.cmd("run 1900"), []);
+  const out = await r.cmd("run 200");
+  assert.ok(out.includes("nano servoOff 0") && out.includes("usb 115200"));
+  await r.cmd("run 200");
+  assert.equal((await r.where()).left, 0);
+  assert.deepEqual(await r.cmd("connected"), ["-"]);
+  assert.equal((await r.app("ping")).ok, true);
+  assert.deepEqual(await r.cmd("connected"), ["Mihawk Lab"]);
+});
+
+test("USB speed: the answer still comes at the old speed", async () => {
+  const r = await connected();
+  const s = await r.app("usb.speed", { baud: 921600 });
+  assert.match(s.all[0], /"ok":true/);
+  assert.equal(s.all[1], "usb 921600");
+  assert.equal((await r.app("usb.speed", { baud: 230400 })).error, "bad-value");
+});
+
+test("holding OK stops everything and disconnects", async () => {
+  const r = await connected();
+  await r.app("port.setup", { port: 1, device: "pins" });
+  await r.app("motor.drive", { cm: 200 });
+  const id = r.lastId();
+  const out = await r.cmd("holdOk");
+  assert.deepEqual(out, [`< {"event":"done","id":${id},"stopped":true,"why":"stop"}`, '< {"event":"disconnected"}', "nano stop 0"]);
+  assert.equal((await r.app("motor.run", { left: 50, right: 50 })).error, "not-paired");
+  await r.cmd("run 300");
+  assert.equal((await r.where()).left, 0);
+  assert.equal((await r.hello()).ok, true);
+  assert.equal((await r.app("pin.write", { pin: "PORT1_A", value: 1 })).error, "wrong-mode");
+});
+
+test("bye: the answer, then everything is off", async () => {
+  const r = await connected();
+  await r.app("motor.run", { left: 50, right: 50 });
+  assert.equal((await r.app("bye")).ok, true);
+  await r.cmd("run 300");
+  assert.equal((await r.where()).left, 0);
+  assert.equal((await r.app("ping")).error, "not-paired");
+});
+
+test("the hub is switched off, and the battery is low or empty", async () => {
+  const r = await connected();
+  await r.app("motor.run", { left: 50, right: 50 });
+  assert.deepEqual(await r.cmd("hub 0"), ['< {"event":"power","hubOn":false}']);
+  await r.run(300);
+  assert.equal((await r.where()).left, 0);
+  for (const [what, values] of [["motor.run", { left: 5, right: 5 }], ["sound.note", { note: "C4", ms: 9 }], ["port.setup", { port: 1, device: "line" }], ["read", { source: "battery" }]])
+    assert.equal((await r.app(what, values)).error, "hub-off", what);
+  await r.cmd("hub 1");
+  assert.match((await r.cmd("battery 1"))[0], /"cell1":4.00,"cell2":4.00,"state":"low"/);
+  assert.equal((await r.app("motor.run", { left: 50, right: 50 })).ok, true);
+  assert.match((await r.cmd("battery 2")).join(), /"state":"stopped"/);
+  assert.equal((await r.app("motor.run", { left: 50, right: 50 })).error, "battery-low");
+});
+
+test("pick-up, shake and bump", async () => {
+  const kinds = (out) => out.filter((l) => l.startsWith("< ")).map((l) => JSON.parse(l.slice(2)).kind);
+  const r = await connected();
+  assert.deepEqual(kinds(await r.cmd("feel 0 0 1 1.5 200")), []);
+  assert.deepEqual(kinds([...(await r.cmd("feel 0 0 1.3 1.5 30")), ...(await r.cmd("feel 0 0 0.8 1.5 20"))]), ["pickup"]);
+  await r.cmd("feel 0 0 1 1.5 200");
+  const shake = [];
+  for (let i = 0; i < 6; i++) shake.push(...(await r.cmd(`feel ${i % 2 ? -1.6 : 1.6} 0 1 1.5 8`)));
+  assert.ok(kinds(shake).includes("shake"));
+  await r.cmd("feel 0 0 1 1.5 300");
+  await r.app("motor.run", { left: 50, right: 50 });
+  assert.deepEqual(kinds(await r.cmd("feel -1.5 0 1 1.5 3")), ["bump"]);
+});

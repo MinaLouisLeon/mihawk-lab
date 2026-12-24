@@ -91,6 +91,10 @@ Switching back to live mode needs no re-flashing.
 - [ ] Message list between the app and the hub, with a version number, the same over USB, Bluetooth and Wi-Fi. Approved (2026-12-24): `docs/protocol/app-to-hub.md` (D-028).
 - [ ] First Bluetooth connection: the hub asks "Connect?" and the learner presses OK on the hub (D-028).
 - [ ] The hub stops the motors if the link drops.
+- [ ] How live mode behaves: D-028 points 17–27 (2026-12-24).
+  - Written (2026-12-24), over USB: connecting, driving, turning, servos, sounds, ports, pins, sensor values, motion events, losing contact, and holding OK to disconnect (`firmware/libraries/MihawkRobot/`, `firmware/hub/live_mode.cpp`). 23 tests run the real message code with a pretend robot on the computer (`pnpm firmware:test`).
+  - Left: faces and the radar view, sending files, Bluetooth, Wi-Fi, and everything on a real hub: motor directions, turning, bump, pick-up and shake limits, and USB speeds.
+- [ ] The line sensor uses signal 1 (A) of its port (D-028). Written; left: test with a real sensor.
 
 ## 7. Wi-Fi and identity (D-013, D-021)
 

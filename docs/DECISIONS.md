@@ -796,7 +796,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–16)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–27)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -816,3 +816,17 @@ The firmware plan was checked against these decisions and the version 2 boards. 
 14. The program icons (owner, 2026-12-24): ten, one for each Kit 1 robot (D-018), approved as drawn in `docs/design/launcher/4-icons.png`. Their names in a program's `info.json`: `hello`, `car`, `obstacle`, `line`, `pet`, `radar`, `gripper`, `dance`, `remote` and `trophy`. An unknown name shows the car.
 15. Broken program file (owner, 2026-12-24), for example when the card was pulled out while saving: the hub shows "Send it again", with the same warning triangle and OK button as "Program stopped". Rejected: showing "Program stopped", because the child may keep trying the same broken program.
 16. Long program names (owner, 2026-12-24): the app allows up to 24 letters. About 15 fit on the hub's choosing screen. A longer name slides slowly to its end and back; a name that fits stays still. Rejected: a limit of 15 letters (two of our own robot names are longer), and smaller letters (harder for young children to read).
+
+Live mode (owner approved points 17–26, 2026-12-24):
+
+17. A program is already running when blocks start in the app: the app first stops it and brings the hub back to the Launcher.
+18. USB speed: 115,200, the usual Arduino speed, because a learner's `Serial.print` uses the same cable. The app switches to 921,600 only for sending files. This replaces "921,600" in the first message list.
+19. When the blocks end by themselves, motors and sound stop, and the servos hold their position. Stop also releases the servos.
+20. Holding OK on the hub stops everything and disconnects the app.
+21. A new action for a part that is still busy replaces the old one. Different parts work at the same time.
+22. Half speed when the learner doesn't choose one. The test drive measures at that speed; distances at other speeds are estimated and less exact.
+23. If the motion sensor doesn't work, driving still works but less straight. Turning gives an error, and the app explains it.
+24. A robot that is stuck while turning gives up after a few seconds, and the app says the turn didn't finish.
+25. Sensor values: the distance sensor reports 400 cm when nothing is in range, so blocks like "distance less than 20" work. The `motion` value is how many degrees the robot has turned.
+26. The screen in live mode shows "Connected" until a block shows a face. The face stays until the blocks end or are stopped.
+27. The line sensor uses signal 1 (A) of its sensor port (owner, 2026-12-24).

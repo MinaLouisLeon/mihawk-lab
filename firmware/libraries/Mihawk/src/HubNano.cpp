@@ -6,6 +6,7 @@
 namespace Mihawk {
 
 static SemaphoreHandle_t linkLock;
+static bool wires;
 
 class HubBus : public MihawkPort::NanoBus {
  public:
@@ -19,12 +20,16 @@ class HubBus : public MihawkPort::NanoBus {
     return Wire.readBytes(data, length) == length;
   }
   void connect() override {
+    I2cTurn turn;
     Wire.begin(HubPins::I2C_SDA, HubPins::I2C_SCL, 100000);
     Wire.setTimeOut(20);
     digitalWrite(HubPins::NANO_RESET, HIGH);
     ::pinMode(HubPins::NANO_RESET, OUTPUT_OPEN_DRAIN);  // the level converter pulls it up
+    wires = true;
   }
   void disconnect() override {
+    I2cTurn turn;
+    wires = false;
     Wire.end();
     for (uint8_t pin : {HubPins::I2C_SDA, HubPins::I2C_SCL, HubPins::NANO_RESET}) ::pinMode(pin, INPUT);
   }
@@ -42,6 +47,10 @@ class HubBus : public MihawkPort::NanoBus {
 static HubBus bus;
 MihawkPort::NanoLink nanoLink(bus);
 MihawkPort::NanoKeeper nanoKeeper(nanoLink, bus);
+
+I2cTurn::I2cTurn() { bus.lock(); }
+I2cTurn::~I2cTurn() { bus.unlock(); }
+bool I2cTurn::wiresOn() const { return wires; }
 
 // The hub's 5 V reads as about 2.5 V on this pin. Start values: the real ones come from the
 // bench test (D-009). Two limits, so it doesn't flicker between on and off.

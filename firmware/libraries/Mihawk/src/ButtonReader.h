@@ -35,7 +35,7 @@ class ButtonReader {
     return counts ? b : NO_BUTTON;
   }
 
-  Button held() const { return down; }
+  Button held() const { return released ? down : NO_BUTTON; }
   uint32_t heldFor(uint32_t ms) const { return down != NO_BUTTON && released ? ms - downSince : 0; }
 
  private:

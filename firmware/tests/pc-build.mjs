@@ -1,4 +1,5 @@
-// Compiles the Launcher, its screens and LVGL for this computer, so they can be tested without a hub.
+// Compiles the Launcher, its screens and LVGL, and the live-mode code for this computer, so they can
+// be tested without a hub.
 // Needs a C++ compiler: Visual Studio Build Tools on Windows, or cc and c++ on macOS and Linux.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -23,14 +24,12 @@ function compilerSettings() {
   return Object.fromEntries(lines.split(/\r?\n/).filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 }
 
-export function buildScreens() {
-  if (!existsSync(lvgl)) throw new Error("LVGL is missing. Run: pnpm bundle:tools");
-  const out = join(firmware, "tests", "build", "screens");
-  mkdirSync(join(out, "lvgl"), { recursive: true });
-  mkdirSync(join(out, "ours"), { recursive: true });
+const cc = windows ? "cl.exe" : "cc";
+const cxx = windows ? "cl.exe" : "c++";
+const object = windows ? ".obj" : ".o";
+
+function compiler(include) {
   const env = compilerSettings();
-  const screens = join(firmware, "libraries", "MihawkScreens", "src");
-  const include = [join(firmware, "lvgl"), lvgl, screens, join(firmware, "libraries", "Mihawk", "src"), join(firmware, "hub")];
   const run = (exe, args, cwd) => {
     writeFileSync(join(cwd, "args.txt"), args.map((a) => `"${a.replaceAll("\\", "/")}"`).join("\n"));
     try {
@@ -43,9 +42,31 @@ export function buildScreens() {
     windows
       ? ["/nologo", "/c", "/MP", "/O2", "/W3", "/utf-8", "/D_CRT_SECURE_NO_WARNINGS", "/DLV_CONF_INCLUDE_SIMPLE", ...(cpp ? ["/std:c++20", "/EHsc"] : ["/std:c11"]), ...include.map((i) => `/I${i}`)]
       : ["-c", "-O2", "-Wall", "-DLV_CONF_INCLUDE_SIMPLE", cpp ? "-std=c++20" : "-std=c11", ...include.map((i) => `-I${i}`)];
-  const cc = windows ? "cl.exe" : "cc";
-  const cxx = windows ? "cl.exe" : "c++";
-  const object = windows ? ".obj" : ".o";
+  const link = (objects, exe, cwd) => run(cxx, windows ? ["/nologo", ...objects, `/Fe:${exe}`] : [...objects, "-lm", "-o", exe], cwd);
+  return { run, flags, link };
+}
+
+export function buildRobot() {
+  const tools = resolve(firmware, "..", "downloaded-sources", "compiler", `${process.platform}-${process.arch}`, "arduino-data", "packages", "esp32", "tools", "esp32-libs");
+  if (!existsSync(tools)) throw new Error("The ESP32 tools are missing. Run: pnpm bundle:tools");
+  const jsmn = join(tools, readdirSync(tools)[0], "include", "espressif__jsmn", "include");
+  const out = join(firmware, "tests", "build", "robot");
+  mkdirSync(out, { recursive: true });
+  const robot = join(firmware, "libraries", "MihawkRobot", "src");
+  const { run, flags, link } = compiler([robot, join(firmware, "libraries", "MihawkPort", "src"), jsmn]);
+  run(cxx, [...flags(true), ...find(robot, ".cpp"), join(firmware, "tests", "robot", "robot.cpp")], out);
+  const exe = join(out, windows ? "robot.exe" : "robot");
+  link(find(out, object), exe, out);
+  return exe;
+}
+
+export function buildScreens() {
+  if (!existsSync(lvgl)) throw new Error("LVGL is missing. Run: pnpm bundle:tools");
+  const out = join(firmware, "tests", "build", "screens");
+  mkdirSync(join(out, "lvgl"), { recursive: true });
+  mkdirSync(join(out, "ours"), { recursive: true });
+  const screens = join(firmware, "libraries", "MihawkScreens", "src");
+  const { run, flags, link } = compiler([join(firmware, "lvgl"), lvgl, screens, join(firmware, "libraries", "Mihawk", "src"), join(firmware, "hub")]);
 
   // LVGL is large, so it is compiled again only when its version or our settings change.
   const stamp = join(out, "lvgl.txt");
@@ -61,7 +82,7 @@ export function buildScreens() {
   run(cxx, [...flags(true), ...find(screens, ".cpp"), join(firmware, "hub", "launcher.cpp"), join(firmware, "tests", "screens", "screens.cpp")], join(out, "ours"));
   const exe = join(out, windows ? "screens.exe" : "screens");
   const objects = [...find(join(out, "lvgl"), object), ...find(join(out, "ours"), object)];
-  run(cxx, windows ? ["/nologo", ...objects, `/Fe:${exe}`] : [...objects, "-lm", "-o", exe], out);
+  link(objects, exe, out);
   return exe;
 }
 

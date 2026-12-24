@@ -188,7 +188,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] 2 × TT gear motors without encoders (D-007).
 - [ ] 2 × MG90S servos (metal gears).
 - [ ] HC-SR04 ultrasonic distance sensor (classic 5 V version).
-- [ ] One 1-channel TCRT5000 line sensor (edge following; was 2-channel, D-018 2026-12-23). It uses one signal of its sensor port and connects directly at 5 V with no level shifting. Part: Makers TCRT5000 line follower sensor, 30.00 EGP (digital output, sensitivity knob).
+- [ ] One 1-channel TCRT5000 line sensor (edge following; was 2-channel, D-018 2026-12-23). It uses signal 1 (A) of its sensor port (D-028) and connects directly at 5 V with no level shifting. Part: Makers TCRT5000 line follower sensor, 30.00 EGP (digital output, sensitivity knob).
 - [ ] 2 × JST XH 4-pin cables, with sensors in clip-on housings.
 - [ ] Hybrid base chassis, 2 × 65 mm TT wheels and a ball caster.
 - [ ] 2 × 18650 cells, the external 2-slot charger, the storage case and the battery safety card.
