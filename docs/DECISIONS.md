@@ -370,7 +370,7 @@ Locked (2026-12-22):
 Status: LOCKED (2026-12-22)
 Decision:
 - English first: all courses and software are written in English.
-- Ready for other languages later, including right-to-left (RTL) languages such as Arabic. Layouts, the block editor and lesson panels must support RTL from the start.
+- Ready for other languages later, including right-to-left (RTL) languages such as Arabic. Arabic is not in version 1 (owner, 2026-12-24, D-029 point 25). Layouts, the block editor and lesson panels must support RTL from the start.
 - A localization library is used across the software and lessons, so adding a language later means translation only (no code or layout changes).
 Consequences:
 - No hard-coded user-facing text: every string goes through the localization files.
@@ -970,5 +970,7 @@ The app plan was checked against these decisions. These points were missing.
 21. Drawn and written by the app agent (auto-approved, 2026-12-24): the ten small face pictures and four value pictures in Picture mode, the message bar at the top, the window with "Disconnect", and that melodies also record the silence between notes. The English and Arabic sentences are used as they are; the owner can still change any of them.
 22. First save (auto-approved, 2026-12-24): right after the compiler files are installed, the app compiles a small program in the background, with the small text "Getting ready…", so the learner's first save is as fast as later ones.
 23. The hub's language files (auto-approved, 2026-12-24): the app puts them on the card together with the pictures, when it connects over USB (D-028 point 58).
+24. The small face pictures in Picture mode (point 21) are approved (owner, 2026-12-24).
+25. No Arabic in version 1 (owner, 2026-12-24). The English version is finished first, with all its features, and no more time goes into Arabic until then. The Arabic text and the mirrored screens made so far stay in the repository as drafts, and learners can't choose them. New features get English text only. Layouts stay ready for right-to-left languages (D-016). Points 20 and 21 stay for later.
 
 **Not decided yet:** whether the installer needs a USB driver on Windows; it depends on the ESP32-S3 board (D-004).

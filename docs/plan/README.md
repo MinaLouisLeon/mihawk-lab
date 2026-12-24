@@ -43,7 +43,7 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 - Keep a licence register for every third-party tool, library, font, image and model we adopt. Each entry has the name, licence, link and whether commercial use is allowed. Start it with the software decisions (D-002).
 - Every tool we distribute, inside the app or in the compiler pack, must have a licence that allows redistribution. GPL tools need their source offered (D-014, D-026).
 - The desktop app never depends on tools installed on the user's machine. Everything ships inside it, except the compiler files: the app downloads the compiler pack, or installs it from a file, on first use (D-014, D-026).
-- English first, ready for RTL languages. There is no hard-coded user-facing text: everything goes through the localization files. Code stays in English (D-016).
+- English first, ready for RTL languages. Version 1 is in English only (D-029 point 25). There is no hard-coded user-facing text: everything goes through the localization files. Code stays in English (D-016).
 - Personal data rules for the whole platform (D-021):
   - no personal data collected by default;
   - no accounts for learners;
