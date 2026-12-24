@@ -7,6 +7,7 @@ export const HUB_ERRORS = [
   "unknown", "bad-value", "busy", "not-paired", "hub-off", "battery-low", "no-card", "bad-card",
   "card-full", "cancelled", "not-found", "protected", "no-device", "wrong-mode", "failed",
   "timeout", "lost", "no-answer", "port-failed", "needs-update", "too-long", "no-free-slot", "bad-name",
+  "no-bluetooth", "not-allowed",
 ] as const;
 export type HubErrorCode = (typeof HUB_ERRORS)[number];
 
@@ -14,6 +15,38 @@ export type HubErrorCode = (typeof HUB_ERRORS)[number];
 export const PROGRAM_ICONS = ["hello", "car", "obstacle", "line", "pet", "radar", "gripper", "dance", "remote", "trophy"] as const;
 export type ProgramIcon = (typeof PROGRAM_ICONS)[number];
 export const LONGEST_NAME = 24; // letters (D-028 point 16)
+
+/** The hub's Bluetooth service and its two ways. */
+export const BLUETOOTH = {
+  service: "8ef59903-217a-45af-9cf4-28a9995b1e8e",
+  toHub: "8ef59904-217a-45af-9cf4-28a9995b1e8e",
+  fromHub: "8ef59905-217a-45af-9cf4-28a9995b1e8e",
+};
+
+/** A hub found nearby. */
+export interface BluetoothHub {
+  id: string;
+  name: string;
+  known: boolean; // this computer has its key
+}
+
+export interface RadioCommand {
+  id: number;
+  do: "search" | "open" | "write" | "close";
+  data?: Uint8Array;
+}
+export interface RadioResult {
+  ok: boolean;
+  error?: string;
+  name?: string;
+}
+/** `window.radio`: only for the window's Bluetooth part. */
+export interface RadioBridge {
+  onCommand(listener: (command: RadioCommand) => void): void;
+  answer(id: number, result: RadioResult): void;
+  data(bytes: Uint8Array): void;
+  closed(): void;
+}
 
 /** What `hello` answers. */
 export interface HubInfo {
@@ -29,9 +62,11 @@ export interface HubInfo {
 
 /**
  * closed: no port. no-answer: the port is open (Serial Monitor works) but the hub didn't answer hello.
- * silent: connected, but pings get no answer. idle: the hub ended the connection.
+ * asking: the hub shows "Connect?". silent: connected, but pings get no answer. idle: the hub ended
+ * the connection. reconnecting: the Bluetooth link was lost and the app tries again.
  */
-export type HubStatus = "closed" | "no-answer" | "connected" | "silent" | "idle" | "needs-update";
+export type HubStatus = "closed" | "no-answer" | "asking" | "connected" | "silent" | "idle" | "needs-update" | "reconnecting";
+export type Via = "usb" | "bluetooth" | "wifi";
 export type EndReason = "lost" | "disconnected" | "program" | "not-paired" | "bye";
 export type PicturesStatus = "current" | "restored" | "skipped" | "no-copy" | "failed";
 
@@ -40,7 +75,8 @@ export type HubUpdate = "same" | "hub-older" | "hub-newer" | "unknown";
 
 export interface HubState {
   status: HubStatus;
-  path?: string;
+  via?: Via;
+  path?: string; // the USB port, or the hub's Bluetooth name
   hub?: HubInfo;
   reason?: EndReason;
   pictures?: PicturesStatus;
@@ -101,6 +137,13 @@ export type OpenMessage = (typeof OPEN_MESSAGES)[number];
 export interface HubApi {
   listPorts(): Promise<Result<PortInfo[]>>;
   connect(path: string): Promise<Result<HubState>>;
+  /** Searches, waits for chooseBluetoothHub, and connects. Call it from a click. */
+  connectBluetooth(): Promise<Result<HubState>>;
+  chooseBluetoothHub(id: string): Promise<void>;
+  onBluetoothHubs(listener: (hubs: BluetoothHub[]) => void): () => void;
+  computerName(): Promise<string>;
+  setComputerName(name: string): Promise<Result<void>>;
+  /** Also ends a search, a "Connect?" that waits, and reconnecting. */
   disconnect(): Promise<Result<void>>;
   state(): Promise<HubState>;
   restart(): Promise<Result<HubState>>;

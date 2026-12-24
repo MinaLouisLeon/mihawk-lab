@@ -1,11 +1,13 @@
 // The screens' way to the hub. Only what HubApi names, and only from our own window.
-import { app, BrowserWindow, ipcMain } from "electron";
+import { app, BrowserWindow, ipcMain, safeStorage } from "electron";
 import { readFile } from "node:fs/promises";
 import { hostname } from "node:os";
 import path from "node:path";
-import { OPEN_MESSAGES, type ProgramToSave, type Result } from "../../shared/hub";
+import { OPEN_MESSAGES, type ProgramToSave, type RadioResult, type Result } from "../../shared/hub";
 import { errorCode, HubError } from "./errors";
+import { Radio, sortHubs } from "./radio";
 import { HubSession } from "./session";
+import { Settings } from "./settings";
 import { listPorts, openUsb } from "./usb";
 import { versionIn } from "./version";
 
@@ -16,10 +18,15 @@ function image(name: string): string {
 }
 
 export function setUpHub(): HubSession {
+  const settings = new Settings(path.join(app.getPath("userData"), "hubs.json"), safeStorage, hostname());
+  // The radio is in the app's window.
+  const radio = new Radio((command) => tell("radio:command", command));
   const session = new HubSession({
     open: openUsb,
     list: listPorts,
-    computerName: hostname(),
+    computerName: () => settings.computerName(),
+    bluetooth: radio,
+    keys: settings,
     pictures: () => readFile(image("card-pictures.bin")).catch(() => null),
     firmwareVersion: () => readFile(image("hub-version.json"), "utf8").then(versionIn, () => null),
   });
@@ -29,6 +36,23 @@ export function setUpHub(): HubSession {
   session.on("state", (state) => tell("hub:state", state));
   session.on("event", (event) => tell("hub:event", event));
   session.on("text", (text) => tell("hub:text", text));
+
+  // Electron leaves choosing a Bluetooth device to the app.
+  let choose: ((id: string) => void) | undefined;
+  const chooseHub = (id: string) => {
+    choose?.(id);
+    choose = undefined;
+  };
+  app.on("web-contents-created", (_event, contents) =>
+    contents.on("select-bluetooth-device", (event, devices, callback) => {
+      event.preventDefault();
+      choose = callback;
+      tell("hub:bluetoothHubs", sortHubs(devices, settings.knownHubs()));
+    }),
+  );
+  ipcMain.on("radio:answer", (_event, id: number, result: RadioResult) => radio.answer(id, result));
+  ipcMain.on("radio:data", (_event, bytes: Uint8Array) => radio.received(bytes));
+  ipcMain.on("radio:closed", () => radio.lost());
 
   const handle = (channel: string, work: (...args: never[]) => unknown) =>
     ipcMain.handle(channel, async (event, ...args): Promise<Result<unknown>> => {
@@ -59,7 +83,14 @@ export function setUpHub(): HubSession {
     if (!(await session.listPorts()).some((p) => p.path === wanted)) throw new HubError("port-failed");
     return session.connect(text(wanted));
   });
-  handle("hub:disconnect", () => session.disconnect());
+  handle("hub:disconnect", () => {
+    chooseHub(""); // ends a search
+    return session.disconnect();
+  });
+  handle("hub:connectBluetooth", () => session.connectBluetooth());
+  ipcMain.handle("hub:chooseBluetoothHub", (_event, id: unknown) => chooseHub(String(id)));
+  ipcMain.handle("hub:computerName", () => settings.computerName());
+  handle("hub:setComputerName", (name: unknown) => settings.setComputerName(text(name)));
   ipcMain.handle("hub:state", () => session.state());
   ipcMain.handle("hub:cancelSave", () => session.cancelSave());
   handle("hub:restart", () => session.restart());

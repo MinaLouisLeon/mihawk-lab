@@ -11,7 +11,7 @@ import { compareVersions, versionIn } from "../dist/main/hub/version.js";
 import { pretendHub, robotProgram } from "./pretend-hub.mjs";
 
 const PICTURES = readFileSync(new URL("../../../firmware/card/system/pictures.bin", import.meta.url));
-const TIMING = { pingMs: 60_000, answerMs: 800, cardMs: 800, formatMs: 3000, speedMs: 300, helloMs: 300, startMs: 2500, resetMs: 1 };
+const TIMING = { pingMs: 60_000, answerMs: 800, cardMs: 800, formatMs: 3000, speedMs: 300, helloMs: 300, startMs: 2500, resetMs: 1, askMs: 3000, reconnectMs: 1500, retryMs: 20 };
 
 before(() => {
   robotProgram();
@@ -28,10 +28,13 @@ async function start({ timing, pictures = true, setUp, connect = true, firmware 
   const hub = await pretendHub();
   if (pictures) hub.put("system/pictures.bin", PICTURES);
   await hub.cmd(`pictures ${pictures ? 1 : 0}`);
+  const keys = new Map();
   const session = new HubSession({
     open: hub.open,
     list: async () => [{ path: "USB" }],
-    computerName: "Laptop 3",
+    computerName: () => "Laptop 3",
+    bluetooth: hub.radio,
+    keys: { key: (name) => keys.get(name), setKey: (name, key) => keys.set(name, key) },
     pictures: async () => PICTURES,
     firmwareVersion: async () => firmware,
     timing: { ...TIMING, ...timing },
@@ -44,7 +47,7 @@ async function start({ timing, pictures = true, setUp, connect = true, firmware 
   open.push({ hub, session });
   await setUp?.(hub);
   if (connect) await session.connect("USB");
-  return { hub, session, seen };
+  return { hub, session, seen, keys };
 }
 
 const until = async (what, test) => {
@@ -419,4 +422,115 @@ test("files: write, list, read, rename and delete; /system is protected", async 
   await fails(session.listFiles("/slots/02-car"), "not-found");
   await fails(session.deleteFile("/system/pictures.bin"), "protected");
   await fails(session.writeFile("/system/x", data), "protected");
+});
+
+// ---- Bluetooth ----
+
+// The learner presses OK (or left) on the hub.
+async function answer(hub, session, yes = true) {
+  await until("asking", () => session.state().status === "asking" && hub.sent.some((m) => m.do === "pair"));
+  let asks;
+  for (const end = Date.now() + 3000; asks !== "Laptop 3"; asks = (await hub.cmd("asks"))[0]) assert.ok(Date.now() < end);
+  await hub.cmd(`answer ${yes ? 1 : 0}`);
+}
+async function overBluetooth(options = {}) {
+  const made = await start({ connect: false, ...options });
+  const connecting = made.session.connectBluetooth();
+  await answer(made.hub, made.session);
+  await connecting;
+  return made;
+}
+
+test("Bluetooth: a new hub asks Connect?, gives a key, and doesn't ask next time", async () => {
+  const { hub, session, keys } = await overBluetooth();
+  assert.deepEqual([session.state().status, session.state().via, session.state().path], ["connected", "bluetooth", "Mihawk-4F2A"]);
+  assert.match(keys.get("Mihawk-4F2A"), /^[0-9a-f]{32}$/);
+  assert.equal((await session.request("read", { source: "button" })).value, "none");
+  await session.disconnect();
+  assert.equal(session.state().status, "closed");
+  hub.sent.length = 0;
+  await session.connectBluetooth();
+  assert.equal(session.state().status, "connected");
+  assert.equal(count(hub, "pair"), 0);
+  assert.equal(hub.sent[0].key, keys.get("Mihawk-4F2A"));
+});
+
+test("Bluetooth: no, no answer in 30 seconds, and giving up while it asks", async () => {
+  const { hub, session, keys } = await start({ connect: false });
+  const refused = session.connectBluetooth();
+  await answer(hub, session, false);
+  await fails(refused, "not-allowed");
+  assert.equal(session.state().status, "closed");
+
+  const slow = session.connectBluetooth();
+  await until("asking", () => session.state().status === "asking" && count(hub, "pair") === 2);
+  await session.request("ping").catch(() => {});
+  await hub.advance(30_000);
+  await fails(slow, "not-allowed");
+
+  const given = session.connectBluetooth();
+  await until("asking", () => session.state().status === "asking" && count(hub, "pair") === 3);
+  const gone = session.disconnect();
+  await fails(given, "cancelled");
+  await gone;
+  assert.equal(keys.size, 0);
+  assert.equal((await hub.cmd("asks"))[0], "-");
+});
+
+test("Bluetooth: a lost link is made again without asking; what ran is stopped", async () => {
+  const { hub, session, seen } = await overBluetooth();
+  const drive = session.perform("motor.drive", { cm: 500 });
+  await until("driving", () => count(hub, "motor.drive"));
+  await session.request("ping");
+  hub.inRange = false;
+  await hub.btDown();
+  assert.deepEqual(await drive, { stopped: true, why: "lost" });
+  assert.equal(session.state().status, "reconnecting");
+  await fails(session.request("stop"), "lost");
+  setTimeout(() => (hub.inRange = true), 100);
+  await until("back", () => session.state().status === "connected");
+  assert.ok(seen.states.includes("reconnecting"));
+  assert.equal(count(hub, "pair"), 1);
+  assert.equal(count(hub, "motor.drive"), 1, "blocks don't restart");
+  await session.request("stop");
+});
+
+test("Bluetooth: it gives up after the time, or when the learner disconnects", async () => {
+  const { hub, session } = await overBluetooth({ timing: { reconnectMs: 200 } });
+  hub.inRange = false;
+  await hub.btDown();
+  await until("gave up", () => session.state().status === "closed");
+  assert.equal(session.state().reason, "lost");
+
+  const second = await overBluetooth();
+  second.hub.inRange = false;
+  await second.hub.btDown();
+  assert.equal(second.session.state().status, "reconnecting");
+  await second.session.disconnect();
+  second.hub.inRange = true;
+  await new Promise((done) => setTimeout(done, 100));
+  assert.equal(second.session.state().status, "closed");
+});
+
+test("Bluetooth: holding OK disconnects, nothing reconnects, and the hub asks again", async () => {
+  const { hub, session, seen } = await overBluetooth();
+  await hub.cmd("holdOk");
+  await until("closed", () => session.state().status === "closed");
+  assert.equal(session.state().reason, "disconnected");
+  assert.ok(!seen.states.includes("reconnecting"));
+  const again = session.connectBluetooth();
+  await answer(hub, session);
+  await again;
+  assert.equal(count(hub, "pair"), 2);
+});
+
+test("Bluetooth: files and slots don't work, and the speed isn't touched", async () => {
+  const { hub, session } = await overBluetooth();
+  await fails(save(session), "wrong-mode");
+  await fails(session.listSlots(), "wrong-mode");
+  await fails(session.formatCard(), "wrong-mode");
+  await hub.cmd("pictures 0");
+  await fails(session.request("face.show", { face: "happy" }), "not-found");
+  assert.equal(count(hub, "usb.speed") + count(hub, "file.write") + count(hub, "file.read"), 0);
+  assert.equal(hub.restarts, 0);
 });

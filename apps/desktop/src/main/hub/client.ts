@@ -14,6 +14,9 @@ export interface Timing {
   helloMs: number; // one try of hello
   startMs: number; // all tries together, for example while the hub restarts
   resetMs: number; // how long the reset wire is held
+  askMs: number; // for "Connect?"; the hub counts 30 seconds as no
+  reconnectMs: number; // after a lost Bluetooth link (D-028 point 38)
+  retryMs: number; // between two tries
 }
 
 // Start values, to tune on a real hub. The 1-second ping is in the protocol.
@@ -27,6 +30,9 @@ export const TIMING: Timing = {
   helloMs: 700,
   startMs: 7000,
   resetMs: 100,
+  askMs: 35_000,
+  reconnectMs: 30_000,
+  retryMs: 1000,
 };
 
 export type Reply = Record<string, unknown> & { ok: boolean };
@@ -52,6 +58,7 @@ export class HubClient extends EventEmitter<{
   private running = new Map<number, (done: Done) => void>();
   private pinger: NodeJS.Timeout | undefined;
   private paused = false;
+  private asked: { resolve(event: HubEvent): void; reject(error: HubError): void } | undefined;
 
   constructor(
     private link: MessageLink,
@@ -72,6 +79,31 @@ export class HubClient extends EventEmitter<{
     else if (info.paired !== false) this.setStatus("connected");
     else this.setStatus("idle", "not-paired");
     return info;
+  }
+
+  /** Asks the learner to press OK on the hub. Answers the key for next time. */
+  async pair(app: string, signal?: AbortSignal): Promise<string | undefined> {
+    let timer: NodeJS.Timeout | undefined;
+    const cancel = () => this.asked?.reject(new HubError("cancelled"));
+    const answer = new Promise<HubEvent>((resolve, reject) => {
+      this.asked = { resolve, reject };
+      timer = setTimeout(() => reject(new HubError("not-allowed")), this.timing.askMs);
+      signal?.addEventListener("abort", cancel);
+      if (signal?.aborted) cancel();
+    });
+    answer.catch(() => {}); // awaited below
+    try {
+      this.setStatus("asking");
+      await this.request("pair", { app });
+      const event = await answer;
+      if (event.accepted !== true) throw new HubError("not-allowed");
+      this.setStatus("connected");
+      return typeof event.key === "string" ? event.key : undefined;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cancel);
+      this.asked = undefined;
+    }
   }
 
   async bye(timeoutMs?: number): Promise<void> {
@@ -173,6 +205,7 @@ export class HubClient extends EventEmitter<{
       this.running.delete(event.id as number);
       resolve?.({ stopped: event.stopped === true, why: event.why as Done["why"] });
     }
+    if (event.event === "pair") this.asked?.resolve(event);
     this.emit("event", event);
     const ended = event.event === "disconnected" ? "disconnected" : event.event === "program" && event.state === "started" ? "program" : undefined;
     if (!ended) return;
@@ -184,6 +217,7 @@ export class HubClient extends EventEmitter<{
     for (const resolve of this.running.values()) resolve({ stopped: true, why });
     this.running.clear();
     if (!requests) return;
+    this.asked?.reject(new HubError("lost"));
     this.stopPing();
     for (const waiting of this.waiting.values()) {
       clearTimeout(waiting.timer);

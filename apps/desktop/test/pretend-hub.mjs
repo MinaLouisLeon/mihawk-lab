@@ -34,6 +34,8 @@ export async function pretendHub() {
     onReply: undefined, // (reply) => "drop" | a changed reply
     onTheWay: 0,
     mostOnTheWay: 0,
+    inRange: true,
+    btDown: undefined, // closes the Bluetooth link there is
   };
 
   const cmd = (text) =>
@@ -57,12 +59,29 @@ export async function pretendHub() {
     }
   };
 
+  let btData = () => {};
+  const toBluetooth = (json) => {
+    const bytes = Buffer.from(`\x1e${json}\n`);
+    const size = hub.pieces || bytes.length;
+    const listener = btData;
+    for (let at = 0; at < bytes.length; at += size) {
+      const part = bytes.subarray(at, at + size);
+      setImmediate(() => listener(part));
+    }
+  };
+
   const answer = (reply) => toApp(Buffer.from(`\x1e${JSON.stringify(reply)}\n`));
 
   const deliver = (out) => {
     for (const line of out) {
       const speed = line.match(/^usb (\d+)$/);
       if (speed) hub.baud = Number(speed[1]);
+      if (line.startsWith("<< ")) toBluetooth(line.slice(3));
+      // The hub gives its last message a moment before it ends the link.
+      if (line === "hang up") {
+        const down = hub.btDown;
+        setTimeout(() => down?.(), 20);
+      }
       if (!line.startsWith("< ")) continue;
       let reply = JSON.parse(line.slice(2));
       if (!reply.event && reply.id !== undefined && hub.asked.delete(reply.id)) hub.onTheWay--;
@@ -157,6 +176,36 @@ export async function pretendHub() {
       },
       close: async () => {},
     };
+  };
+
+  hub.radio = {
+    find: async () => "Mihawk-4F2A",
+    stop: () => {},
+    open: async () => {
+      if (!hub.inRange) throw new Error("not in range");
+      let up = true;
+      let closed = () => {};
+      const down = async () => {
+        if (!up) return;
+        up = false;
+        closed();
+        await hub.cmd("down");
+      };
+      btData = () => {};
+      await hub.cmd("up");
+      hub.btDown = down;
+      return {
+        write: async (bytes) => {
+          if (!up) throw new Error("no link");
+          const message = JSON.parse(Buffer.from(bytes).toString("utf8").slice(1, -1));
+          hub.sent.push(message);
+          void hub.cmd(`bt ${JSON.stringify(message)}`);
+        },
+        onData: (listener) => (btData = listener),
+        onClose: (listener) => (closed = listener),
+        close: down,
+      };
+    },
   };
 
   await start();

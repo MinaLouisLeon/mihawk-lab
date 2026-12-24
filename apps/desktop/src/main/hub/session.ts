@@ -1,17 +1,21 @@
-// The app's one USB connection: opening it, restarting the hub, and the jobs on the card.
+// The app's one connection to a hub, over USB, Bluetooth or Wi-Fi: opening it, getting the hub into
+// the Launcher, and the jobs on the card.
 import { EventEmitter } from "node:events";
-import { PROTOCOL, type Done, type HubEvent, type HubState, type HubUpdate, type PicturesStatus, type PortInfo, type ProgramToSave } from "../../shared/hub";
+import { PROTOCOL, type Done, type HubEvent, type HubState, type HubUpdate, type PicturesStatus, type PortInfo, type ProgramToSave, type Via } from "../../shared/hub";
 import { HubClient, TIMING, type Reply, type Timing } from "./client";
 import { errorCode, HubError } from "./errors";
 import * as files from "./files";
-import { framed } from "./link";
+import { framed, type MessageLink } from "./link";
+import type { BluetoothRadio } from "./radio";
 import { FAST, SLOW, type UsbLink } from "./usb";
 import { compareVersions } from "./version";
 
 export interface SessionOptions {
   open(path: string): Promise<UsbLink>;
   list(): Promise<PortInfo[]>;
-  computerName: string; // shown on the hub
+  computerName(): string; // shown on the hub
+  bluetooth?: BluetoothRadio;
+  keys?: { key(hub: string): string | undefined; setKey(hub: string, key: string): void };
   pictures(): Promise<Uint8Array | null>; // the app's copy of card-pictures.bin
   firmwareVersion(): Promise<string | null>; // of the app's hub firmware, from hub-version.json
   timing?: Partial<Timing>;
@@ -22,8 +26,38 @@ export interface SessionOptions {
 const LINE_ERRORS = ["timeout", "bad-value", "failed"];
 const FACE_TRIES = 5;
 
+// Also gives up when the learner disconnects. A link that opens too late is closed.
+function within<T extends { close(): Promise<void> }>(opening: Promise<T>, ms: number, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    let over = false;
+    const finish = () => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+      over = true;
+    };
+    const stop = () => {
+      finish();
+      reject(new HubError("lost"));
+    };
+    const timer = setTimeout(stop, ms);
+    signal.addEventListener("abort", stop);
+    opening.then(
+      (link) => {
+        if (over) return void link.close().catch(() => {});
+        finish();
+        resolve(link);
+      },
+      (error) => (finish(), reject(error)),
+    );
+  });
+}
+
 export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEvent]; text: [string] }> {
   private usb: UsbLink | undefined;
+  private via: Via | undefined;
+  private closeLink: (() => Promise<void>) | undefined;
+  private trying: AbortController | undefined; // a connection that is being made, or made again
+  private reconnecting = false;
   private client: HubClient | undefined;
   private path: string | undefined;
   private reason: HubState["reason"];
@@ -44,7 +78,8 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
 
   state(): HubState {
     return {
-      status: this.client?.status ?? "closed",
+      status: this.reconnecting ? "reconnecting" : (this.client?.status ?? "closed"),
+      via: this.via,
       path: this.path,
       hub: this.client?.info,
       reason: this.reason,
@@ -59,32 +94,120 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
 
   /** Opens the port without restarting the hub, so a running program goes on. */
   connect(path: string): Promise<HubState> {
+    this.stopTrying();
     return this.job(async () => {
       await this.end();
-      this.reason = this.pictures = this.update = undefined;
       const usb = await this.options.open(path);
-      const client = new HubClient(framed(usb), this.timing);
       this.usb = usb;
-      this.client = client;
-      this.path = path;
       this.speed = SLOW;
-      client.on("status", (status, reason) => {
-        this.reason = reason;
-        if (status === "closed" && this.client === client) void usb.close().catch(() => {});
-        this.changed();
-      });
-      client.on("event", (event) => this.emit("event", event));
-      client.on("text", (text) => this.emit("text", text));
-      this.changed();
+      this.attach("usb", framed(usb), path, () => usb.close());
       await this.greet();
       await this.checkPicturesAfterHello();
       return this.state();
     });
   }
 
+  /** The learner chooses a hub. A new one asks "Connect?" (D-028 points 32-37). */
+  connectBluetooth(): Promise<HubState> {
+    this.stopTrying();
+    const trying = (this.trying = new AbortController());
+    return this.job(async () => {
+      await this.end();
+      const radio = this.options.bluetooth;
+      if (!radio) throw new HubError("no-bluetooth");
+      if (trying.signal.aborted) throw new HubError("cancelled");
+      const name = await radio.find();
+      const link = await radio.open();
+      const client = this.attach("bluetooth", framed(link), name, () => link.close());
+      try {
+        if (trying.signal.aborted) throw new HubError("cancelled");
+        if (!(await this.greet())) throw new HubError("no-answer");
+        if (client.status === "idle" && client.info?.paired === false) {
+          const key = await client.pair(this.options.computerName(), trying.signal);
+          if (key) this.options.keys?.setKey(name, key);
+        }
+      } catch (error) {
+        await this.end();
+        throw error;
+      }
+      return this.state();
+    });
+  }
+
   disconnect(): Promise<void> {
     this.cancelSave();
+    this.stopTrying();
     return this.job(() => this.end());
+  }
+
+  // What waits for a learner or for a link ends now, not after its turn.
+  private stopTrying(): void {
+    this.trying?.abort();
+    this.options.bluetooth?.stop();
+    if (this.reconnecting) {
+      this.reconnecting = false;
+      this.changed();
+    }
+  }
+
+  private attach(via: Via, link: MessageLink, path: string, close: () => Promise<void>): HubClient {
+    const client = new HubClient(link, this.timing);
+    this.client = client;
+    this.via = via;
+    this.path = path;
+    this.closeLink = close;
+    this.reason = this.pictures = this.update = undefined;
+    let was = client.status;
+    client.on("status", (status, reason) => {
+      const before = was;
+      was = status;
+      if (this.client !== client) return;
+      // A link that closes after the hub ended the connection keeps the hub's reason.
+      if (status !== "closed") this.reason = reason;
+      else if (before !== "idle") this.reason = reason;
+      else this.reason ??= reason;
+      if (status === "closed") {
+        void close().catch(() => {});
+        // Only a link that was lost, never one the hub or the learner ended (D-028 point 38).
+        if (via === "bluetooth" && reason === "lost" && (before === "connected" || before === "silent")) this.reconnect(path);
+      }
+      this.changed();
+    });
+    client.on("event", (event) => this.emit("event", event));
+    client.on("text", (text) => this.emit("text", text));
+    this.changed();
+    return client;
+  }
+
+  // Tries for 30 seconds, without asking the hub's "Connect?" again. Blocks don't restart.
+  private reconnect(name: string): void {
+    const trying = (this.trying = new AbortController());
+    this.reconnecting = true;
+    void this.job(async () => {
+      const radio = this.options.bluetooth!;
+      const until = Date.now() + this.timing.reconnectMs;
+      while (!trying.signal.aborted && Date.now() < until) {
+        try {
+          const link = await within(radio.open(), until - Date.now(), trying.signal);
+          const client = this.attach("bluetooth", framed(link), name, () => link.close());
+          try {
+            await client.hello(this.options.computerName(), { key: this.options.keys?.key(name), timeoutMs: this.timing.helloMs });
+          } catch (error) {
+            client.close("lost");
+            throw error;
+          }
+          if (trying.signal.aborted || client.status !== "connected") {
+            this.reconnecting = false;
+            await this.end(); // the hub forgot this computer: the learner connects again
+          } else await this.compare(client);
+          break;
+        } catch {
+          await new Promise((done) => setTimeout(done, this.timing.retryMs));
+        }
+      }
+      if (this.trying === trying) this.reconnecting = false;
+      this.changed();
+    });
   }
 
   cancelSave(): void {
@@ -94,7 +217,8 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   /** Leaves the running program and connects again. */
   restart(): Promise<HubState> {
     return this.job(async () => {
-      await this.restartHub();
+      if (this.via === "usb") await this.restartHub();
+      else await this.open().request("launcher", {}, this.timing.cardMs);
       await this.checkPicturesAfterHello();
       return this.state();
     });
@@ -108,7 +232,8 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
         return await client.request(message, values);
       } catch (error) {
         // The card has no pictures yet: send them and ask again. The hub needs a moment to see them.
-        if (message !== "face.show" || errorCode(error) !== "not-found" || tries >= FACE_TRIES) throw error;
+        // Not over Bluetooth, where files don't work.
+        if (message !== "face.show" || this.via === "bluetooth" || errorCode(error) !== "not-found" || tries >= FACE_TRIES) throw error;
         if (!tries) await this.job(() => this.checkPictures());
         else await this.sleep(200);
       }
@@ -215,12 +340,14 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   }
 
   private async end(): Promise<void> {
-    const { client, usb } = this;
-    if (!client || !usb) return;
-    if (client.status === "connected" || client.status === "needs-update") await client.bye(this.timing.speedMs).catch(() => {});
-    this.client = this.usb = this.path = undefined;
+    const { client, closeLink } = this;
+    if (!client || !closeLink) return;
+    // Over Bluetooth, `bye` also takes back a "Connect?" that waits.
+    const bye = ["connected", "needs-update"].includes(client.status) || (this.via === "bluetooth" && client.status !== "closed");
+    if (bye) await client.bye(this.timing.speedMs).catch(() => {});
+    this.client = this.usb = this.via = this.path = this.closeLink = undefined;
     client.close();
-    await usb.close().catch(() => {});
+    await closeLink().catch(() => {});
     this.changed();
   }
 
@@ -228,9 +355,10 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   private async greet(): Promise<boolean> {
     const client = this.open();
     const until = Date.now() + this.timing.startMs;
+    const key = this.via === "bluetooth" ? this.options.keys?.key(this.path!) : undefined;
     do {
       try {
-        await client.hello(this.options.computerName, { timeoutMs: this.timing.helloMs });
+        await client.hello(this.options.computerName(), { key, timeoutMs: this.timing.helloMs });
         await this.compare(client);
         this.changed();
         return true;
@@ -259,17 +387,22 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   // Slots and files work only while the hub is in the Launcher.
   private async launcher(): Promise<void> {
     const client = this.open();
+    if (this.via === "bluetooth") throw new HubError("wrong-mode"); // files work over USB or Wi-Fi
     if (client.status === "needs-update") throw new HubError("needs-update");
     const inLauncher = () => client.info?.mode === "launcher" && client.status !== "idle";
     if (client.status === "connected" && inLauncher()) return;
     let answered = false;
     try {
-      await client.hello(this.options.computerName, { timeoutMs: this.timing.helloMs });
+      await client.hello(this.options.computerName(), { timeoutMs: this.timing.helloMs });
       answered = true;
     } catch (error) {
       if (errorCode(error) !== "timeout") throw error;
     }
-    if (!answered || client.info?.mode !== "launcher") await this.restartHub();
+    if (this.via === "wifi") {
+      // Only USB has the reset wire.
+      if (!answered) throw new HubError("no-answer");
+      if (client.info?.mode !== "launcher") await client.request("launcher", {}, this.timing.cardMs);
+    } else if (!answered || client.info?.mode !== "launcher") await this.restartHub();
     if (this.client?.status === "needs-update") throw new HubError("needs-update");
   }
 
@@ -315,7 +448,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   // Files go at 921,600. If that fails, at 115,200.
   private async fast<T>(work: (client: HubClient) => Promise<T>): Promise<T> {
     const client = this.open();
-    const fast = await this.switchSpeed(client, FAST);
+    const fast = this.via === "usb" && (await this.switchSpeed(client, FAST));
     try {
       try {
         return await work(client);
@@ -334,7 +467,7 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
   private async checkPicturesAfterHello(): Promise<void> {
     const client = this.client;
     const hub = client?.info;
-    if (client?.status !== "connected" || !hub) return;
+    if (this.via !== "usb" || client?.status !== "connected" || !hub) return; // over USB (D-028 point 58)
     // On USB power only the card isn't used, and a running program has no file messages.
     if (!hub.card || !hub.hubOn || hub.mode !== "launcher") this.pictures = "skipped";
     else await this.checkPictures().catch(() => {});

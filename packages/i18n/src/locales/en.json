@@ -5,6 +5,8 @@
   },
   "hub": {
     "saved": "Saved. Press OK on the hub to start it.",
+    "pressOk": "Press OK on the hub to connect.",
+    "reconnecting": "The connection was lost. Connecting again…",
     "appOld": "Your hub is newer than this app. Update the app.",
     "turnStuck": "The turn didn't finish. Check that nothing is holding the robot.",
     "errors": {
@@ -31,6 +33,8 @@
       "too-long": "This is too long to send to the hub.",
       "no-free-slot": "All 99 places on the hub are taken. Delete a program and try again.",
       "bad-name": "Give your program a name of 1 to 24 letters.",
+      "no-bluetooth": "This computer can't use Bluetooth now. Check that Bluetooth is on.",
+      "not-allowed": "The hub didn't allow the connection. Try again and press OK on the hub.",
       "motion-sensor": "The motion sensor isn't working, so the robot can't turn by degrees.",
       "face-no-card": "Faces need the memory card. Put it in the hub.",
       "face-no-pictures": "The memory card has no faces yet. Connect the hub with a USB cable."

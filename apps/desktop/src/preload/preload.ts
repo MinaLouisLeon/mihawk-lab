@@ -1,6 +1,6 @@
 // `window.hub`. A sandboxed preload can't load our other files, so it imports only types.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
-import type { HubApi } from "../shared/hub";
+import type { HubApi, RadioBridge } from "../shared/hub";
 
 const call = (channel: string, ...args: unknown[]) => ipcRenderer.invoke(`hub:${channel}`, ...args);
 
@@ -15,6 +15,11 @@ function on<T>(channel: string) {
 const hub: HubApi = {
   listPorts: () => call("listPorts"),
   connect: (path) => call("connect", path),
+  connectBluetooth: () => call("connectBluetooth"),
+  chooseBluetoothHub: (id) => call("chooseBluetoothHub", id),
+  onBluetoothHubs: on("bluetoothHubs"),
+  computerName: () => call("computerName"),
+  setComputerName: (name) => call("setComputerName", name),
   disconnect: () => call("disconnect"),
   state: () => call("state"),
   restart: () => call("restart"),
@@ -37,4 +42,12 @@ const hub: HubApi = {
   onProgress: on("progress"),
 };
 
+const radio: RadioBridge = {
+  onCommand: (listener) => void ipcRenderer.on("radio:command", (_event, command) => listener(command)),
+  answer: (id, result) => ipcRenderer.send("radio:answer", id, result),
+  data: (bytes) => ipcRenderer.send("radio:data", bytes),
+  closed: () => ipcRenderer.send("radio:closed"),
+};
+
 contextBridge.exposeInMainWorld("hub", hub);
+contextBridge.exposeInMainWorld("radio", radio);
