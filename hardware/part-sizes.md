@@ -4,7 +4,7 @@ Sizes in mm. Footprints are in `lib/mihawk.pretty/`. Check every row marked "sam
 
 | Part | Size | Pins | Where the numbers come from | Check |
 |---|---|---|---|---|
-| ESP32 30-pin board | 51.6 × 28.2 | 2 × 15, rows 25.4 apart | Web search, public KiCad footprint | sample |
+| ESP32-S3 board (YD-ESP32-S3 type) | 63.5 × 28, with the antenna sticking out 6 | 2 × 22, rows 25.4 apart | RAM page and photos, the maker's public files (D-004) | real board, before the hub boards are ordered |
 | Arduino Nano | KiCad footprint | 2 × 15, rows 15.24 apart | KiCad library | sample |
 | MINI560 5 V | 30.4 × 18 | Pads at the corners | Measured from the RAM photo; listings disagree on the size | sample, important |
 | MX1508 | 21 × 24.6 | Not on a 2.54 grid | Makers size; pin positions measured from a picture | sample, important |
