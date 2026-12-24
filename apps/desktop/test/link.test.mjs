@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { SerialPortMock } from "serialport";
 import { framed, LONGEST } from "../dist/main/hub/link.js";
-import { openUsb } from "../dist/main/hub/usb.js";
+import { listPorts, openUsb } from "../dist/main/hub/usb.js";
 import { errorKey, HUB_ERRORS } from "../dist/shared/hub.js";
 
 function stream() {
@@ -89,4 +89,15 @@ test("every error has a sentence", () => {
   const special = [errorKey("no-device", "motor.turn"), errorKey("no-card", "face.show"), errorKey("not-found", "face.show")];
   assert.deepEqual([...HUB_ERRORS, ...special].sort(), Object.keys(en.hub.errors).sort());
   assert.equal(errorKey("no-device", "read", { source: "distance" }), "no-device");
+});
+
+test("only our hubs are listed: the CH343 socket, not the chip's own USB or other devices", async () => {
+  const ports = [
+    { path: "COM3", vendorId: "1A86", productId: "55D3" },
+    { path: "/dev/ttyACM0", vendorId: "1a86", productId: "55d3" },
+    { path: "COM4", vendorId: "303A", productId: "1001" },
+    { path: "COM5", vendorId: "1A86", productId: "7523" },
+    { path: "COM6" },
+  ];
+  assert.deepEqual((await listPorts(async () => ports)).map((p) => p.path), ["COM3", "/dev/ttyACM0"]);
 });

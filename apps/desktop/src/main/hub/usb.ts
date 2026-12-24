@@ -14,8 +14,16 @@ export interface UsbLink extends ByteLink {
   close(): Promise<void>;
 }
 
-export async function listPorts(): Promise<PortInfo[]> {
-  const ports = await SerialPort.list();
+// How a hub's UART/COM socket shows itself: the board's CH343P chip. From the public schematic of the
+// board (D-004), not checked on a real one. The other socket (303a:1001) isn't used by the firmware.
+export const HUB_USB = [{ vendorId: "1a86", productId: "55d3" }];
+
+export const isHub = (port: { vendorId?: string; productId?: string }) =>
+  HUB_USB.some((id) => id.vendorId === port.vendorId?.toLowerCase() && id.productId === port.productId?.toLowerCase());
+
+/** Only our hubs (D-029 point 5). */
+export async function listPorts(list: () => Promise<PortInfo[]> = () => SerialPort.list()): Promise<PortInfo[]> {
+  const ports = (await list()).filter(isHub);
   return ports.map(({ path, manufacturer, vendorId, productId, serialNumber }) => ({ path, manufacturer, vendorId, productId, serialNumber }));
 }
 
