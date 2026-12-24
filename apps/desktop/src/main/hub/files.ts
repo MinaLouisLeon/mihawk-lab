@@ -91,7 +91,7 @@ export async function writeFile(client: HubClient, path: string, data: Uint8Arra
   await card(client, "file.finish", { path, size: data.length, check, ...(restore && { restore: true }) });
 }
 
-/** Small letters, digits and "-". Empty when the name has none of the first two. */
+/** Small letters, digits and "-". "program" when the name has none of the first two (D-029 point 7). */
 export function folderName(name: string): string {
   return name
     .normalize("NFKD")
@@ -99,7 +99,7 @@ export function folderName(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
-    .slice(0, LONGEST_NAME);
+    .slice(0, LONGEST_NAME) || "program";
 }
 
 /** The project's own slot, otherwise a new folder with the lowest free number. */
@@ -110,9 +110,7 @@ export function chooseSlot(slots: SlotInfo[], project: string, name: string): { 
   let slot = 1;
   while (used.has(slot)) slot++;
   if (slot > 99) throw new HubError("no-free-slot");
-  const words = folderName(name);
-  if (!words) throw new HubError("bad-name");
-  return { slot, folder: `${String(slot).padStart(2, "0")}-${words}` };
+  return { slot, folder: `${String(slot).padStart(2, "0")}-${folderName(name)}` };
 }
 
 export async function saveProgram(
@@ -137,9 +135,12 @@ export async function removeUnfinished(client: HubClient, folder: string): Promi
   await card(client, "file.delete", { path: `/slots/${folder}` });
 }
 
+/** Letters as people see them: an accent or a joined emoji is part of one. */
+export const letterCount = (text: string) => [...new Intl.Segmenter().segment(text)].length;
+
 export function checkProgram({ project, name, icon }: ProgramToSave): void {
   if (!project || !(PROGRAM_ICONS as readonly string[]).includes(icon)) throw new HubError("bad-value");
-  if (!name.trim() || [...name].length > LONGEST_NAME) throw new HubError("bad-name");
+  if (!name.trim() || letterCount(name) > LONGEST_NAME) throw new HubError("bad-name");
 }
 
 /** Is the card's pictures file there, and the same as the app's? */

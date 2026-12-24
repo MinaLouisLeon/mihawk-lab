@@ -29,7 +29,7 @@
       "needs-update": "The hub needs an update before you can use it with this app.",
       "too-long": "This is too long to send to the hub.",
       "no-free-slot": "All 99 places on the hub are taken. Delete a program and try again.",
-      "bad-name": "Give your program a name of up to 24 letters, with at least one letter from A to Z or a number.",
+      "bad-name": "Give your program a name of 1 to 24 letters.",
       "motion-sensor": "The motion sensor isn't working, so the robot can't turn by degrees.",
       "face-no-card": "Faces need the memory card. Put it in the hub.",
       "face-no-pictures": "The memory card has no faces yet. Connect the hub with a USB cable."

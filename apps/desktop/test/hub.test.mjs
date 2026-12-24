@@ -182,7 +182,8 @@ test("slot choice: the project's own, else the lowest free number; folder names"
   assert.deepEqual(chooseSlot([slot(1, "a"), slot(3, "b")], "b", "New"), { slot: 3, folder: "03-x" });
   assert.deepEqual(chooseSlot([slot(1, "a"), slot(3, "b")], "c", "Café Racer 2!"), { slot: 2, folder: "02-cafe-racer-2" });
   assert.equal(folderName("  Line -- follower  "), "line-follower");
-  assert.throws(() => chooseSlot([], "c", "!!!"), { code: "bad-name" });
+  assert.equal(chooseSlot([], "c", "!!!").folder, "01-program");
+  assert.equal(chooseSlot([], "c", "سباق السيارات").folder, "01-program");
   const full = Array.from({ length: 99 }, (_, i) => ({ slot: i + 1, folder: "x", project: "a" }));
   assert.throws(() => chooseSlot(full, "c", "x"), { code: "no-free-slot" });
 });
@@ -223,6 +224,18 @@ test("messages from the screens wait while the speed changes", async () => {
   await saved;
   assert.ok(asked > 5);
   assert.deepEqual(hub.speeds, [921600, 115200]);
+});
+
+test("names in any language: the folder is simple, the hub gets the typed name; 24 seen letters", async () => {
+  const { hub, session } = await start();
+  const name = "سَيّارة السباق"; // with marks that don't count as letters
+  assert.equal((await save(session, { name })).folder, "01-program");
+  assert.equal(JSON.parse(hub.read("slots/01-program/info.json")).name, name);
+  assert.equal((await session.listSlots())[0].name, name);
+  const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}"; // one letter to the eye
+  await save(session, { project: "p2", name: "é".normalize("NFD").repeat(23) + family });
+  await fails(save(session, { project: "p3", name: "a".repeat(25) }), "bad-name");
+  await fails(save(session, { project: "p3", name: "   " }), "bad-name");
 });
 
 test("the hub can't unpack: the file goes unpacked", async () => {
