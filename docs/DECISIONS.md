@@ -796,7 +796,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–27)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–28)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -830,3 +830,7 @@ Live mode (owner approved points 17–26, 2026-12-24):
 25. Sensor values: the distance sensor reports 400 cm when nothing is in range, so blocks like "distance less than 20" work. The `motion` value is how many degrees the robot has turned.
 26. The screen in live mode shows "Connected" until a block shows a face. The face stays until the blocks end or are stopped.
 27. The line sensor uses signal 1 (A) of its sensor port (owner, 2026-12-24).
+
+Faces and sensor screens:
+
+28. Face style (owner, 2026-12-24): eyes and a mouth, version B in `docs/design/faces/1-style.png`. Rejected: eyes only, because some feelings are harder to tell apart.
