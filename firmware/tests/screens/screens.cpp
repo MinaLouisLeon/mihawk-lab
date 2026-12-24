@@ -77,6 +77,8 @@ int main(int, char **argv) {
     else if (c == "changed") launcher.programsChanged(number(1));
     else if (c == "stopped") launcher.programStopped();
     else if (c == "broken") launcher.programBroken();
+    else if (c == "cantTurn") MihawkScreens::cantTurn();
+    else if (c == "blank") MihawkScreens::blank();
     else if (c == "hub") facts.hubOn = number(1);
     else if (c == "card") facts.card = number(1);
     else if (c == "pictures") {  // 0 = the card is out; or another file

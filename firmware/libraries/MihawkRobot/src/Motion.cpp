@@ -39,7 +39,7 @@ Moved Motion::add(float x, float y, float z, float turn, bool driving, uint32_t 
     if (turnHigh - turnLow > STILL_RANGE) turnCount = 0;
     else if (++turnCount == STILL_READINGS) {
       const float average = turnSum / STILL_READINGS;
-      if (fabsf(average) < STILL_LARGEST) drift = average;
+      if (fabsf(average) < STILL_LARGEST) drift = average, measured = true;
       turnCount = 0;
     }
   }

@@ -92,7 +92,20 @@ Decision (locked part): One hub for all bands: a standard, off-the-shelf ESP32 d
 Rationale: Cheaper to start, anyone can source the board, and the design stays open. It also satisfies D-017 (one hub through every band).
 Resolved (2026-12-22): ESP32 variant, second controller and ports are all settled below and in D-006 and D-020.
 Timing (2026-12-22): The hub's brain and contents will be decided after every kit has been reviewed, based on the components shipped in each kit. Inputs: research/02-esp32-pin-budget.md, 03-hub-requirements.md, 04-classic-esp32-30pin-option.md.
-Brain LOCKED (2026-12-22), option 3 of research/04:
+Brain CHANGED (owner, 2026-12-24): the main brain becomes an ESP32-S3 board, starting with one sample. It replaces the classic ESP32 below.
+- Reason: the S3 was dropped on 2026-12-22 only because it wasn't sold locally without a camera, and now it is. The S3 board (N16R8) has 16 MB flash and 8 MB PSRAM, against 4 MB and none. The hub firmware fills 89% of its space today, and the memory for Wi-Fi and Bluetooth together was an open risk.
+- Listings (2026-12-24): RAM "ESP32-S3-1N16R8", 475.00 EGP, https://www.ram-e-shop.com/shop/kit-esp32-s3-1n16r8-wroom-1-esp32-s3-1n16r8-wifi-bluetooth-5-0-ble-mesh-development-board-9280 ; Future Electronics "ESP32-S3-1N16R8", 490.00 EGP, https://store.fut-electronics.com/products/esp32-s3-devkitc-1-copy (its text describes another board). The classic board costs 325.00 EGP.
+- The Arduino Nano stays, with the same jobs. The learner's code doesn't change, because it uses port names (D-020).
+- Order CHANGED (owner, 2026-12-24): no sample is bought now. The board is checked on the internet, and the pin map, hub boards and firmware are updated from that. The facts below still need a check on a real board before the hub boards are ordered.
+- Board facts (2026-12-24, from the RAM and Future photos and the maker's public files, https://github.com/vcc-gnd/YD-ESP32-S3; not checked on a real board):
+  - Both stores show the same type, a YD-ESP32-S3 (VCC-GND). RAM's page gives 63.5 × 28 mm. Two rows of 22 pins, 25.4 mm apart, like the old board. The circuit board is 57 mm long and the antenna sticks out 6 mm.
+  - Two USB-C ports: one through a CH343P chip (code upload and live mode, as now), one straight to the ESP32-S3.
+  - Not usable: 35, 36, 37 (memory), 0, 3, 45, 46 (start-up), 19, 20 (USB), 43, 44 (USB chip), 48 (the board's colour light). 24 pins stay free for the hub, which needs 22.
+  - Buttons and hub power check must be on pins 1 to 10, the only ones that measure voltage while Wi-Fi is on.
+  - The board has its own diode on its 5 V pin, so USB power doesn't flow back into the hub while its "IN-OUT" solder bridge is open. It is open in the photos. With our 1N5817 there would be two diodes in a row, and the board would get a lower voltage.
+- **Not decided yet:** which store, the new pin map (being drawn), whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, the new flash layout (written as 3 MB for programs and 3 MB for the Launcher, waiting for the owner), and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
+
+Brain LOCKED (2026-12-22), option 3 of research/04 (the main brain changed on 2026-12-24, see above):
 - Main brain: classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), makerselectronics.com, 325 EGP. The ESP32-S3 was dropped because it isn't available locally without a camera module.
 - Helper: an ATmega328P on the carrier, running our own fixed firmware. Kids never program it.
 - Job split: the ESP32 runs the round screen, the microSD card, Wi-Fi, Bluetooth, web pages, the kid's program and live mode, and reads the MPU6050. The ATmega runs the sensor ports (5 V), the servo sockets and the Kit 3 speed sensors (hardware interrupts), and protects the ESP32 from kids' wiring mistakes. The MX1508 motors and the buzzer are on the ESP32 (it reads the gyro, so corrected driving runs locally); the buttons use an ESP32 input-only analog pin (the battery level moved to the Nano, 2026-12-23).
@@ -321,7 +334,7 @@ Locked (2026-12-22):
 - File tree in the app (over USB or Wi-Fi): view, delete, upload, download and rename files and slots; format the card as FAT32. /system is protected.
 - Stack 10, localization, project files and lessons:
   - Translation: use-intl (MIT, the core of next-intl) in the app, sharing translation files with the website; Blockly's message files connected to ours; the hub's screen messages come from a language file on the card (/system/lang/en.json), so a new language needs no firmware change. Icons wherever possible.
-  - Project file: one .mihawk file per project (a zip) holding project.json (name, kit, mode, board, format version), blocks (Blockly JSON) and/or C++ code, web pages and screen designs (designer files plus generated HTML), images and sounds, the simulator circuit and snapshots. Its layout matches the card's slot folders, so "Send to hub" writes it straight into a slot. Saved locally in the user's Documents folder. The format version lets later apps open older projects.
+  - Project file: one .mihawkLab file per project (a zip; the ending was .mihawk until 2026-12-24) holding project.json (name, kit, mode, board, format version), blocks (Blockly JSON) and/or C++ code, web pages and screen designs (designer files plus generated HTML), images and sounds, the simulator circuit and snapshots. Its layout matches the card's slot folders, so "Send to hub" writes it straight into a slot. Saved locally in the user's Documents folder. The format version lets later apps open older projects.
   - Lessons: written once in MDX in the private lessons repository; shown on the website (behind teacher login) with Nextra. Screenshots are captured automatically with Playwright (MIT, which also drives Electron and is already used by the company site), so they can be regenerated after UI changes or for new languages. PDFs via Paged.js if needed. Delivery is locked in D-015: the website behind teacher login (corrected 2026-12-22).
 Consequences:
 - Expect a large installer (the ESP32 and AVR toolchains alone are hundreds of MB) that works fully offline.
@@ -692,7 +705,7 @@ Locked (2026-12-22):
   - Releases are built on GitHub with a GitHub Actions workflow. It runs the tools/bundle/ scripts, puts the pinned tools in apps/desktop/resources/ (cached between builds), builds the installers and attaches them to a GitHub Release. Build output (dist/, out/) is never committed.
   - The same workflow compiles the firmware images (Launcher, ATmega helper, ESP32-CAM) and attaches them to the same release, so app and firmware versions match.
   - CI does not run Playwright. Lesson screenshots are generated only on the owner's machine, from the Windows build of the app, and stored in the private lessons repository.
-  - Exported web pages live inside each .mihawk project on the learner's computer, not in the repository.
+  - Exported web pages live inside each .mihawkLab project on the learner's computer, not in the repository.
   - Small libraries APPROVED (2026-12-22), each added to the licence register with its licence checked before use: electron-builder (MIT, installers), serialport (MIT, USB serial), bonjour-service (MIT, mDNS), Aedes (MIT, laptop MQTT broker), Electron's built-in Web Bluetooth (no extra library), uPlot (MIT, charts), Papa Parse (MIT, CSV), Zustand (MIT, app state), QRCode by ricmoo (replaced 2026-12-24, D-028 point 11; MIT; QR code on the hub screen).
   - Installers (2026-12-22): Windows, macOS (Apple Silicon and Intel) and Linux (.deb and .rpm). No code signing at first; the lessons explain how to allow the app past the Windows and macOS warnings. Updates by manual download: the app or the website shows that a new version exists, and the teacher downloads and installs it by hand.
   - Release notes carry no AI attribution.
@@ -701,7 +714,7 @@ Locked (2026-12-22):
 - Nextra is dropped (2026-12-22, supersedes "Nextra for lesson pages" in D-014): the website uses plain Next.js for all public pages; lessons are downloaded from Supabase after login and shown by our own lesson viewer.
 - Lesson folder contents (2026-12-22), e.g. courses/kit-1/01-hello-robot/:
   - index.mdx: one file with the 10 class sections and the teacher notes (D-015). Only approved teachers can read lessons.
-  - starter.mihawk and solution.mihawk project files.
+  - starter.mihawkLab and solution.mihawkLab project files.
   - media/: photos and build-step images.
   - screenshots/: made on the owner's machine from the Windows build.
   - Each kit folder also holds curriculum-map.mdx, rubric.mdx, the certificate, and competitions/ (rules sheets, arena and track files).
@@ -796,7 +809,7 @@ Not decided yet:
 - Whether the same workflow applies to Kits 2–4.
 
 ## D-028: Kit 1 firmware gaps
-Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–39)
+Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–68)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
@@ -883,3 +896,57 @@ Room in the hub's flash (the Launcher is 97% full):
 56. All the hub's pictures move to the card: the faces, the program icons and the pictures of the hub's own screens (owner, 2026-12-24). This frees about 150 KB. Rejected: packing them inside the firmware, keeping some of them in the hub, and leaving it as it is.
 57. When the hub can't read the card, its screens show words only, for example "Insert card" and "Switch me on". A face block then shows "Insert card" on the hub, and the app shows a friendly message. Everything else in live mode still works.
 58. The app checks the pictures on the card when it connects over USB, and puts them back when they are missing or old. This also covers a new or formatted card.
+
+The hub library, for programs on the card. Points 59–66 approved by the owner (2026-12-24):
+
+59. The port number: the learner names the sensor once at the top of the program, `DistanceSensor sonar(2);`, then uses `sonar.distance()`. This fits both D-006 (the learner chooses the port in code) and D-020. Rejected: `sonar.distance(2)` every time.
+60. Command names:
+    - driving: `robot.forward(30)`, `robot.backward(30)`, `robot.turnRight(90)`, `robot.turnLeft(90)`, `robot.drive(50, 50)` and `robot.stop()`;
+    - speed is optional, for example `robot.forward(30, 80)`;
+    - other parts: `servo1.move(90)`, `face.show(HAPPY)`, `sound.note("C4", 500)` and `line.seen()`.
+61. `robot.forward(30)` finishes before the next line starts, like the blocks.
+62. Two things at once: `together(dance, sing)` runs both. `whenPressed(BUTTON_OK, dance)` runs one when a button is pressed.
+63. When the blocks end, motors and sound stop, the servos hold and the last face stays. Holding OK goes back to the Launcher.
+64. When something is wrong in a program: a missing distance sensor stops the robot, and the hub shows "Check port 2", because the robot could otherwise drive into a wall. Without a working motion sensor, turns are skipped and the hub shows a warning.
+65. The normal Arduino commands are built now, not in Kit 3, because sensor timing must be tested before the board is ordered (D-020). `analogRead` gives 0–1023, like the Arduino Uno.
+66. The first version of the library has no Wi-Fi and no Bluetooth inside programs, until the memory is measured on a real hub (points 39 and 55). The phone car works from the Launcher.
+67. More command names (owner, 2026-12-24), for the blocks that had none (D-029 point 3):
+    - when the robot is moved: `whenPickedUp(dance)`, `whenShaken(dance)` and `whenBumped(dance)`;
+    - a held button: `held(BUTTON_LEFT)`;
+    - degrees turned since the start, right is plus: `robot.turned()`;
+    - a value on the screen: `face.show(sonar)`, `face.show(line)`, `face.showTurned()` and `face.showBattery()`;
+    - the radar: `face.radar(servo1, sonar)`.
+68. The radar when the blocks end (owner, 2026-12-24): it keeps moving until Stop, or until OK is held on the hub, so one "show radar" block is enough for the Radar scanner robot. Motors and sound still stop (point 63). Rejected: ending it with the blocks, so the learner must add "repeat forever".
+
+## D-029: Kit 1 application gaps
+Status: LOCKED (2026-12-24, owner approved points 1–12, then points 13 and 14)
+
+The app plan was checked against these decisions. These points were missing.
+
+1. Look: Claude draws pictures of the main screens first, and the owner approves them before they are built. Colours and font (Manrope) are the company website's, as on the hub (D-028 point 12). The style of the screens is approved (owner, 2026-12-24). The blocks were redrawn in Scratch style, as D-011 and D-014 say, and the owner approved that style for both modes the same day: Block mode with Blockly's Zelos renderer and coloured categories on the left; Picture mode with picture blocks that join side by side. The blocks and categories shown are samples; the block list is approved separately (point 3).
+2. Picture mode or Block mode (D-011): the learner chooses for each new project. A project can change from Picture to Block mode, but not back.
+3. Kit 1 blocks: Claude writes the full list, for both modes, and the owner approves it. Approved (owner, 2026-12-24): the list in `docs/design/app/blocks.md` and its pictures 12, 13a and 13b, with all its recommendations:
+   - Limits: 500 cm, 360 degrees, 100 repeats, 60 seconds.
+   - Speed: a "set speed" block, only in Block mode. Picture mode always drives at 50 %.
+   - Picture mode: "wait until" is the only condition ("near" is closer than 20 cm); no if and no variables. One "start driving" block with forward, back, curve left and curve right. To test on a real robot: the curve values.
+   - The small piano: 13 keys, C4 to C5, with the black keys.
+   - Only in Block mode: write in the Serial Monitor, degrees turned, random numbers.
+   - Phone buttons: "when pressed" and "when let go". If nothing is under "when let go", the driving stops by itself.
+   - A program ends after its last block. With a button or motion start block, or while the radar is on (D-028 point 68), it goes on until Stop, or until OK is held on the hub.
+   - A new sensor block starts with the last port chosen for that sensor in the project.
+   - Categories: Start, Move, Servo, Face, Sound, Control, and in Block mode also Sense, Numbers, Variables.
+   - Left out of Kit 1: slow servo moves, releasing a servo, stopping a sound, the battery as a number, own blocks.
+   - The commands for robot moved, button held, degrees turned, a value on the screen and the radar: D-028 point 67.
+4. Running: a big "Run" button (live mode) and a separate "Save to robot" button (upload mode). Step-by-step and the Serial Monitor appear only in Block mode.
+5. Connecting by USB: a "Connect" button that shows only our hubs. If there is just one, it connects at once. How the app recognises our hubs depends on the USB chip of the ESP32-S3 board (D-004): check it with the sample.
+6. Cancelling a save: the app has a Cancel button, and it deletes the unfinished program. Holding OK on the hub also cancels (D-028 point 44).
+7. Program names may be in Arabic or any other language. The folder on the card then gets a simple name (`NN-program`), and the hub shows the typed name. To check: the hub's font has no Arabic letters yet.
+8. Projects are saved in `Documents/Mihawk Lab`, automatically.
+9. Repairing a hub: the tool that writes the hub's firmware (esptool) ships inside the app, so "Restore hub" and hub updates work without the compiler pack and without internet. This changes D-026 for this one tool. Its source is offered (GPL, D-002).
+10. Hub updates: the app compares the hub's firmware version with its own copy. If the hub is newer, the app asks to update the app.
+11. Connecting the computer by Wi-Fi: the learner joins the hub's network in the computer's settings, then presses "Connect by Wi-Fi". The computer has no internet meanwhile.
+12. Phone page builder in Kit 1: buttons only (D-018).
+13. Project files (owner, 2026-12-24): the app packs and opens them with the fflate library (MIT, no dependencies). Their names end in `.mihawkLab`.
+14. Project names (owner, 2026-12-24): the app names a new project by itself, "My robot 1", "My robot 2" and so on, and the learner can rename it at any time. Young children can start without typing.
+
+**Not decided yet:** whether the installer needs a USB driver on Windows; it depends on the ESP32-S3 board (D-004). The wording of the app's error sentences also waits for approval.

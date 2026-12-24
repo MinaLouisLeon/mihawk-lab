@@ -31,8 +31,7 @@ static void watchOk(void *) {
 // The ESP32 tools ask this at every start. Yes: leave a program unmarked, so the next start is the Launcher.
 extern "C" bool verifyRollbackLater() { return Mihawk::runningAsProgram(); }
 
-// Runs before setup().
-extern "C" void initVariant() {
+static void keepProgram() {
   if (!Mihawk::runningAsProgram()) return;
   // An upload from the Arduino IDE has no such mark, so the next start is chosen here.
   esp_ota_img_states_t state;
@@ -44,4 +43,16 @@ extern "C" void initVariant() {
     notes.end();
   }
   xTaskCreate(Mihawk::watchOk, "ok", 3072, nullptr, 1, nullptr);
+}
+
+// The Mihawk library has this one: the screen, the battery and the robot, in every program. The
+// Launcher doesn't use that library.
+namespace Mihawk {
+void startServices() __attribute__((weak));
+}
+
+// Runs before setup().
+extern "C" void initVariant() {
+  keepProgram();
+  if (Mihawk::startServices) Mihawk::startServices();
 }

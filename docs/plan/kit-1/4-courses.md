@@ -67,7 +67,7 @@ The first target is classroom, teacher-led teaching. Kit sharing, session length
 ## 5. Writing and screenshots (D-014 stack 10, D-024)
 
 - [ ] Lessons live in the git-ignored `courses/kit-1/` folder, one folder per lesson (D-025). They are written once in MDX, in English first and RTL-ready (D-016).
-- [ ] Each lesson folder holds `index.mdx` (the 10 class sections and the teacher notes), `starter.mihawk`, `solution.mihawk`, `media/` and `screenshots/` (D-025).
+- [ ] Each lesson folder holds `index.mdx` (the 10 class sections and the teacher notes), `starter.mihawkLab`, `solution.mihawkLab`, `media/` and `screenshots/` (D-025).
 - [ ] `courses/kit-1/` also holds `curriculum-map.mdx`, `rubric.mdx`, the certificate and `competitions/` (D-025).
 - [ ] Screenshots are captured with Playwright on the owner's machine, from the Windows build of the app. They are never made in CI (D-025, D-014).
 - [ ] The Kit 1 UI should be stable before its lessons are written (D-024).

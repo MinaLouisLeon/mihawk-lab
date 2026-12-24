@@ -34,6 +34,8 @@ static const struct {
   {"openPage", "Open page"},
   {"choosePage", "Choose a page"},
   {"noPages", "No pages yet"},
+  {"motionSensor", "Motion sensor"},
+  {"cantTurn", "Can't turn"},
 };
 static char *translated[TEXT_COUNT];
 

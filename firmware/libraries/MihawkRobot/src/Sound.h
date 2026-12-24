@@ -18,6 +18,7 @@ class Sound {
   void stop(End why);
   int loop(uint32_t ms);  // the tone right now, 0 = silence
   bool ended(int32_t &id, End &why);
+  bool running(int32_t i) const { return at < count && id == i; }
 
  private:
   Note notes[MOST_NOTES];

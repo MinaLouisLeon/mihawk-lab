@@ -28,7 +28,6 @@ class Card : public MihawkScreens::Items {
     String folder, name, icon;
   };
   void readSlots();
-  void readWords();
   bool mounted = false, unreadable = false;
   uint8_t failed = 0;
   uint32_t last = 0;

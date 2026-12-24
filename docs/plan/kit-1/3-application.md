@@ -21,6 +21,10 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 
 - [ ] Electron (MIT). It bundles its own Chromium, so Web Serial and Web Bluetooth behave the same on Windows, macOS and Linux. Node.js runs the bundled compiler.
 - [ ] TypeScript, React and Vite.
+- [ ] Pictures of the main screens, approved by the owner before they are built (D-029 point 1). The style of the screens and of the blocks is approved (pictures 3 and 4, both modes). Left: redraw the other pictures that show blocks (6, 7, 10, 11).
+- [ ] Connecting by USB: a "Connect" button that shows only our hubs, and connects at once if there is just one (D-029 point 5).
+  - Written (2026-12-24): the connection itself, `apps/desktop/src/main/hub/`. 27 tests run it against the real hub code on the computer. Left: the button, recognising our hubs, and a real hub.
+- [ ] Connecting by Wi-Fi: the learner joins the hub's network, then presses "Connect by Wi-Fi" (D-029 point 11).
 
 ## 3. Languages (D-016, D-014 stack 10)
 
@@ -37,6 +41,8 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - **Picture mode** for ages 6–7: large icon blocks, ScratchJr style, almost no text. It uses our own horizontal, large-icon renderer.
   - **Block mode** for ages 8+: Scratch-style text and icon blocks, using Blockly's Zelos renderer.
 - [ ] The same robots and lessons work in both modes.
+- [ ] The learner chooses the mode for each new project. Picture mode can change to Block mode, but not back (D-029 point 2).
+- [ ] The full list of Kit 1 blocks for both modes, approved by the owner (D-029 point 3). The list is approved (`docs/design/app/blocks.md`). Left: build the blocks.
 - [ ] One set of block definitions generates three things:
   - C++ for upload;
   - live-mode commands;
@@ -47,6 +53,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 
 ## 5. Running code (D-011, D-014 stack 5–6)
 
+- [ ] A big "Run" button (live mode) and a separate "Save to robot" button (upload mode). Step-by-step and the Serial Monitor only in Block mode (D-029 point 4).
 - [ ] **Live mode**, the default for Kit 1:
   - blocks run in the app on JS-Interpreter (Apache-2.0), with block highlighting, pause and step;
   - each action is sent as a command to the hub over USB, Bluetooth LE or Wi-Fi, with the same message list (D-028);
@@ -57,7 +64,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] **Upload mode:** blocks generate Arduino C++, which is compiled and saved on the robot. Untethered, fast robots (sumo, line race) use upload mode.
 - [ ] Hub-off warning (D-009, 2026-12-23): when the hub reports that it runs from USB only, show "Your hub is switched off. Turn it on to use motors, servos and sensors." It disappears when the hub is turned on. Uploading code to the ESP32 still works. The text is in the translation files (D-016).
 - [ ] Compiler and upload: arduino-cli (GPL-3.0), a separate program with its source offered. It comes in the compiler pack (D-026) with:
-  - the arduino-esp32 and ArduinoCore-avr board files, trimmed to the classic ESP32 and the ATmega328P;
+  - the arduino-esp32 and ArduinoCore-avr board files, trimmed to the ESP32-S3 (the hub, D-004, 2026-12-24), the classic ESP32 (the ESP32-CAM) and the ATmega328P;
   - esptool and avrdude;
   - clangd.
 - [ ] Shipped inside the app, never downloaded (D-026): our own libraries (`firmware/libraries`, including the Mihawk library), passed to arduino-cli with `--libraries`, and our compiled firmware images (hub Launcher, ATmega helper, ESP32-CAM).
@@ -78,24 +85,26 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] Saving a program on the hub (D-028 points 40–47): the steps are in `docs/protocol/app-to-hub.md`.
   - Send it packed at 921,600 baud. If that fails, use 115,200; if the hub can't unpack, send it unpacked.
   - The project's hidden ID finds its slot. A new project gets the lowest free number, up to 99.
+  - A Cancel button; the app deletes the unfinished program (D-029 point 6). Names may be in any language: the folder is then `NN-program` (D-029 point 7).
   - After saving, tell the learner to press OK on the hub. The app never starts a saved program by itself.
   - When the hub is off, ask to switch it on. When the card can't be read, offer to format it, after a warning that everything on it is erased. After formatting, put the default `/system` files back.
 - [ ] When the hub connects over USB, check the pictures on its card and put them back if they are missing or old (D-028 point 58). The app's copy is `card-pictures.bin` in the firmware images. A face block without a card shows a friendly message (point 57).
 - [ ] Settings: a "New Wi-Fi password" button, over USB only (D-028 point 54).
-- [ ] Project file: one `.mihawk` file per project (a zip). It holds:
+- [ ] Project file: one `.mihawkLab` file per project (a zip, made with fflate, D-029 point 13). It holds:
   - `project.json` (name, hidden ID, kit, mode, board, format version);
   - blocks (Blockly JSON) and/or C++ code;
   - web pages and screen designs;
   - images and sounds;
   - the simulator circuit and snapshots.
 - [ ] The project file's layout matches the card's slot folders, so "Send to hub" writes it straight into a slot. When saving a program, the learner picks its icon for the hub screen, one of the ten in `firmware/art/programs/` (all except `phone`, the Launcher's own), and types a name of up to 24 letters (D-028).
-- [ ] Projects are saved locally in the user's Documents folder. The format version lets later apps open older projects.
+- [ ] A new project gets a name by itself ("My robot 1"), and the learner can rename it at any time (D-029 point 14).
+- [ ] Projects are saved automatically in `Documents/Mihawk Lab` (D-029 point 8). The format version lets later apps open older projects.
 
 ## 7. Web creator, remote-control mode (D-013, D-018, D-014 stack 8)
 
 - [ ] Our own drag-and-drop builder, in React with dnd-kit (MIT), on a phone-shaped canvas.
 - [ ] Our own widgets, with Blockly for page logic.
-- [ ] Kit 1 scope: simple drag-and-drop remote-control buttons (D-013), for robot 9, the phone remote car.
+- [ ] Kit 1 scope: buttons only (D-029 point 12), simple drag-and-drop remote-control buttons (D-013), for robot 9, the phone remote car.
 - [ ] The pages say "Someone else is driving" when another phone or app is connected, and try again (D-028 point 52).
 - [ ] Export: clean HTML, CSS and JS, plus a tiny runtime script that connects widgets to the hub over WebSockets.
 - [ ] Pages are compressed and stored on the hub's microSD card.
@@ -107,7 +116,8 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 - [ ] No code signing at first.
 - [ ] Updates by manual download: the app shows that a new version exists, and the teacher downloads it from GitHub Releases.
 - [ ] The app offers hub firmware updates over USB; the hub then updates the Nano by itself (D-028).
-- [ ] A "Restore hub" button puts the Launcher back on the hub (D-028).
+  - The app compares versions. If the hub is newer, it asks to update the app (D-029 point 10). The hub needs a real version number for this; today it is 0.0.0.
+- [ ] A "Restore hub" button puts the Launcher back on the hub (D-028). It works without the compiler pack and without internet: esptool ships inside the app (D-029 point 9).
 
 ## 9. Faces and melodies (D-018)
 

@@ -4,8 +4,6 @@
 #include "Message.h"
 
 using namespace MihawkPort;
-using MihawkScreens::NOTHING_CM;
-using MihawkScreens::Scene;
 
 namespace MihawkRobot {
 
@@ -14,19 +12,6 @@ static const uint32_t SILENCE_MS = 2000;
 static const uint32_t ANSWER_MS = 30000;  // for "Connect?" (D-028 point 36)
 static const uint32_t IDLE_MS = 10000;    // a Bluetooth link that nobody uses
 static const uint32_t SLOW_USB = 115200, FAST_USB = 921600;
-static const uint32_t SCENE_EVERY_MS = 66;  // as often as the Nano measures a distance
-static const uint32_t SWEEP_MS = 3000;      // the radar, from one side to the other (start value)
-static const uint32_t RADAR_START_MS = 500;
-static const uint32_t FIRST_VALUE_MS = 500;  // a distance sensor that was just set up
-static const uint8_t LINE_SIGNAL = 0;  // signal 1 (A) of its port (D-028)
-// Servo MG90S, start values
-static const int SERVO_0_US = 500, SERVO_180_US = 2400;
-static const int SERVO_MS_PER_DEGREE = 2;
-static int servoUs(int angle) { return SERVO_0_US + (SERVO_180_US - SERVO_0_US) * angle / 180; }
-
-enum : uint8_t { PORT_NONE, PORT_DISTANCE, PORT_LINE, PORT_PINS };
-enum : uint8_t { READ_DISTANCE, READ_LINE, READ_MOTION, READ_BATTERY, READ_BUTTON, READ_PIN };
-
 // ---- Reading a message ----
 
 void Live::receive(Link link, char c, uint32_t ms) {
@@ -109,49 +94,24 @@ void Live::ended(int32_t id, End why) {
 void Live::tellEnded() {
   int32_t id;
   End why;
-  while (drive.ended(id, why)) ended(id, why);
-  while (sound.ended(id, why)) ended(id, why);
+  while (act.ended(id, why)) ended(id, why);
 }
 
 // ---- Doing it ----
 
 void Live::stopAll(End why, bool servosToo, uint32_t ms) {
-  drive.stop(why, ms);
-  sound.stop(why);
+  act.stopAll(why, servosToo, ms);
   tellEnded();
-  radar.on = false;
-  shows = Scene();
-  if (!servosToo) return;
-  for (auto &s : servos) {
-    if (s.busy) ended(s.id, why);
-    s.busy = false;
-  }
-  for (uint8_t i = 0; i < 2; i++) {
-    if (servos[i].angle >= 0 && power.hubOn) body.servoOff(i);
-    servos[i].angle = -1;  // someone may turn it by hand now
-  }
-}
-
-void Live::stopRadar() {
-  if (!radar.on) return;
-  radar.on = false;
-  shows = Scene();
 }
 
 void Live::close(End why, uint32_t ms) {
-  stopAll(why, true, ms);
-  if (power.hubOn) body.nanoStop();
-  memset(devices, 0, sizeof(devices));
-  analogPins = problemsTold = 0;
+  act.close(why, ms);
+  tellEnded();
+  problemsTold = 0;
   watchCount = 0;
   jobs.forget();
   if (fastUsb) body.usbSpeed(SLOW_USB);
   fastUsb = false;
-}
-
-bool Live::canAct(const char *&error) const {
-  error = !power.hubOn ? "hub-off" : power.empty ? "battery-low" : nullptr;
-  return !error;
 }
 
 static int pinNumber(const Live *, const char *text, int n) {  // PORT1_A ... PORT5_B
@@ -182,37 +142,15 @@ const char *Live::source(const Message &m, int object, Source &s) {
 }
 
 const char *Live::value(const Source &s, char *text, size_t size, uint32_t ms) {
-  uint16_t bits, analog[4];
-  switch (s.what) {
-    case READ_MOTION:
-      if (!motion.works()) return "no-device";
-      snprintf(text, size, "%d", static_cast<int>(lroundf(motion.heading())));
-      return nullptr;
-    case READ_BATTERY:
-      if (!power.hubOn) return "hub-off";
-      snprintf(text, size, "%u", power.percent);
-      return nullptr;
-    case READ_BUTTON: snprintf(text, size, "\"%s\"", held); return nullptr;
-  }
-  if (!power.hubOn) return "hub-off";
-  if (s.what == READ_DISTANCE) {
-    if (devices[s.at] != PORT_DISTANCE) return "wrong-mode";
-    uint16_t mm, age;
-    uint8_t problem;
-    if (!body.distance(s.at, mm, age, problem)) return "failed";
-    if (problem) return "no-device";
-    // Not measured since it was set up: the first value comes in a moment.
-    const uint32_t since = ms - setupAt[s.at];
-    if (since < FIRST_VALUE_MS && age + 20u >= since) return "busy";
-    const float cm = mm == NOTHING_IN_RANGE || mm > NOTHING_CM * 10 ? NOTHING_CM : mm / 10.0f;
-    snprintf(text, size, "%.4g", cm);
+  if (s.what == READ_BUTTON) {
+    snprintf(text, size, "\"%s\"", held);
     return nullptr;
   }
-  if (s.what == READ_LINE ? devices[s.at] != PORT_LINE : devices[s.at / 2 + 1] != PORT_PINS) return "wrong-mode";
-  if (!body.pins(bits, analog)) return "failed";
-  if (s.what == READ_LINE) snprintf(text, size, "%s", bits >> ((s.at - 1) * 2 + LINE_SIGNAL) & 1 ? "true" : "false");
-  else if (s.at % 2 == 0 && s.at < 8 && (analogPins >> (s.at / 2) & 1)) snprintf(text, size, "%u", analog[s.at / 2]);
-  else snprintf(text, size, "%d", bits >> s.at & 1);
+  float v;
+  if (const char *error = act.read(s, v, ms)) return error;
+  if (s.what == READ_LINE) snprintf(text, size, "%s", v ? "true" : "false");
+  else if (s.what == READ_DISTANCE) snprintf(text, size, "%.4g", v);
+  else snprintf(text, size, "%d", static_cast<int>(lroundf(v)));
   return nullptr;
 }
 
@@ -229,7 +167,7 @@ void Live::take(Link link, const char *name, uint32_t ms) {
   owner = link;
   silent = false;
   heard = ms;
-  motion.resetHeading();
+  act.motion.resetHeading();
 }
 
 void Live::loadKeys(const uint8_t *stored, int count) {
@@ -330,7 +268,7 @@ const char *Live::handle(const Message &m, uint32_t ms) {
       open = false;
     }
     reply("{\"id\":%d,\"ok\":true,\"name\":\"%s\",\"protocol\":\"1.0\",\"firmware\":\"%s\",\"nano\":\"%s\",\"mode\":\"launcher\",\"card\":%s,\"hubOn\":%s,\"paired\":%s}",
-        id, info.name, info.firmware, info.nano, info.card ? "true" : "false", power.hubOn ? "true" : "false", known ? "true" : "false");
+        id, info.name, info.firmware, info.nano, info.card ? "true" : "false", act.powered().hubOn ? "true" : "false", known ? "true" : "false");
     return "";
   }
   if (is("bye")) {
@@ -372,7 +310,7 @@ const char *Live::handle(const Message &m, uint32_t ms) {
   if (is("launcher")) return nullptr;  // this is the Launcher
   if (const FileDo job = FileJobs::which(m, what); job != FileDo::NOTHING) {
     if (from == Link::BLUETOOTH) return "wrong-mode";
-    if (!canAct(error)) return error;
+    if (!act.canAct(error)) return error;
     error = jobs.add(job, m, id);
     return error ? error : "";  // the answer comes when it is done
   }
@@ -382,7 +320,7 @@ const char *Live::handle(const Message &m, uint32_t ms) {
       reply("{\"id\":%d,\"ok\":true,\"name\":\"%s\",\"password\":\"%s\",\"on\":%s}", id, info.name, info.password, info.wifiOn ? "true" : "false");
       return "";
     }
-    if (!power.hubOn) return "hub-off";
+    if (!act.powered().hubOn) return "hub-off";
     const char *password = body.newWifiPassword();
     if (!password) return "failed";
     reply("{\"id\":%d,\"ok\":true,\"password\":\"%s\"}", id, password);
@@ -395,33 +333,25 @@ const char *Live::handle(const Message &m, uint32_t ms) {
   if (is("motor.drive")) {
     float cm;
     if (!m.number("cm", cm) || fabsf(cm) > 10000 || !m.whole("speed", 1, 100, speed)) return "bad-value";
-    if (canAct(error)) drive.drive(id, cm, speed, ms);
-    return error;
+    return act.forward(id, cm, speed, ms);
   }
   if (is("motor.turn")) {
     float degrees;
     if (!m.number("deg", degrees) || fabsf(degrees) > 36000 || !m.whole("speed", 1, 100, speed)) return "bad-value";
-    if (!canAct(error)) return error;
-    if (!motion.works()) return "no-device";
-    drive.turn(id, degrees, speed, ms);
-    return nullptr;
+    return act.turn(id, degrees, speed, ms);
   }
   if (is("motor.run")) {
     int left = 0, right = 0;
     if (!m.needed("left", -100, 100, left) || !m.needed("right", -100, 100, right)) return "bad-value";
-    if (canAct(error)) drive.run(left, right);
-    return error;
+    return act.run(left, right);
   }
-  if (is("motor.stop")) return drive.stop(End::STOPPED, ms), nullptr;
-  if (is("motor.testDrive")) {
-    if (canAct(error)) drive.testDrive(id, ms);
-    return error;
-  }
+  if (is("motor.stop")) return act.drive.stop(End::STOPPED, ms), nullptr;
+  if (is("motor.testDrive")) return act.testDrive(id, ms);
   if (is("motor.setDistance")) {
     float cm;
     if (!m.number("cm", cm) || cm < 5 || cm > 500) return "bad-value";
-    drive.setCmPerSecond(cm * 1000 / Drive::TEST_MS);
-    body.saveCmPerSecond(drive.getCmPerSecond());
+    act.drive.setCmPerSecond(cm * 1000 / Drive::TEST_MS);
+    body.saveCmPerSecond(act.drive.getCmPerSecond());
     return nullptr;
   }
 
@@ -429,24 +359,9 @@ const char *Live::handle(const Message &m, uint32_t ms) {
   if (is("servo.move") || is("servo.off")) {
     int number = 0, angle = 0, time = 0;
     if (!m.needed("servo", 1, 2, number)) return "bad-value";
-    auto &s = servos[number - 1];
-    if (radar.servo == number - 1) stopRadar();  // the block takes its servo over
-    if (is("servo.off")) {
-      if (s.busy) ended(s.id, End::STOPPED);
-      s.busy = false;
-      s.angle = -1;
-      if (!canAct(error)) return error;
-      return body.servoOff(number - 1) ? nullptr : "failed";
-    }
+    if (is("servo.off")) return act.servoOff(number - 1);
     if (!m.needed("angle", 0, 180, angle) || !m.whole("ms", 0, 60000, time)) return "bad-value";
-    if (!canAct(error)) return error;
-    if (!body.servo(number - 1, servoUs(angle), time)) return "failed";
-    if (s.busy) ended(s.id, End::REPLACED);
-    // A servo can't tell when it has arrived, so the time is estimated.
-    const int way = s.angle < 0 ? 180 : abs(angle - s.angle);
-    const int needs = way * SERVO_MS_PER_DEGREE;
-    s = {true, id, ms + (time > needs ? time : needs) + 50, angle};
-    return nullptr;
+    return act.servoMove(id, number - 1, angle, time, ms);
   }
 
   // Screen
@@ -454,50 +369,23 @@ const char *Live::handle(const Message &m, uint32_t ms) {
     const int face = m.find("face");
     for (int i = 0; i < MihawkScreens::FACES && face >= 0; i++) {
       if (!m.is(face, MihawkScreens::FACE_NAMES[i])) continue;
-      if (!canAct(error)) return error;
+      if (!act.canAct(error)) return error;
       if (info.card && !info.pictures) return "not-found";  // the app sends them
-      stopRadar();
-      shows = Scene();
-      shows.kind = Scene::FACE;  // without a card, the screen says so
-      shows.face = i;
+      act.showFace(i);
       return info.card ? nullptr : "no-card";
     }
     return "bad-value";
   }
   if (is("face.value")) {
     Source s;
-    char text[16];
     if ((error = source(m, 0, s))) return error;
     if (s.what > READ_BATTERY) return "bad-value";
-    if (!canAct(error)) return error;
-    error = value(s, text, sizeof(text), ms);
-    if (error && strcmp(error, "busy") && !(s.what == READ_DISTANCE && !strcmp(error, "no-device"))) return error;
-    static const Scene::Kind KINDS[] = {Scene::DISTANCE, Scene::LINE, Scene::MOTION, Scene::BATTERY};
-    stopRadar();
-    shows = Scene();
-    shows.kind = KINDS[s.what];
-    shows.port = s.at;
-    showsAt = ms - SCENE_EVERY_MS;
-    return nullptr;
+    return act.showValue(s, ms);
   }
   if (is("face.radar")) {
     int number = 0, port = 0;
     if (!m.needed("servo", 1, 2, number) || !m.needed("port", 1, 5, port)) return "bad-value";
-    if (!canAct(error)) return error;
-    if (devices[port] != PORT_DISTANCE) return "wrong-mode";
-    if (radar.on && radar.servo == number - 1 && shows.port == port) return nullptr;  // for example in a loop
-    if (!body.servo(number - 1, servoUs(0), RADAR_START_MS)) return "failed";
-    auto &s = servos[number - 1];
-    if (s.busy) ended(s.id, End::REPLACED);
-    s.busy = false;
-    s.angle = 0;
-    radar = {true, static_cast<uint8_t>(number - 1), ms + RADAR_START_MS};
-    shows = Scene();
-    shows.kind = Scene::RADAR;
-    shows.port = port;
-    shows.toLeft = true;
-    showsAt = ms;
-    return nullptr;
+    return act.showRadar(number - 1, port, ms);
   }
 
   // Sound
@@ -522,10 +410,9 @@ const char *Live::handle(const Message &m, uint32_t ms) {
       for (int n = 0; n < m.tokens[list].size; n++, i = m.next(i))
         if (m.tokens[i].type != JSMN_ARRAY || m.tokens[i].size != 2 || !add(i + 1, i + 2)) return "bad-value";
     }
-    if (canAct(error)) sound.play(id, notes, count, ms);
-    return error;
+    return act.play(id, notes, count, ms);
   }
-  if (is("sound.stop")) return sound.stop(End::STOPPED), nullptr;
+  if (is("sound.stop")) return act.sound.stop(End::STOPPED), nullptr;
 
   // Ports and pins
   if (is("port.setup")) {
@@ -534,38 +421,27 @@ const char *Live::handle(const Message &m, uint32_t ms) {
     if (!m.needed("port", 1, 5, port) || device < 0) return "bad-value";
     const uint8_t kind = m.is(device, "distance") ? PORT_DISTANCE : m.is(device, "line") ? PORT_LINE : m.is(device, "pins") ? PORT_PINS : PORT_NONE;
     if (!kind && !m.is(device, "none")) return "bad-value";
-    if (!canAct(error)) return error;
-    if (devices[port] == kind && kind != PORT_PINS) return nullptr;
-    const Device nano = kind == PORT_DISTANCE ? DEVICE_DISTANCE : kind == PORT_NONE ? DEVICE_NONE : DEVICE_PINS;
-    if (!body.portSetup(port, nano)) return "failed";
-    if (kind == PORT_LINE && !body.pinMode((port - 1) * 2 + LINE_SIGNAL, MODE_INPUT)) return "failed";
-    devices[port] = kind;
-    setupAt[port] = ms;
-    if (port < 5) analogPins &= ~(1 << (port - 1));
-    problemsTold &= ~(1 << (port - 1));
-    return nullptr;
+    const bool other = act.device(port) != kind;
+    error = act.portSetup(port, kind, ms);
+    if (!error && other) problemsTold &= ~(1 << (port - 1));
+    return error;
   }
   if (is("pin.mode") || is("pin.write") || is("pin.pwm")) {
     const int name = m.find("pin");
     const int pin = name < 0 ? -1 : pinNumber(this, m.text + m.tokens[name].start, m.tokens[name].end - m.tokens[name].start);
     if (pin < 0) return "bad-value";
-    if (!canAct(error)) return error;
-    if (devices[pin / 2 + 1] != PORT_PINS) return "wrong-mode";
     if (is("pin.mode")) {
       static const char *const MODES[] = {"off", "input", "pullup", "output", "pwm", "analog"};
       const int mode = m.find("mode");
       for (int i = 0; i < 6 && mode >= 0; i++) {
         if (!m.is(mode, MODES[i])) continue;
-        if (i == MODE_ANALOG && (pin % 2 || pin >= 8)) return "bad-value";  // signal 1 of ports 1-4 only
-        if (!body.pinMode(pin, static_cast<Mode>(i))) return "failed";
-        if (pin % 2 == 0 && pin < 8) analogPins = i == MODE_ANALOG ? analogPins | 1 << (pin / 2) : analogPins & ~(1 << (pin / 2));
-        return nullptr;
+        return act.pinMode(pin, static_cast<Mode>(i));
       }
       return "bad-value";
     }
     int v = 0;
     if (!m.needed("value", 0, is("pin.pwm") ? 255 : 1, v)) return "bad-value";
-    return (is("pin.pwm") ? body.pinPwm(pin, v) : body.pinWrite(pin, v)) ? nullptr : "failed";
+    return is("pin.pwm") ? act.pinPwm(pin, v) : act.pinWrite(pin, v);
   }
 
   // Reading
@@ -595,36 +471,6 @@ const char *Live::handle(const Message &m, uint32_t ms) {
 
 // ---- Things that happen by themselves ----
 
-void Live::updateScene(uint32_t ms) {
-  if (radar.on) {
-    const int32_t gone = ms - radar.since;
-    if (gone < 0) return;  // the servo is still on its way to the start
-    auto &s = servos[radar.servo];
-    if (gone == 0 || gone >= static_cast<int32_t>(SWEEP_MS) || s.angle == (shows.toLeft ? 0 : 180)) {
-      if (gone >= static_cast<int32_t>(SWEEP_MS)) {
-        shows.toLeft = !shows.toLeft;
-        radar.since = ms;
-      }
-      s.angle = shows.toLeft ? 180 : 0;  // where it is going
-      body.servo(radar.servo, servoUs(s.angle), SWEEP_MS);
-    }
-  }
-  if (shows.kind < Scene::DISTANCE || ms - showsAt < SCENE_EVERY_MS) return;
-  showsAt = ms;
-  const uint8_t what = shows.kind == Scene::RADAR || shows.kind == Scene::DISTANCE ? READ_DISTANCE
-                     : shows.kind == Scene::LINE ? READ_LINE : shows.kind == Scene::MOTION ? READ_MOTION : READ_BATTERY;
-  if (radar.on) {
-    const int done = (ms - radar.since) * 180 / SWEEP_MS;
-    shows.angle = shows.toLeft ? done : 180 - done;
-  }
-  char text[16];
-  const char *error = value({what, shows.port}, text, sizeof(text), ms);
-  shows.missing = error && what == READ_DISTANCE && !strcmp(error, "no-device");
-  if (error) return;  // the last value stays
-  shows.known = true;
-  shows.value = what == READ_LINE ? *text == 't' : static_cast<int>(lroundf(strtof(text, nullptr)));
-}
-
 void Live::loop(uint32_t ms) {
   if (asking && ms - askedAt >= ANSWER_MS) answer(false, ms);
   if (asking || (connectedTo() && owner == Link::BLUETOOTH)) idleSince = ms;
@@ -639,21 +485,15 @@ void Live::loop(uint32_t ms) {
     if (fastUsb) body.usbSpeed(SLOW_USB);
     fastUsb = false;
   }
-  body.motors(drive.loop(ms, motion.heading(), motion.works(), power.cell1 + power.cell2));
-  body.tone(sound.loop(ms));
+  act.loop(ms);
   tellEnded();
-  for (auto &s : servos)
-    if (s.busy && static_cast<int32_t>(ms - s.until) >= 0) {
-      s.busy = false;
-      ended(s.id, End::FINISHED);
-    }
   if (!open || silent) return;
-  updateScene(ms);
+  act.updateScene(ms);
 
-  const uint8_t problems = power.hubOn ? body.portProblems() : 0;
+  const uint8_t problems = act.powered().hubOn ? body.portProblems() : 0;
   for (uint8_t port = 1; port <= 5; port++) {
     const uint8_t bit = 1 << (port - 1);
-    if (devices[port] != PORT_DISTANCE || (problems & bit) == (problemsTold & bit)) continue;
+    if (act.device(port) != PORT_DISTANCE || (problems & bit) == (problemsTold & bit)) continue;
     problemsTold ^= bit;
     if (problems & bit) say("{\"event\":\"port\",\"port\":%u,\"problem\":\"missing\"}", port);
   }
@@ -673,20 +513,15 @@ void Live::loop(uint32_t ms) {
 
 void Live::motionReading(float x, float y, float z, float turn, uint32_t ms) {
   static const char *const KINDS[] = {"", "pickup", "shake", "bump"};
-  const Moved moved = motion.add(x, y, z, turn, drive.moving(), ms);
+  const Moved moved = act.motion.add(x, y, z, turn, act.drive.moving(), ms);
   if (moved != Moved::NOTHING && connectedTo()) say("{\"event\":\"motion\",\"kind\":\"%s\"}", KINDS[static_cast<int>(moved)]);
 }
 
 void Live::setPower(const Power &p, uint32_t ms) {
-  const Power old = power;
-  power = p;  // first, so nothing is sent to a Nano without power
-  if ((old.hubOn && !p.hubOn) || (!old.empty && p.empty)) stopAll(End::STOPPED, true, ms);
-  if (old.hubOn != p.hubOn) {
-    // The Nano starts again with empty ports.
-    memset(devices, 0, sizeof(devices));
-    analogPins = problemsTold = 0;
-    servos[0].angle = servos[1].angle = -1;
-  }
+  const Power old = act.powered();
+  act.setPower(p, ms);
+  tellEnded();
+  if (old.hubOn != p.hubOn) problemsTold = 0;
   if (!connectedTo()) return;
   if (old.hubOn != p.hubOn) say("{\"event\":\"power\",\"hubOn\":%s}", p.hubOn ? "true" : "false");
   if (old.low != p.low || old.empty != p.empty)

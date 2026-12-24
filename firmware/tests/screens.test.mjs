@@ -639,3 +639,14 @@ test("a broken picture file, or one for another firmware, isn't used", async () 
   await h.run(50);
   await h.look("words-cut-file");
 });
+
+test("the warning in a program when the motion sensor doesn't work", async () => {
+  const h = hub();
+  await h.run(50);
+  await h.send("blank");
+  await h.run(50);
+  const nothing = await h.look("blank");
+  await h.send("cantTurn");
+  await h.run(50);
+  assert.ok(!same(nothing, await h.look("cant-turn")));
+});

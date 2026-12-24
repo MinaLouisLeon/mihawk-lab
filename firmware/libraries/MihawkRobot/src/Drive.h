@@ -31,6 +31,8 @@ class Drive {
   // The action that just ended, or false.
   bool ended(int32_t &id, End &why);
   bool moving() const { return job != IDLE; }
+  bool free() const { return job == IDLE || job == RUN; }  // nothing that ends by itself
+  bool running(int32_t i) const { return hasId && id == i; }
 
   void setCmPerSecond(float v) { cmPerSecond = v; }  // at half speed, from the test drive
   float getCmPerSecond() const { return cmPerSecond; }

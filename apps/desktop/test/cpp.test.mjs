@@ -1,6 +1,11 @@
 // "Save to robot": each block's C++, with the commands of the hub library (D-028 points 59-68).
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
+import { buildProgram } from "../../../firmware/tests/pc-build.mjs";
 import { BLOCK_TYPES, readProgram, toCpp } from "@mihawk/blocks";
 import { b, run, saved } from "./blocks-program.mjs";
 
@@ -155,6 +160,106 @@ void loop() {}
 `,
   );
   assert.match(cpp(run()), /Mihawk::blocksEnded\(\);\n}/, "only when-Run blocks: the program ends");
+});
+
+// ---- On the pretend robot, with the real hub library ----
+
+const LEARNER = new URL("../../../firmware/tests/program/learner.cpp", import.meta.url);
+/** Compiles all the programs into one file. Runs one of them for some time, with the test's events. */
+function robot(programs) {
+  const folder = mkdtempSync(join(tmpdir(), "mihawk-cpp-"));
+  const code = programs.map((blocks, i) => `namespace p${i} {\n${cpp(blocks).replace("#include <Mihawk.h>", "")}\n}`);
+  const file = join(folder, "blocks.cpp");
+  writeFileSync(
+    file,
+    `#define main learnerMain
+#include ${JSON.stringify(decodeURIComponent(LEARNER.pathname).replace(/^\/(\w:)/, "$1"))}
+#undef main
+// What Arduino has, on this computer.
+#define constrain(amt, low, high) ((amt) < (low) ? (low) : ((amt) > (high) ? (high) : (amt)))
+using std::max;
+using std::min;
+static void delay(uint32_t ms) { rest(ms); }
+static long random(long low, long high) { return low + rand() % (high - low); }
+static struct {
+  void begin(long) {}
+  void println(const char *words) { printf("says %s\\n", words); }
+  void println(double value) { printf("says %.2f\\n", value); }
+  void println(long value) { printf("says %ld\\n", value); }
+} Serial;
+${code.join("\n")}
+static void (*const SETUPS[])() = {${programs.map((_, i) => `p${i}::setup`).join(", ")}};
+int main(int count, char **words) {
+  for (int i = 3; i < count; i++) {
+    char what[20];
+    unsigned at;
+    int value;
+    if (sscanf(words[i], "%u:%19[^=]=%d", &at, what, &value) != 3) PretendHub::fail("wrong event");
+    events.push_back({at, what, value});
+  }
+  theProgram.setPower(power, now);
+  services();
+  std::atomic<bool> busy{true};
+  hub.start(SETUPS[atoi(words[1])], busy);
+  rest(atoi(words[2]));
+  tell("time");
+  tellScene("scene");
+  fflush(stdout);
+  std::_Exit(0);
+}
+`,
+  );
+  try {
+    const exe = buildProgram("blocks", [file]);
+    return (i, ms, ...happens) => execFileSync(exe, [`${i}`, `${ms}`, ...happens], { timeout: 20000 }).toString().trim().split(/\r?\n/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+const place = (told) => {
+  const [, cm, degrees, left, right] = /^\d+ time cm (\S+) degrees (\S+) power (\S+) (\S+)/.exec(told.at(-2));
+  return { cm: +cm, degrees: +degrees, power: [+left, +right] };
+};
+const says = (told) => told.filter((line) => line.startsWith("says ")).map((line) => line.slice(5));
+
+test("every block compiles with the hub library and runs on the pretend robot", { timeout: 120_000 }, () => {
+  const x = () => b("variable", { VAR: "x" });
+  const one = { A: 1, B: 1 };
+  const yes = () => b("equal", one);
+  const write = (value) => b("write", { TEXT: value });
+  const programs = [
+    // 0: a square
+    run(b("repeat", { TIMES: 4 }, { DO: [b("move_forward", { CM: 30 }), b("turn_right", { DEGREES: 90 })] })),
+    // 1: numbers
+    saved([[b("when_run"), b("set_variable", { VAR: "x", VALUE: 5 }), b("change_variable", { VAR: "x", VALUE: 0.5 }), ...[x(), b("add", one), b("subtract", one), b("multiply", { A: x(), B: 2 }), b("divide", { A: 7, B: 2 }), b("random", { A: 3, B: 3 }), b("divide", { A: b("random", { A: 3, B: 3 }), B: 2 }), b("random", { A: x(), B: 6 })].map(write)]], { x: "النقاط \\" }),
+    // 2: yes or no
+    run(...[yes(), b("greater", one), b("less", one), b("and", { A: yes(), B: b("not", { A: yes() }) }), b("or", { A: yes(), B: b("not") }), b("equal", { A: b("add", { A: 0.1, B: 0.2 }), B: 0.3 })].map(write)),
+    // 3: start blocks
+    saved([
+      ...["left", "ok", "right"].map((BUTTON) => [b("when_button", { BUTTON }), write(BUTTON)]),
+      [b("when_button", { BUTTON: "ok" }), write("ok too")],
+      ...["pickup", "shake", "bump"].map((MOVE) => [b("when_moved", { MOVE }), write(MOVE)]),
+    ]),
+    // 4: the radar goes on after the last block, the motors stop
+    run(b("drive", { LEFT: 50, RIGHT: 50 }), b("show_radar", { SERVO: "1", PORT: "1" })),
+    // 5: the speed, with calculated numbers
+    run(b("set_speed", { SPEED: b("add", { A: 40, B: 40 }) }), b("move_forward", { CM: b("multiply", { A: 4, B: 5 }) }), b("turn_left", { DEGREES: b("add", { A: 40, B: 5 }) }), b("drive", { LEFT: b("subtract", { A: 0, B: 500 }), RIGHT: b("random", { A: 1, B: 9 }) }), b("wait", { SECONDS: b("distance", { PORT: "1" }) })),
+  ];
+  const others = programs.length;
+  programs.push(...WANTED.map(([block]) => run(block)));
+  const go = robot(programs);
+
+  const square = place(go(0, 20000));
+  assert.ok(Math.abs(square.cm - 120) < 20 && Math.abs(square.degrees - 360) < 25, JSON.stringify(square));
+  assert.deepEqual(says(go(1, 1000)), ["5.50", "2.00", "0.00", "11.00", "3.50", "3", "1.50", "6"]);
+  assert.deepEqual(says(go(2, 1000)), ["yes", "no", "no", "no", "yes", "yes"]);
+  assert.deepEqual(says(go(3, 3000, "500:press=1", "1000:press=3", "1500:press=2")), ["left", "right", "ok", "ok too"]);
+  const radar = go(4, 5000);
+  assert.deepEqual(place(radar).power, [0, 0]);
+  assert.match(radar.at(-1), /^scene kind 6 /, "the radar"); // Scene::RADAR
+  const last = place(go(5, 8000, "0:mm=1000"));
+  assert.ok(last.power[0] < -500 && last.power[1] > 0, JSON.stringify(last));
+  WANTED.forEach(([block], i) => assert.match(go(others + i, 3000).at(-2), /time/, block.type));
 });
 
 test("every block has its C++", () => {

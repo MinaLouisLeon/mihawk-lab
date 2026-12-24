@@ -2,9 +2,9 @@
 #include <Arduino.h>
 #include <HubButtons.h>
 #include <HubMotion.h>
-#include <HubMotors.h>
 #include <HubNano.h>
-#include <Mihawk.h>
+#include <HubParts.h>
+#include <HubVersion.h>
 #include <MihawkRobot.h>
 #include <MihawkScreens.h>
 #include <Preferences.h>
@@ -22,12 +22,8 @@ static const uint32_t EVERY_MS = 10;
 static volatile bool passwordChanged = false;
 static const uint32_t HOLD_OK_MS = 1500;  // as long as for leaving a program
 
-class HubBody : public Body {
-  static bool nano() { return nanoKeeper.state() == NanoKeeper::READY; }
-
+class HubBody : public HubParts<Body> {
  public:
-  void motors(const Drive::Output &p) override { motorsWrite(p.left, p.right, p.brake); }
-  void tone(int hz) override { buzzerTone(hz); }
   void send(Link link, const char *text, size_t length) override {
     if (link == Link::USB) Serial.write(text, length);
     else if (link == Link::BLUETOOTH) bluetoothSend(text, length);
@@ -51,35 +47,7 @@ class HubBody : public Body {
     Serial.flush();  // the answer still goes out at the old speed
     Serial.updateBaudRate(baud);
   }
-  void saveCmPerSecond(float v) override {
-    Preferences store;
-    store.begin("robot");
-    store.putFloat("cmPerSecond", v);
-    store.end();
-  }
-  bool servo(uint8_t s, uint16_t us, uint16_t ms) override { return nano() && nanoLink.servoMove(s, us, ms) == OK; }
-  bool servoOff(uint8_t s) override { return nano() && nanoLink.servoOff(s) == OK; }
-  bool nanoStop() override { return nano() && nanoLink.stop() == OK; }
-  bool portSetup(uint8_t port, Device device) override { return nano() && nanoLink.portSetup(port, device) == OK; }
-  bool distance(uint8_t port, uint16_t &mm, uint16_t &age, uint8_t &problem) override {
-    PortValue v;
-    if (!nano() || nanoLink.portRead(port, v) != OK) return false;
-    mm = v.value;
-    age = v.age;
-    problem = v.problem;
-    return true;
-  }
-  bool pinMode(uint8_t pin, Mode mode) override { return nano() && nanoLink.pinMode(pin, mode) == OK; }
-  bool pinWrite(uint8_t pin, bool high) override { return nano() && nanoLink.pinWrite(pin, high) == OK; }
-  bool pinPwm(uint8_t pin, uint8_t value) override { return nano() && nanoLink.pinPwm(pin, value) == OK; }
-  bool pins(uint16_t &bits, uint16_t analog[4]) override {
-    PinValues v;
-    if (!nano() || nanoLink.pinsRead(v) != OK) return false;
-    bits = v.pins;
-    memcpy(analog, v.analog, sizeof(v.analog));
-    return true;
-  }
-  uint8_t portProblems() override { return nano() ? nanoKeeper.lastStatus().problems : 0; }
+  void saveCmPerSecond(float v) override { Mihawk::saveCmPerSecond(v); }
 };
 
 static HubBody body;
@@ -163,10 +131,7 @@ void usbBegin() {
 void liveBegin() {
   lock = xSemaphoreCreateMutex();
   Preferences store;
-  if (store.begin("robot", true)) {
-    live.drive.setCmPerSecond(store.getFloat("cmPerSecond", live.drive.getCmPerSecond()));
-    store.end();
-  }
+  loadCmPerSecond(live.act.drive);
   if (store.begin("bluetooth", true)) {
     uint8_t keys[Live::KEYS * Live::KEY];
     const size_t size = store.getBytes("keys", keys, sizeof(keys));

@@ -17,6 +17,8 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - The free space must hold our own code, the learner's code and the Kit 4 additions, so check the size again as the firmware grows.
 - [ ] Check on a real ESP32 that the working memory (RAM) is enough with Wi-Fi and Bluetooth both on *(verify by testing)*.
 
+- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Everything written so far is built for the classic ESP32.
+
 ## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
 
 - [ ] Arduino AVR firmware, with our own versioned I²C "port protocol" to the ESP32. Message list approved (2026-12-24): `docs/protocol/hub-to-nano.md` (D-028).
@@ -154,7 +156,14 @@ Switching back to live mode needs no re-flashing.
 
 ## 9. Hub library
 
-- [ ] The hub library that the blocks' generated C++ uses (D-011, D-014 stack 6).
+- [ ] The hub library that the blocks' generated C++ uses (D-011, D-014 stack 6). How it behaves: D-028 points 59–68 (2026-12-24).
+  - Written (2026-12-24): `firmware/libraries/Mihawk/`. The parts it shares with live mode are in `firmware/libraries/MihawkRobot/src/Actions.cpp`; the hub's real parts moved to `firmware/libraries/MihawkHub/`. 24 tests run learner programs on a pretend robot (`firmware/tests/program.test.mjs`).
+  - Left: everything on a real hub, with `firmware/tests/slot-program/`; also the memory that is left for the learner's code.
+  - Hub switched off during a program, with the USB cable in: the hub goes back to the Launcher, as it does without the cable (point 3). A program that starts while the hub is off waits for it.
+  - **Not decided yet:** the names of the commands that points 60 and 62 don't list: melodies, servo off, showing sensor values and the radar, motion events (pick up, shake, bump), reading a button, the battery level and the turned degrees; and what the screen shows before the program's first face (now: nothing).
+  - Programs don't answer the app's messages: over USB the app restarts the hub into the Launcher first (`docs/protocol/app-to-hub.md`).
 - [ ] Its friendly layer and raw Arduino layer are locked in D-020. Lessons start with the friendly layer, for example `robot.forward(30)`, `face.show(HAPPY)` and `sonar.distance()`.
 - [ ] Port names in both layers, never chip pin numbers, for example `digitalWrite(PORT1_A, HIGH)` (D-020, 2026-12-23). One table in the library holds the real pins. The names: `PORT1_A`, `PORT1_B` up to `PORT5_B`, `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B` (D-028).
+  - Written (2026-12-24): `pinMode`, `digitalWrite`, `digitalRead`, `analogRead`, `analogWrite`, `pulseIn` and `Servo`. The motors take `analogWrite` from -255 (backwards) to 255.
 - [ ] Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano *(verify by testing on the sample boards, before the PCB is ordered)* (D-020).
+  - Written (2026-12-24). The test program measures the same distance in both ways: `d` and `p` in its Serial Monitor.

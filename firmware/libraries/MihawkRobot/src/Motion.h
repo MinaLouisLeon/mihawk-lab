@@ -13,11 +13,12 @@ class Motion {
   Moved add(float x, float y, float z, float turn, bool driving, uint32_t ms);
   void failed() { working = false; }
   bool works() const { return working; }
+  bool steady() const { return measured; }  // it has stood still long enough to measure its drift
   float heading() const { return degrees; }  // positive = right
   void resetHeading() { degrees = 0; }
 
  private:
-  bool working = false, ready = false, lifted = false;
+  bool working = false, ready = false, lifted = false, measured = false;
   uint32_t last = 0;
   float degrees = 0, drift = 0;
   // still?

@@ -1,9 +1,9 @@
 {
   "$comment": "Exact versions and SHA-256 checksums of the compiler files (D-014, D-025, D-026). They are not in the installer: they go into a compiler pack that the app downloads from GitHub Releases or installs from a file. Change versions only with `pnpm bundle:check --switch <name>`, after the owner confirms.",
   "pack": {
-    "version": "1",
+    "version": "2",
     "$comment": "Raise this whenever anything below changes. The app keeps one folder per pack version.",
-    "releaseTag": "compiler-v1"
+    "releaseTag": "compiler-v2"
   },
   "tools": {
     "arduino-cli": {
@@ -54,7 +54,7 @@
     }
   },
   "cores": {
-    "$comment": "Installed by the bundled arduino-cli, which checks each archive against the checksum in the board index. esptool and avrdude come with these cores at the versions the cores pin. Only the tools listed in keep stay in the pack: the classic ESP32 (hub, ESP32-CAM) and the ATmega328P (D-026).",
+    "$comment": "Installed by the bundled arduino-cli, which checks each archive against the checksum in the board index. esptool and avrdude come with these cores at the versions the cores pin. Only the tools listed in keep stay in the pack: the ESP32-S3 (hub), the classic ESP32 (ESP32-CAM) and the ATmega328P (D-026).",
     "additionalUrls": [
       "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
     ],
@@ -78,6 +78,7 @@
       "esp32": [
         "esp-x32",
         "esp32-libs",
+        "esp32s3-libs",
         "esptool_py",
         "mklittlefs",
         "mkspiffs"

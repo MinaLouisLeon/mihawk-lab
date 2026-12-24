@@ -20,7 +20,10 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 ## 1. Hub brain
 
-- [ ] Main board: a classic ESP32 30-pin dev board (ESP-WROOM-32, 4 MB flash, USB-C), from makerselectronics.com, 325 EGP (D-004).
+- [ ] Main board: an ESP32-S3 board with 16 MB flash and 8 MB PSRAM (N16R8), 475–490 EGP (D-004, changed 2026-12-24; was the classic ESP32 30-pin board, 325 EGP).
+  - [ ] Buy one sample, and check its chip, memory, size and pins. **Not decided yet:** which store.
+  - [ ] New pin map for the S3, approved by the owner. It replaces `hardware/carrier/single-layer-v2/pin-map.md`.
+  - [ ] Change the schematic and the hub version 2 boards to the new board and pins. Don't order the boards before this.
 - [ ] Carrier board: our own open-source carrier, with the ESP32 board plugged into it. The carrier provides the keyed ports, power, buttons and feedback. A fully custom PCB may come later (D-004).
 - [ ] Helper board: an Arduino Nano (ATmega328P, 5 V, 16 MHz), plugged into header sockets on the carrier, so it can be swapped if a wiring mistake damages it (D-006, 2026-12-23; was a DIP chip in a socket). Listing: ElectroHub Nano, CH340, USB-C, 195.00 EGP; confirm the chip is an ATmega328P before buying in bulk. The case covers its USB port; take the Nano out of its socket before using that port (D-006, 2026-12-23). **Not decided yet:** the firmware board setting and the bootloader. It runs our own fixed firmware, and kids never program it (D-004, D-006).
 - [ ] Job split (D-004):

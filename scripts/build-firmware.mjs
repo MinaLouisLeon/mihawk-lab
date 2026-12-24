@@ -5,7 +5,8 @@
 // also attaches them to the GitHub Release (D-025, D-026).
 //
 // Needs the compiler files first: pnpm bundle:tools
-// Usage: pnpm firmware:build [--platform win32-x64|darwin-arm64|darwin-x64|linux-x64]
+// Usage: pnpm firmware:build [--platform win32-x64|darwin-arm64|darwin-x64|linux-x64] [--jobs 8]
+//        pnpm firmware:build --program firmware/tests/slot-program   only this program for the card
 
 import { execFile } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -15,8 +16,9 @@ import { writeNanoImage } from "./nano-image.mjs";
 import { launcherFirst } from "./start-choice.mjs";
 
 const root = resolve(import.meta.dirname, "..");
-const argIndex = process.argv.indexOf("--platform");
-const platform = argIndex > 0 ? process.argv[argIndex + 1] : `${process.platform}-${process.arch}`;
+const option = (name, otherwise) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : otherwise);
+const platform = option("--platform", `${process.platform}-${process.arch}`);
+const program = option("--program");
 
 const sources = join(root, "downloaded-sources");
 const exe = join(sources, "compiler", platform, "arduino-cli", platform.startsWith("win32") ? "arduino-cli.exe" : "arduino-cli");
@@ -28,7 +30,7 @@ if (!existsSync(exe) || !existsSync(config)) {
 
 const buildDir = join(root, "firmware", "build");
 const imagesDir = join(buildDir, "images");
-rmSync(imagesDir, { recursive: true, force: true });
+if (!program) rmSync(imagesDir, { recursive: true, force: true });
 mkdirSync(imagesDir, { recursive: true });
 
 const run = promisify(execFile);
@@ -70,13 +72,14 @@ async function build({ name, sketch, fqbn }) {
   // The work folder is kept, so only changed files are compiled again.
   const { stdout } = await run(
     exe,
-    ["--config-file", config, "compile", "--fqbn", fqbn, "--jobs", "0", "--libraries", join(root, "firmware", "libraries"), ...settings,
+    ["--config-file", config, "compile", "--fqbn", fqbn, "--jobs", option("--jobs", "0"), "--libraries", join(root, "firmware", "libraries"), ...settings,
       "--build-path", join(buildDir, "work", name), "--output-dir", out, join(root, sketch)],
     { maxBuffer: 64 * 1024 * 1024 },
   ).catch((e) => {
     throw new Error(`${name} doesn't compile:\n${e.stderr}`);
   });
   console.log(`${name} (${fqbn}, ${Math.round((Date.now() - from) / 1000)} s)\n${stdout.trim()}`);
+  if (name === "program") return;
   // The hub's "merged" file is left out: it puts the Launcher where programs belong.
   for (const file of readdirSync(out).filter((f) => /\.(bin|hex)$/.test(f) && !f.includes("with_bootloader") && !(name === "hub" && f.includes("merged")))) {
     copyFileSync(join(out, file), join(imagesDir, `${name}-${file}`));
@@ -86,6 +89,10 @@ async function build({ name, sketch, fqbn }) {
 }
 
 try {
+  if (program) {
+    await build({ name: "program", sketch: program, fqbn: images.find((i) => i.name === "hub").fqbn });
+    process.exit(0);
+  }
   // The Nano first, because its image goes inside the hub firmware. The others don't wait for each other.
   await build(images.find((i) => i.name === "atmega"));
   await Promise.all(images.filter((i) => i.name !== "atmega").map(build));
