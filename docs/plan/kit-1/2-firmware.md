@@ -4,7 +4,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 
 ## 1. Early test (do this first)
 
-- [x] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9). If they don't fit, slot programs draw faces without LVGL, and only the Launcher keeps the full animations (D-028).
+- [x] Build a test firmware early, to confirm that the Launcher and the slot programs fit in the ESP32's 4 MB flash (D-014 stack 9; the ESP32-S3 has 16 MB since 2026-12-24, D-004). If they don't fit, slot programs draw faces without LVGL, and only the Launcher keeps the full animations (D-028).
   - Result (2026-12-24, compiled only, not run on a hub): both fit, with full animations. Each has a 1,920 KB space, and 192 KB is left for small files. Test files: `firmware/tests/`.
 
     | Version | Size | Free |
@@ -17,7 +17,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - The free space must hold our own code, the learner's code and the Kit 4 additions, so check the size again as the firmware grows.
 - [ ] Check on a real ESP32 that the working memory (RAM) is enough with Wi-Fi and Bluetooth both on *(verify by testing)*.
 
-- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Done (2026-12-24): it builds for the S3 with the new pins and fills 54% of its program space, and all tests pass on the computer. The pin map and the flash layout are approved. The firmware's 22 pins match the KiCad boards, and one program with every Kit 1 block builds for the S3 and fills 24% of its program space (2026-12-24). Left: tests on a real board.
+- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Done (2026-12-24): it builds for the S3 with the new pins and fills 54% of its program space, and all tests pass on the computer. The pin map and the flash layout are approved. The firmware's 22 pins match the KiCad boards, and one program with every Kit 1 block builds for the S3 and fills 24% of its program space (2026-12-24). Checked again on the final files (2026-12-24): the 22 ESP32-S3 pins and all the Nano pins match the boards, the circuit drawing and the copper agree on all 248 pins compared, all three firmwares build, and 146 of 146 tests pass. Left: tests on a real board.
 
 ## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
 
@@ -166,5 +166,5 @@ Switching back to live mode needs no re-flashing.
 - [ ] Its friendly layer and raw Arduino layer are locked in D-020. Lessons start with the friendly layer, for example `robot.forward(30)`, `face.show(HAPPY)` and `sonar.distance()`.
 - [ ] Port names in both layers, never chip pin numbers, for example `digitalWrite(PORT1_A, HIGH)` (D-020, 2026-12-23). One table in the library holds the real pins. The names: `PORT1_A`, `PORT1_B` up to `PORT5_B`, `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B` (D-028).
   - Written (2026-12-24): `pinMode`, `digitalWrite`, `digitalRead`, `analogRead`, `analogWrite`, `pulseIn` and `Servo`. The motors take `analogWrite` from -255 (backwards) to 255.
-- [ ] Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano *(verify by testing on the sample boards, before the PCB is ordered)* (D-020).
+- [ ] Exact timing on the sensor ports (such as `pulseIn`) is measured by the Nano *(verify by testing on the hub boards, when the full order arrives; D-004, 2026-12-24)* (D-020).
   - Written (2026-12-24). The test program measures the same distance in both ways: `d` and `p` in its Serial Monitor.

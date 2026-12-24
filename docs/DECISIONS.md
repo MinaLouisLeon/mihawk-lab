@@ -97,6 +97,7 @@ Brain CHANGED (owner, 2026-12-24): the main brain becomes an ESP32-S3 board, sta
 - Listings (2026-12-24): RAM "ESP32-S3-1N16R8", 475.00 EGP, https://www.ram-e-shop.com/shop/kit-esp32-s3-1n16r8-wroom-1-esp32-s3-1n16r8-wifi-bluetooth-5-0-ble-mesh-development-board-9280 ; Future Electronics "ESP32-S3-1N16R8", 490.00 EGP, https://store.fut-electronics.com/products/esp32-s3-devkitc-1-copy (its text describes another board). The classic board costs 325.00 EGP.
 - The Arduino Nano stays, with the same jobs. The learner's code doesn't change, because it uses port names (D-020).
 - Order CHANGED (owner, 2026-12-24): no sample is bought now. The board is checked on the internet, and the pin map, hub boards and firmware are updated from that. The facts below still need a check on a real board before the hub boards are ordered.
+- Order CHANGED again (owner, 2026-12-24): nothing is ordered now. All the parts and the hub boards are ordered together, at one time, and the tests are done on them. This replaces the line above and every "before the board is ordered" test (D-020, D-027, D-028 point 65): those tests now come after the order. Accepted with it: a mistake found then can mean ordering corrected boards.
 - Board facts (2026-12-24, from the RAM and Future photos and the maker's public files, https://github.com/vcc-gnd/YD-ESP32-S3; not checked on a real board):
   - Both stores show the same type, a YD-ESP32-S3 (VCC-GND). RAM's page gives 63.5 × 28 mm. Two rows of 22 pins, 25.4 mm apart, like the old board. The circuit board is 57 mm long and the antenna sticks out 6 mm.
   - Two USB-C ports: one through a CH343P chip (code upload and live mode, as now), one straight to the ESP32-S3.
@@ -108,6 +109,7 @@ Brain CHANGED (owner, 2026-12-24): the main brain becomes an ESP32-S3 board, sta
   - Nano reset 16, "new event" line 15. I²C: SDA 1, SCL 2. Motor A: 17, 38. Motor B: 41, 39. Buzzer 12.
   - Hub power check 6, buttons 7, face detect 5. Spare: 4, 14.
 - Ground on the hub boards (auto-approved, 2026-12-24), D-029 point 15: four short insulated wires on the parts side, each in its own two small holes, join the five separate ground pieces. So the ground never depends on a plug-in module. The approved layout stays. Rejected: a new layout with the ground complete in copper (takes longer, perhaps more pins).
+  - Places (2026-12-24): wires 1 and 2 on the upper board, 3 and 4 on the lower board, 5 to 15 mm long, shown in `hardware/carrier/single-layer-v2/preview/10-ground-wires.png`. Wire 4 has one bend. They are soldered before the modules, because some of them end beside or under a module.
 - Flash layout APPROVED (owner, 2026-12-24): 3 MB for the learner's program, 3 MB for the Launcher, and the other 10 MB free for files (`firmware/hub/partitions.csv`). The first two have the same places as the Arduino IDE's "16M Flash (3MB APP/9.9MB FATFS)" choice, so an upload from the Arduino IDE with that choice never touches the Launcher.
 - **Not decided yet:** which store, whether the 1N5817 stays or a wire link takes its place, which USB-C port the case opens, and which rules that came from small memory change (for example Bluetooth off while Wi-Fi is on, D-028 point 49; pictures on the card, point 56; no Wi-Fi in programs, point 66). Until the owner decides, those rules stay.
 
@@ -219,7 +221,7 @@ Locked (2026-12-22):
   - Cell model (2026-12-23): chosen by the owner later, before kit assembly.
   - Per-cell reading (2026-12-23): the firmware reads each cell's voltage separately, through the ATmega328P (it reads the point between the cells and the total), so the warning and the shutdown act on the weakest cell. The protection circuit stays as the last backstop. Pins (2026-12-23): A6 and A7 of the Arduino Nano (D-006). The ESP32's pin 34 is not used for the battery (2026-12-23): only the two Nano pins read it, so the ESP32 can't see the battery level while the Nano isn't answering.
   - Consequence: a cell outside the hub has no protection of its own, so the storage case and the battery safety card carry that job.
-- An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit (model to be chosen).
+- An external 2-slot USB Li-ion charger, with separate charging per slot, is included in the Core kit. The owner chooses the model when making the contract with the kit provider (owner, 2026-12-24).
 - No USB desk power: the hub always runs from its battery. USB-C is for code upload only. Design note: the dev board's USB 5 V must not back-feed the carrier's 5 V rail (isolate with a diode or switch).
   - USB back-feed part (2026-12-23): one 1N5817 Schottky diode (1 A, through-hole; RAM, 1.00 EGP) between the hub's 5 V logic line and the ESP32 board's 5 V pin.
     - Rejected: 1N5819 (loses slightly more voltage) and SR360 (3 A, bigger; kept as the backup if the ESP32 board needs more current).
@@ -368,7 +370,7 @@ Locked (2026-12-22):
 Status: LOCKED (2026-12-22)
 Decision:
 - English first: all courses and software are written in English.
-- Ready for other languages later, including right-to-left (RTL) languages such as Arabic. Layouts, the block editor and lesson panels must support RTL from the start.
+- Ready for other languages later, including right-to-left (RTL) languages such as Arabic. Arabic is not in version 1 (owner, 2026-12-24, D-029 point 25). Layouts, the block editor and lesson panels must support RTL from the start.
 - A localization library is used across the software and lessons, so adding a language later means translation only (no code or layout changes).
 Consequences:
 - No hard-coded user-facing text: every string goes through the localization files.
@@ -538,7 +540,7 @@ Arduino Uno LOCKED (2026-12-22): Kit 3 includes an Arduino Uno (or clone), progr
   - Lesson: the hub's plug-in helper board (Arduino Nano) uses the same ATmega328P as the Uno.
   - Link CLARIFIED (2026-12-22): I²C only. The Uno plugs into a yellow I²C port and acts as an I²C device, with the hub in charge. This replaces "UART or I²C" in the project split above.
   - The Uno connects to the hub through a yellow I²C port. Carrier requirement: level shifting on the I²C ports (5 V devices vs the 3.3 V ESP32).
-  - Note (corrected 2026-12-22): every kit can upload code over a USB cable, through the 30-pin board's own USB-to-serial chip; live mode over Bluetooth or Wi-Fi is extra.
+  - Note (corrected 2026-12-22): every kit can upload code over a USB cable, through the main board's own USB-to-serial chip (since 2026-12-24 the CH343P on the ESP32-S3 board, D-004; not checked on a real board); live mode over Bluetooth or Wi-Fi is extra.
 
 ## D-021: Kit 4 (IoT expansion) contents
 Status: LOCKED (2026-12-22)
@@ -625,7 +627,7 @@ Locked (2026-12-22):
   - Wires (2026-12-22): SCK, MOSI, CS, DC, backlight, detect, power, ground. The screen resets itself on the module when power arrives (plus a software reset command), so the RESET wire is freed to be the "face plugged in" detect wire.
   - Face detection on a spare ESP32 input pin; the hub reinitialises the screen when the module is plugged back in. Series protection resistors and the automatic power switch below make hot-plugging safe (was power-first contacts, changed 2026-12-23: all the pins of a plain header are the same length).
   - Automatic power switch for the face port (2026-12-23): the hub powers the port only while a face is plugged in.
-    - The face joins the detect wire to ground. On the hub, that turns on an S8550 PNP transistor (through-hole), which feeds 3.3 V to the port after a short delay, and tells the ESP32 (pin 36) that a face is there. No extra ESP32 pin is used.
+    - The face joins the detect wire to ground. On the hub, that turns on an S8550 PNP transistor (through-hole), which feeds 3.3 V to the port after a short delay, and tells the ESP32 (pin 36; ESP32-S3 pin 5 since 2026-12-24, D-004) that a face is there. No extra ESP32 pin is used.
     - Parts on the hub board: 1 × S8550, 2 × 330 Ω (detect wire to the switch), 1 × 10 kΩ (keeps the switch off with no face), 1 × 100 µF (delay), and 5 × 100 Ω (one in series with each of SCK, MOSI, CS, DC and backlight).
     - The firmware sends nothing to the screen until the face is detected.
     - The values are starting values, confirmed in the schematic. Verify by testing: the screen's current, the voltage lost in the switch, and the length of the delay.
@@ -775,7 +777,7 @@ Locked (2026-12-22):
    - Three-board version approved (2026-12-23): the same hub circuit split over three stacked boards (D-022), in `hardware/carrier/board-1-power-ports/`, `board-2-brains/` and `board-3-face-buttons/`. It replaces the one-board hub schematic, which stays in the git history.
      - Links X and Y (18 pins each) join boards 1 and 2. Link Z (14 pins, the 21 mm strip) joins boards 2 and 3. Their pin order is approved as drawn.
      - The links are cut from pin strips already on the parts list. The battery and servo power stay on board 1.
-   - Samples first (2026-12-23): the owner buys one sample of each main module before the PCB layout, to measure sizes and pin positions and run the first checks. Samples: ESP32 board, Arduino Nano, protection board, 2 battery holders, one MINI560, level converter, MX1508, MPU6050, microSD module and round screen. For testing, the owner uses their own 18650 cells, charger and multimeter. The cell and charger models for the kits are still open (D-009).
+   - Samples first (2026-12-23; replaced on 2026-12-24, everything is ordered together with the boards, D-004): the owner buys one sample of each main module before the PCB layout, to measure sizes and pin positions and run the first checks. Samples: ESP32 board, Arduino Nano, protection board, 2 battery holders, one MINI560, level converter, MX1508, MPU6050, microSD module and round screen. For testing, the owner uses their own 18650 cells, charger and multimeter. The cell and charger models for the kits are still open (D-009).
 3. PCB layout: after the schematics are approved, the owner and Claude discuss the layout and try different versions to find the best size and shape. The owner reviews them.
    - First draft drawn (2026-12-23), **not approved yet**: three two-sided boards, in the approved link pin order. Boards 1 and 2 are 60 × 95 mm, board 3 is 60 × 50 mm. Files: the `.kicad_pcb` in each board folder, picture `hardware/carrier/preview/pcb-draft.png`. The part sizes it uses are in `hardware/part-sizes.md`; several come from store photos and must be checked on the samples before any board is made.
    - Pins for links X and Y (2026-12-23): approved, the same 21 mm strip as link Z (D-022). The three links need 50 pins, so two 40-pin strips per hub instead of one.
@@ -809,6 +811,8 @@ Locked (2026-12-22):
        - Correction (2026-12-24): the "12 short groups" above are not real strips. Cut as socket strips, the 81 pins give 15 strips and 30 single sockets.
        - Pin places redone (owner, 2026-12-24): as few and as long straight strips as possible, with as few single sockets as possible. Ports, circuit and hub arrangement stay; small parts, tracks and some ESP32 or Nano pins may move. The result is shown to the owner before it is final. Rejected: keeping the 30 single sockets.
          - Result APPROVED (owner, 2026-12-24): 73 pins in 17 real strips and 1 single socket. 37 places inside the strips stay empty. Six small parts and three pairs of chip pins change: ESP32 hub power check 36 → 34 and face detect 34 → 36; Nano port 5 signal 1 D8 → D9 and "new event" D9 → D8; the two motor B inputs (and outputs) of the MX1508 swap. The pin map (D-004) and `pin-map.md` are updated to match.
+       - Distance between the two boards (owner, 2026-12-24): the full 21 mm pins stay, not cut. The boards sit about 14 mm apart, so the hub is about 61 mm high instead of 56 mm (estimate; measure on samples). Rejected: cutting the pins shorter, which is extra work on every hub.
+       - The case is not started yet; it waits for the owner (2026-12-24).
      - Not decided yet: which pin and socket strips join the two version 2 boards; the exact place of the top board in version 2, the shape of the guide that stops the cable plug going in backwards, and how the wires are held on the top board. To test on samples: the screen speed over the longer wires.
    - Version to build (owner, 2026-12-24): the single-layer version 2. The two-layer draft and version 1 are kept for reference only.
 4. 3D models: after the owner approves the PCB layout, Claude starts on the 3D models (Sculta, D-025).
@@ -821,7 +825,7 @@ Status: LOCKED (2026-12-24, owner approved points 1–10, then points 11–68)
 
 The firmware plan was checked against these decisions and the version 2 boards. These points were missing.
 
-1. Program size (D-014 stack 9): the Launcher and a slot program share the 4 MB flash. The size is tested first, on the computer. If it doesn't fit, slot programs draw faces in a lighter way, without LVGL, and only the Launcher keeps the full animations. Result (2026-12-24): both fit with full animations; details in `docs/plan/kit-1/2-firmware.md`.
+1. Program size (D-014 stack 9): the Launcher and a slot program share the 4 MB flash (16 MB since 2026-12-24, D-004). The size is tested first, on the computer. If it doesn't fit, slot programs draw faces in a lighter way, without LVGL, and only the Launcher keeps the full animations. Result (2026-12-24): both fit with full animations; details in `docs/plan/kit-1/2-firmware.md`.
 2. Flash order (D-020): slot programs sit at the place in flash where the Arduino IDE writes, and the Launcher sits after them, so an upload from the Arduino IDE doesn't erase the Launcher. The app has a "Restore hub" button that puts the Launcher back.
 3. Switching on: the hub always starts in the Launcher, with the last program already selected. OK runs it. A program that crashes also returns to the Launcher.
 4. Port names (D-020): `PORT1_A`, `PORT1_B` up to `PORT5_A`, `PORT5_B`, then `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B`. A is signal 1 and B is signal 2. On ports 1–4, A can also read analog values.
@@ -966,5 +970,7 @@ The app plan was checked against these decisions. These points were missing.
 21. Drawn and written by the app agent (auto-approved, 2026-12-24): the ten small face pictures and four value pictures in Picture mode, the message bar at the top, the window with "Disconnect", and that melodies also record the silence between notes. The English and Arabic sentences are used as they are; the owner can still change any of them.
 22. First save (auto-approved, 2026-12-24): right after the compiler files are installed, the app compiles a small program in the background, with the small text "Getting ready…", so the learner's first save is as fast as later ones.
 23. The hub's language files (auto-approved, 2026-12-24): the app puts them on the card together with the pictures, when it connects over USB (D-028 point 58).
+24. The small face pictures in Picture mode (point 21) are approved (owner, 2026-12-24).
+25. No Arabic in version 1 (owner, 2026-12-24). The English version is finished first, with all its features, and no more time goes into Arabic until then. The Arabic text and the mirrored screens made so far stay in the repository as drafts, and learners can't choose them. New features get English text only. Layouts stay ready for right-to-left languages (D-016). Points 20 and 21 stay for later.
 
 **Not decided yet:** whether the installer needs a USB driver on Windows; it depends on the ESP32-S3 board (D-004).

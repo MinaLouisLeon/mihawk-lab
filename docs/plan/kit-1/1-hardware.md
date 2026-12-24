@@ -6,25 +6,27 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 
 - [ ] Parts list: check local stores and write `parts.md` in this folder, with each part's name, store, link and price. Only stores in Egypt, Alexandria first (Makers Electronics), never foreign stores. The owner confirms it.
 - [ ] Schematics in KiCad, after the parts list is confirmed. The owner reviews them. Approved by the owner (D-027, 2026-12-23): the hub in `hardware/carrier/` (three boards) and the face module in `hardware/face-module/`, each with a PDF. Left: the protection board wake-up question (D-009), and the module footprints.
-- [ ] Buy one sample of each main module before the PCB layout, then measure its size and pin positions and check its pin order (D-027, 2026-12-23). Testing uses the owner's own cells, charger and multimeter.
+- [ ] Order all the parts and the hub boards together, at one time, and test on them (D-004, owner, 2026-12-24; this replaces buying samples first). Nothing is ordered until the owner says so. When they arrive, measure each main module's size and pin positions and check its pin order before soldering (D-027). Testing uses the owner's own cells, charger and multimeter.
 - [ ] PCB layout: try different versions for the best size and shape, after the schematics are approved. The owner reviews them. First draft drawn (2026-12-23): boards 1 and 2 at 60 × 95 mm, board 3 at 60 × 50 mm, two-sided, picture in `hardware/carrier/preview/pcb-draft.png`. Left: the owner's review, and checking the part sizes in `hardware/part-sizes.md` on the samples (D-027).
 - [ ] Single-layer version (D-027, 2026-12-23): jumper boards under one wide carrier, the modules plugged in on top, and a small top board in the lid (3 buttons, face socket) on a 10-wire cable. The four-board draft is rejected. Layout draft drawn (2026-12-23) in `hardware/carrier/single-layer/`: carrier and one jumper board of 116 × 101 mm, top board 50 × 40 mm. The owner keeps it as version 1 (git tag `hub-wide-v1`) and wants a smaller version 2, with the I²C ports on the right side after the wide port. Left: version 2, the owner's review, the schematic, and the sizes on samples.
 - [ ] Hub version 2 layout (D-027, 2026-12-23): about 120 × 76 × 56 mm, single-layer carrier and lower board with the pins between them in strips, a small top board, the ESP32 antenna in an empty corner, and two 18650 cells in plastic holders with no board or module beside them. Draft drawn (2026-12-24) in `hardware/carrier/single-layer-v2/`: two boards of 70 × 114 mm, all tracks fit, circuit checked in the copper. Approved by the owner (2026-12-24); this is the version to build. Schematic drawn (2026-12-24) in the `schematic/` folder there: every connection matches the boards. Left: the owner's review of the schematic, the top board's place, and the part sizes on samples.
   - [x] New ESP32 and Nano pin map to simplify the wiring; the ports keep their places and jobs. Approved by the owner (D-027, D-004, 2026-12-24): `hardware/carrier/single-layer-v2/pin-map.md`.
   - [ ] Test the screen and microSD speed on the new SPI pins *(verify by testing)* (D-004, 2026-12-24).
 - [ ] The carrier has pins and the lower board has sockets, so the boards pull apart for repair (D-027, 2026-12-24). Check that the sockets fit around the parts, and the hub height with them. Pin places for the ESP32-S3 board: 86 pins in 20 strips and 3 single pins, approved (D-004, 2026-12-24). Left: test the fit on samples.
+  - The full 21 mm pins stay, not cut: the boards sit about 14 mm apart and the hub is about 61 mm high (D-027, owner, 2026-12-24). Left: measure it on samples.
 - **Not decided yet:** which pin and socket strips join the carrier and the lower board; the exact place of the top board, the cable plug guide and how the cable is held (D-027).
 - [ ] Links X and Y use the same 21 mm pin strip as link Z: 50 pins in total, so two strips per hub (D-027, 2026-12-23). Test that they reach far enough into the sockets on board 1, and that the tall capacitors on board 1 fit under board 2 *(verify by testing)*.
-- [ ] 3D models in Sculta, after the owner approves the PCB layout.
+- [ ] 3D models in Sculta, after the owner approves the PCB layout. The case waits for the owner's word (D-027, 2026-12-24).
 - **Not decided yet:** who makes the PCB, and how the first prototype is built.
 
 ## 1. Hub brain
 
 - [ ] Main board: an ESP32-S3 board with 16 MB flash and 8 MB PSRAM (N16R8), 475–490 EGP (D-004, changed 2026-12-24; was the classic ESP32 30-pin board, 325 EGP).
-  - [ ] Buy one sample, and check its chip, memory, size and pins. **Not decided yet:** which store.
+  - [ ] Check its chip, memory, size and pins when it arrives with the full order (D-004, 2026-12-24). **Not decided yet:** which store.
   - [x] New pin map for the S3 and the hub board for it, approved by the owner (2026-12-24): in `hardware/carrier/single-layer-v2/pin-map.md`, with the circuit and both boards (2026-12-24). KiCad finds no short circuits and no gaps that are too small. Every signal line is complete. 86 pins join the two boards, in 20 strips and 3 single pins (73 pins, 17 strips and 1 single pin before). The check on a real board is a separate item.
   - [x] Change the schematic and the hub version 2 boards to the new board and pins (2026-12-24).
-  - [ ] **Fix before ordering (found 2026-12-24):** the ground is in five separate pieces on the two boards, joined only inside the plug-in modules. The ground of the 5 V logic supply (MINI560) and of ports 2 to 5 returns to the battery only through the ESP32-S3 board. With that board unplugged and the hub on, the supply has no ground, and the 5 V line may rise and damage the Nano or the sensors. Hub version 2 before the ESP32-S3 had the same kind of split. The ground must be complete on our own boards.
+  - [x] The ground is complete on our own boards (D-004, 2026-12-24). It was in five pieces, joined only inside the plug-in modules. Four short insulated wires on the parts side now join them: 1 and 2 on the upper board, 3 and 4 on the lower board (`preview/10-ground-wires.png`). Checked in KiCad on the final files: one ground piece, no short circuits, no gaps that are too small.
+  - [ ] When the first boards are built: solder the four ground wires before the modules, and check that wires 2, 3 and 4 fit beside and under the parts next to them.
   - [ ] Check the pins, size and USB ports on a real ESP32-S3 board. Don't order the hub boards before this (D-004).
 - [ ] Carrier board: our own open-source carrier, with the ESP32 board plugged into it. The carrier provides the keyed ports, power, buttons and feedback. A fully custom PCB may come later (D-004).
 - [ ] Helper board: an Arduino Nano (ATmega328P, 5 V, 16 MHz), plugged into header sockets on the carrier, so it can be swapped if a wiring mistake damages it (D-006, 2026-12-23; was a DIP chip in a socket). Listing: ElectroHub Nano, CH340, USB-C, 195.00 EGP; confirm the chip is an ATmega328P before buying in bulk. The case covers its USB port; take the Nano out of its socket before using that port (D-006, 2026-12-23). **Not decided yet:** the firmware board setting and the bootloader. It runs our own fixed firmware, and kids never program it (D-004, D-006).
@@ -35,7 +37,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V for ESP32-S3 pin 10; values from the schematic (D-006, 2026-12-23).
 - [ ] One 330 Ω resistor on each of the other two update wires (MOSI, SCK), to protect the ESP32 if a new Nano sends 5 V on them (D-006, 2026-12-23).
 - [ ] Test the Nano update: the ESP32 updates it reliably, and the voltage on ESP32-S3 pin 10 stays at or below 3.3 V *(verify by testing)* (D-006).
-- [ ] Check the approved pin map (D-004, changed 2026-12-24 with hub version 2) against the real board's pinout image and datasheet, before the carrier is designed. Bring any change back to the owner.
+- [ ] Check the approved pin map (D-004, changed 2026-12-24 with hub version 2) against the real board's pinout image and datasheet, when the full order arrives and before soldering. Bring any change back to the owner.
   - ESP32-S3:
     - SPI: SCK 18, MOSI 9, MISO 10.
     - Screen: CS 8, DC 40, backlight 42. microSD: CS 13.
@@ -82,6 +84,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Test that the buzzer plays clear notes and is loud enough through the case opening *(verify by testing)* (D-018).
 - [ ] MPU6050 (GY-521), read by the ESP32 (D-004, D-018). Wire its AD0 pin high so it uses I²C address 0x69, avoiding a clash with the Kit 4 DS3231 at 0x68 (D-021).
 - [ ] MX1508 motor driver, running from the battery (D-018, D-009).
+  - [ ] Test that the wheels stay still while the hub starts *(verify by testing)*. ESP32-S3 pin 39 (right motor) is pulled up weakly until the firmware runs. By the datasheets the MX1508's own 12 kΩ pull-down keeps it at about 0.7 V, just below its 0.8 V limit for "off" (2026-12-24).
 - [ ] microSD card slot (D-021, D-006): the small 3.3 V module from FUT, on the 3.3 V line, with its 6-pin header soldered on (D-021, 2026-12-23).
 - [ ] Test the card and the screen together on the shared SPI bus, and check that a child can reach the card through the case slot *(verify by testing)* (D-021).
 
@@ -91,7 +94,7 @@ Kit 1 is the Core kit (ages 6–8), and every learner starts with it (D-017, D-0
 - [ ] Battery protection on the hub board: each cell watched on its own (over-discharge, short circuit), with no surface-mount parts (D-027). Two 1-cell holders, whose wires give the connection between the two cells (D-009, 2026-12-23), for now: this may change when the 3D case is designed. Listing: the Makers 18650 Battery Holder 1-Slot, 8.00 EGP each. The current its wires can carry isn't stated; how to check it: **Not decided yet**. Cell model: chosen by the owner before kit assembly. Part: the Makers BMS 2S 8 A module, 30.00 EGP (B−, BM, B+ to the cells; P+, P− to the hub). Its over-discharge voltage is checked on the bench.
 - [ ] Find out whether the protection board gives power as soon as the cells go in, or stays off until a charger wakes it (the hub has no charger). How to check it, and what to do if it locks: **Not decided yet** (D-009).
 - [ ] Battery door: a coin-screw door, opened by an adult with a coin or the kit screwdriver.
-- [ ] Charging happens outside the hub, in an external 2-slot USB Li-ion charger with separate charging per slot. The charger is included in the Core kit. **Not decided yet:** the charger model (owner).
+- [ ] Charging happens outside the hub, in an external 2-slot USB Li-ion charger with separate charging per slot. The charger is included in the Core kit. **Not decided yet:** the charger model. The owner chooses the model when making the contract with the kit provider (D-009, 2026-12-24).
 - [ ] No USB desk power: the hub always runs from its battery. A 1N5817 diode between the 5 V logic line and the ESP32 board's 5 V pin stops the board's USB 5 V from back-feeding the carrier's 5 V rail (D-009, 2026-12-23).
 - [ ] Test the diode: the ESP32 board's current stays well below 1 A, and its voltage stays steady with Wi-Fi on *(verify by testing)* (D-009).
 - [ ] Hub power check: two 100 kΩ resistors from the 5 V logic line to ESP32-S3 pin 6, so the ESP32-S3 knows when the hub is switched off and it runs from USB only (D-009, 2026-12-23).

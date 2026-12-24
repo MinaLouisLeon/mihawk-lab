@@ -28,7 +28,7 @@ The DIP ATmega328P, its socket, the 16 MHz crystal and its two 22 pF capacitors 
 
 | Part | Qty | Store | Price | Stock | Link | Status |
 |---|---|---|---|---|---|---|
-| ESP32-S3 board, N16R8 (16 MB flash, 8 MB PSRAM), USB-C | 1 | RAM | 475.00 | To confirm | https://www.ram-e-shop.com/shop/kit-esp32-s3-1n16r8-wroom-1-esp32-s3-1n16r8-wifi-bluetooth-5-0-ble-mesh-development-board-9280 | Found (D-004, 2026-12-24). One sample first. Store: Not decided yet. Other: Future Electronics, 490.00, https://store.fut-electronics.com/products/esp32-s3-devkitc-1-copy |
+| ESP32-S3 board, N16R8 (16 MB flash, 8 MB PSRAM), USB-C | 1 | RAM | 475.00 | To confirm | https://www.ram-e-shop.com/shop/kit-esp32-s3-1n16r8-wroom-1-esp32-s3-1n16r8-wifi-bluetooth-5-0-ble-mesh-development-board-9280 | Found (D-004, 2026-12-24). Ordered together with all parts and the hub boards. Store: Not decided yet. Other: Future Electronics, 490.00, https://store.fut-electronics.com/products/esp32-s3-devkitc-1-copy |
 | ~~ESP32 dev board, 30-pin, CP2102, USB-C~~ | — | Makers | 325.00 | In stock | https://makerselectronics.com/product/esp32-development-board-wifi-and-blu/ | Replaced by the ESP32-S3 (D-004, 2026-12-24) |
 | Arduino Nano, CH340, USB-C | 1 | ElectroHub | 195.00 | In stock | https://electrohub-eg.com/product/arduino-nano-with-ch340-uploader-usb-type-c/ | Found (owner's choice, D-006 2026-12-23). The page does not name the chip: confirm it is an ATmega328P with A6 and A7 before buying in bulk |
 | Nano update wire: resistors that lower 5 V to 3.3 V | 2 | — | — | — | — | Listed in section 5a (D-006, 2026-12-23) |
@@ -112,6 +112,7 @@ Ordinary (unprotected) 18650 cells, with the protection on the hub board, each c
 | Wide expansion port: angled male pin strip, 2 × 40, cut to 2 × 5 | 1 (8 per strip) | Makers | 10.00 per strip | In stock | https://makerselectronics.com/product/pin-headers-male-double-row-angle-2x40-pin/ | Found (owner's choice, D-022 2026-12-23). Replaces the straight FC10-PCB box header. The case opening keys it |
 | Servo sockets: angled male pin strip, 1 × 40, cut to 3 pins each | 2 (13 per strip) | Makers | 4.00 per strip | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-right/ | Found (owner's choice, D-022 2026-12-23) |
 | Pins between the boards (links X, Y and Z, 50 pins): straight male pin strip, 40-pin, 21 mm | 2 | Makers | 6.00 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-straight-black-21mm/ | Found (owner's choice, D-022 and D-027 2026-12-23). X and Y need 18 pins each, Z needs 14. That was hub version 1. Version 2 needs 86 pins between its two boards (D-004, 2026-12-24), so the count here is too low for it. Which strips: **Not decided yet** (D-027) |
+| Ground wires on the hub boards: insulated single-core wire, about 0.5 to 0.6 mm thick, 4 short pieces (about 5 to 15 mm each) | 1 hub | — | — | — | — | To find (D-004, 2026-12-24). The holes are 0.8 mm. |
 | Level converter module, 4-channel, 3.3 V / 5 V, two-way | 1 | FUT | 45.00 | In stock | https://store.fut-electronics.com/products/logic-level-converter-1 | Found (owner's choice, D-006 2026-12-23). For SDA, SCL, the event line and the Nano reset. Confirm the 4 two-way channels on a sample before buying in bulk |
 
 ## 5a. Small parts from the schematic
