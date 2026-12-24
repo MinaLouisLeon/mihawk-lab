@@ -60,6 +60,10 @@ Each must have its licence checked before use.
 - **NimBLE-Arduino** 2.6.1: Apache-2.0. https://github.com/h2zero/NimBLE-Arduino. Commercial use: yes. Status: checked (its licence file, 2026-12-24).
 - **PicoMQTT**: *verify* (D-014). https://github.com/mlesniew/PicoMQTT. Status: to check.
 
+## Test tools
+
+- **avr8js** 0.21.1: MIT. https://github.com/wokwi/avr8js. Commercial use: yes. Used to test the Nano firmware; also approved for the Kit 2 simulator (D-014). Status: checked (package metadata).
+
 ## Services
 
 - **Supabase**: Apache-2.0 (platform). https://supabase.com. Hosted free tier; limits to verify (D-014). Status: to check.

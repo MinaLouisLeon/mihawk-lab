@@ -1,6 +1,6 @@
 # Port protocol: hub (ESP32) to Nano
 
-Status: **draft, waiting for the owner's approval** (D-028 point 6). Protocol version: 1.0.
+Status: approved by the owner (2026-12-24) (D-028 point 6). Protocol version: 1.0.
 
 The hub asks, the Nano answers. Kids never see these messages (D-004). Values marked *(start value)* are first settings to tune on the sample boards.
 
@@ -47,18 +47,20 @@ The hub asks, the Nano answers. Kids never see these messages (D-004). Values ma
 | `0x30` | `SERVO_MOVE` | servo, position in µs (2 bytes), time for the move in ms (2 bytes, 0 = at once) | none |
 | `0x31` | `SERVO_OFF` | servo | none |
 
-`STATUS` flags: just restarted, a pulse result is ready, servo 1 still moving, servo 2 still moving, battery reading ready.
+`STATUS` flags, from the lowest bit: ports need setting up (just restarted, or contact was lost), a pulse result is ready, servo 1 still moving, servo 2 still moving, battery reading ready.
 
 Results: 0 done, 1 unknown command, 2 wrong value, 3 not possible on this pin or port, 4 damaged message.
+
+Problems of a port: 0 none, 1 no answer from the sensor, 2 a pin changes too fast (the Nano stops timing it, so it can't block the Nano). A distance of 65535 means nothing in range.
 
 ## Rules
 
 1. **Start:** the hub sends nothing until its power check says the hub is on (D-009). Then it sends `HELLO`.
 2. **Versions:** if the Nano doesn't answer, or its firmware is not the one inside the hub firmware, the hub updates it (D-028 point 9), then sends `HELLO` again. The update uses the update wires, not these messages. The hub sends `STOP` first.
-3. **Lost contact:** if the Nano hears nothing for 2 seconds *(start value)*, it turns the servos off and the port outputs off. The hub reads `STATUS` at least every 0.5 seconds *(start value)*.
-4. **Nano restarted by itself:** the "just restarted" flag tells the hub to set up the ports again.
+3. **Lost contact:** if the Nano hears nothing for 2 seconds *(start value)*, it turns the servos off and the port outputs off, and sets the "ports need setting up" flag. The hub reads `STATUS` at least every 0.5 seconds *(start value)*.
+4. **Nano restarted by itself:** the same flag tells the hub to set up the ports again.
 5. **Distance sensor:** measured about 15 times a second *(start value)*. If several ports have one, the Nano measures them one after the other, so they don't hear each other.
-6. **`pulseIn` in raw code:** the messages are slower than an echo, which can start before `PULSE_MEASURE` arrives. So the Nano always notes the last pulse on its input pins, and `PULSE_MEASURE` also counts a pulse that started after the last `PIN_WRITE` or `PULSE_SEND` on the same port. Verify by testing on the sample boards (D-020).
+6. **`pulseIn` in raw code:** the messages are slower than an echo, which can start before `PULSE_MEASURE` arrives. So the Nano always notes the last pulse on its input pins, and `PULSE_MEASURE` also counts a pulse that started after the last `PIN_WRITE` or `PULSE_SEND` on the same port, if that was less than 50 ms ago *(start value)*. Verify by testing on the sample boards (D-020).
 7. **Battery:** the Nano only measures. The hub decides when to warn and stop (D-028 point 10).
 
 ## Limit: finding a missing sensor

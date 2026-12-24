@@ -60,7 +60,9 @@ The working rules are in `CLAUDE.md` at the top of the repository. In short:
 - [ ] The external 2-slot USB Li-ion charger model (D-009).
 - [ ] Prices and the bill of materials (D-010).
 - [x] Which QR code library the hub uses: the one inside the ESP32 tools (D-028).
-- [ ] The two message lists in `docs/protocol/`, drafted and waiting for the owner's approval (D-028).
+- [x] The two message lists in `docs/protocol/` (D-028).
+- [ ] The Nano's board setting and bootloader (D-006).
+- [ ] Which signal carries the HC-SR04's trigger and echo (D-006).
 - [ ] Kit 3 mechanics and structure, after advice from the 3D printing and mechanical team (D-020).
 - [ ] Company site changes before launch (D-014):
   - a `beforeFiles` rewrite in `next.config.ts` for `/:locale/lab/...`;

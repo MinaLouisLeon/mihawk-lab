@@ -804,7 +804,7 @@ The firmware plan was checked against these decisions and the version 2 boards. 
 3. Switching on: the hub always starts in the Launcher, with the last program already selected. OK runs it. A program that crashes also returns to the Launcher.
 4. Port names (D-020): `PORT1_A`, `PORT1_B` up to `PORT5_A`, `PORT5_B`, then `SERVO1`, `SERVO2`, `MOTOR_A` and `MOTOR_B`. A is signal 1 and B is signal 2. On ports 1–4, A can also read analog values.
 5. Driving (D-007): `robot.forward(30)` means 30 cm. Motor A is the left motor, motor B the right. The motors have no distance sensors, so the learner does one short test drive and types in the measured cm. Distances are approximate.
-6. Messages: Claude writes two message lists for the owner's approval: app to hub, and hub to Nano (the port protocol). USB, Bluetooth and Wi-Fi use the same app messages. Both lists have a version number.
+6. Messages: Claude writes two message lists for the owner's approval: app to hub, and hub to Nano (the port protocol). USB, Bluetooth and Wi-Fi use the same app messages. Both lists have a version number. Both APPROVED (owner, 2026-12-24): `docs/protocol/app-to-hub.md` and `docs/protocol/hub-to-nano.md`.
 7. First Bluetooth connection: the hub asks "Connect?" and the learner presses OK on the hub, so nobody controls another learner's robot by mistake.
 8. Wi-Fi name and password (D-021): the hub creates them at its first start and keeps them in its own memory, not on the card. Changing the card loses nothing.
 9. Updates: the app offers hub firmware updates over USB. The hub then updates the Nano by itself; nobody programs the Nano by hand.

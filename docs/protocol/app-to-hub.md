@@ -1,6 +1,6 @@
 # Hub messages: app to hub
 
-Status: **draft, waiting for the owner's approval** (D-028 point 6). Protocol version: 1.0.
+Status: approved by the owner (2026-12-24) (D-028 point 6). Protocol version: 1.0.
 
 The desktop app and the web creator pages send these messages to the hub. They are the same over USB, Bluetooth and Wi-Fi. The virtual hub in the simulator understands them too (D-014 stack 6). Values marked *(start value)* are first settings to tune on the sample boards.
 
