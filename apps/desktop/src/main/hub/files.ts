@@ -1,7 +1,9 @@
 // Slots and files on the hub's card (docs/protocol/app-to-hub.md, D-028 points 40-47 and 58).
+import { zipSync } from "fflate";
 import { crc32, deflateSync, gzipSync } from "node:zlib";
 import { LONGEST_NAME, PROGRAM_ICONS, type FileEntry, type ProgramToSave, type SlotInfo } from "../../shared/hub";
 import type { HubClient, Reply } from "./client";
+import { unzip } from "../projects/format";
 import { HubError } from "./errors";
 
 const PIECE = 1024;
@@ -115,10 +117,20 @@ export function chooseSlot(slots: SlotInfo[], project: string, name: string): { 
   return { slot, folder: `${String(slot).padStart(2, "0")}-${folderName(name)}` };
 }
 
-export async function saveProgram(
+export type SaveOptions = Pick<WriteOptions, "signal" | "onProgress"> & { onNewSlot?: (folder: string) => void };
+
+export function saveProgram(client: HubClient, { project, name, icon, program, web = {} }: ProgramToSave, options: SaveOptions = {}): Promise<{ slot: number; folder: string }> {
+  // The hub sends a page's files packed to the phone.
+  const pages = Object.entries(web).map(([file, data]) => [`web/${file}.gz`, gzipSync(data)] as const);
+  return putProgram(client, { name, icon, project }, { ...(program && { "program.bin": program }), ...Object.fromEntries(pages) }, options);
+}
+
+/** `files`: by their names in the program's folder, without info.json. */
+async function putProgram(
   client: HubClient,
-  { project, name, icon, program, web = {} }: ProgramToSave,
-  options: Pick<WriteOptions, "signal" | "onProgress"> & { onNewSlot?: (folder: string) => void } = {},
+  { project, name, icon }: Pick<ProgramToSave, "project" | "name" | "icon">,
+  files: Record<string, Uint8Array>,
+  options: SaveOptions,
 ): Promise<{ slot: number; folder: string }> {
   const slots = await listSlots(client);
   const target = chooseSlot(slots, project, name);
@@ -126,20 +138,60 @@ export async function saveProgram(
   const info = Buffer.from(JSON.stringify({ name, icon, project }));
   await writeFile(client, `/slots/${target.folder}/info.json`, info, { signal: options.signal });
   const { signal, onProgress } = options;
-  if (program) await writeFile(client, `/slots/${target.folder}/program.bin`, program, { signal, onProgress, packed: true });
-  // The hub sends a page's files packed to the phone. index.html is last: with it the page is complete.
-  const pages = Object.entries(web).map(([name, data]) => ({ name: `${name}.gz`, data: gzipSync(data) }));
-  pages.sort((a, b) => Number(a.name === PAGE) - Number(b.name === PAGE));
-  const all = pages.reduce((sum, { data }) => sum + data.length, 0);
+  // index.html is last: with it a page is complete.
+  const all = Object.entries(files).sort(([a], [b]) => Number(a === `web/${PAGE}`) - Number(b === `web/${PAGE}`));
+  const size = all.reduce((sum, [, data]) => sum + data.length, 0);
   let sent = 0;
-  for (const { name, data } of pages) {
-    await writeFile(client, `/slots/${target.folder}/web/${name}`, data, { signal, onProgress: (part) => onProgress?.((sent + part * data.length) / all) });
+  for (const [file, data] of all) {
+    await writeFile(client, `/slots/${target.folder}/${file}`, data, { signal, onProgress: (part) => onProgress?.((sent + part * data.length) / size), packed: !file.endsWith(".gz") });
     sent += data.length;
   }
   return target;
 }
 
 const PAGE = "index.html.gz";
+
+/** A whole program as one zip file, to keep, or for another hub. */
+export async function readProgram(client: HubClient, folder: string, { signal, onProgress }: WriteOptions = {}): Promise<Uint8Array> {
+  const found: { file: string; size: number }[] = [];
+  const look = async (inside: string) => {
+    for (const { name, size = 0, folder: isFolder } of await listFiles(client, `/slots/${folder}${inside && `/${inside}`}`)) {
+      const file = inside ? `${inside}/${name}` : name;
+      if (isFolder) await look(file);
+      else found.push({ file, size });
+    }
+  };
+  await look("");
+  const all = found.reduce((sum, { size }) => sum + size, 0) || 1;
+  const files: Record<string, Uint8Array> = {};
+  let read = 0;
+  for (const { file, size } of found) {
+    files[file] = await readFile(client, `/slots/${folder}/${file}`, { signal, onProgress: (part) => onProgress?.((read + part * size) / all) });
+    read += size;
+  }
+  return zipSync(files);
+}
+
+export interface ProgramFile {
+  info: Pick<ProgramToSave, "project" | "name" | "icon">;
+  files: Record<string, Uint8Array>;
+}
+
+/** Reads what `readProgram` made. */
+export function openProgram(zip: Uint8Array): ProgramFile {
+  try {
+    const { "info.json": json, ...files } = unzip(zip);
+    const { project, name, icon } = JSON.parse(Buffer.from(json!).toString()) as ProgramFile["info"];
+    if (typeof project !== "string" || typeof name !== "string") throw new HubError("bad-program");
+    checkProgram({ project, name, icon, program: files["program.bin"] ?? files[`web/${PAGE}`] });
+    return { info: { project, name, icon }, files };
+  } catch {
+    throw new HubError("bad-program");
+  }
+}
+
+/** Like "Save to robot": the program goes to its project's place, or to the lowest free one. */
+export const addProgram = (client: HubClient, { info, files }: ProgramFile, options: SaveOptions = {}) => putProgram(client, info, files, options);
 
 /** The name that the hub shows. The folder keeps its own, so the project still finds its slot. */
 export async function renameSlot(client: HubClient, folder: string, name: string): Promise<void> {

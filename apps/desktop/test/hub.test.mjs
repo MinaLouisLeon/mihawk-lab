@@ -5,6 +5,7 @@ import { randomBytes } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, before, test } from "node:test";
+import { zipSync } from "fflate";
 import { HubSession } from "../dist/main/hub/session.js";
 import { chooseSlot, folderName } from "../dist/main/hub/files.js";
 import { compareVersions, newestVersion, versionIn } from "../dist/main/hub/version.js";
@@ -125,6 +126,30 @@ test("files: progress, cancel, and another name for a program", async () => {
   assert.deepEqual(JSON.parse(hub.read(`${LINE}/info.json`)), { name: "روبوت سارة", icon: "line", project: "p1" });
   await fails(session.renameSlot(folder, "a".repeat(25)), "bad-name");
   assert.equal((await save(session)).folder, folder, "the project finds its place again");
+});
+
+test("a whole program as one zip, and back on a hub", async () => {
+  const { hub, session } = await start();
+  const { folder } = await save(session, { web: { "index.html": Buffer.from("<p>page"), "page.css": Buffer.from("p{}") } });
+  const files = ["info.json", "program.bin", "web/index.html.gz", "web/page.css.gz"];
+  const before = files.map((file) => hub.read(`${LINE}/${file}`));
+  const parts = [];
+  const zip = await session.readProgram(folder, (part) => parts.push(part));
+  assert.equal(parts.at(-1), 1);
+  assert.deepEqual(parts, [...parts].sort((a, b) => a - b));
+
+  // On the same hub it goes to its project's place, on another one to a free place.
+  assert.equal((await session.addProgram(zip)).folder, folder);
+  await session.deleteFile(`/slots/${folder}`);
+  hub.put("slots/01-other/info.json", '{"name":"Other","icon":"car","project":"p9"}');
+  hub.put("slots/01-other/program.bin", "x");
+  const back = await session.addProgram(zip);
+  assert.equal(back.slot, 2);
+  files.forEach((file, i) => assert.ok(hub.read(`slots/${back.folder}/${file}`).equals(before[i]), file));
+
+  const info = Buffer.from('{"name":"A","icon":"car","project":"p3"}');
+  for (const bad of [Buffer.from("no"), zipSync({ "program.bin": info }), zipSync({ "info.json": info }), zipSync({ "info.json": info, "program.bin": info, "../../system/x": info })]) await fails(session.addProgram(bad), "bad-program");
+  assert.deepEqual(readdirSync(join(hub.card, "slots")).sort(), ["01-other", back.folder]);
 });
 
 test("new firmware: the port is free meanwhile, and the app connects again", async () => {

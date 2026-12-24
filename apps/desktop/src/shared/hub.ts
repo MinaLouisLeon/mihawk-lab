@@ -6,7 +6,7 @@ export const PROTOCOL = "1.0";
 export const HUB_ERRORS = [
   "unknown", "bad-value", "busy", "not-paired", "hub-off", "battery-low", "no-card", "bad-card",
   "card-full", "cancelled", "not-found", "protected", "no-device", "wrong-mode", "failed",
-  "timeout", "lost", "no-answer", "port-failed", "needs-update", "too-long", "no-free-slot", "bad-name",
+  "timeout", "lost", "no-answer", "port-failed", "needs-update", "too-long", "no-free-slot", "bad-name", "bad-program",
   "no-bluetooth", "not-allowed", "wifi-failed",
 ] as const;
 export type HubErrorCode = (typeof HUB_ERRORS)[number];
@@ -157,10 +157,13 @@ export interface HubApi {
   /** For actions that take time: resolves when the hub says `done`. */
   perform(message: OpenMessage, values?: Record<string, unknown>): Promise<Result<Done>>;
   saveProgram(program: ProgramToSave): Promise<Result<{ slot: number; folder: string }>>;
-  /** Also ends readFile and writeFile. */
+  /** Also ends the other jobs that send or read files. */
   cancelSave(): Promise<void>;
   listSlots(): Promise<Result<SlotInfo[]>>;
   runSlot(slot: number): Promise<Result<void>>;
+  /** A whole program as one zip file, and back on a hub. */
+  readProgram(folder: string): Promise<Result<Uint8Array>>;
+  addProgram(zip: Uint8Array): Promise<Result<{ slot: number; folder: string }>>;
   /** The name that the hub shows. */
   renameSlot(folder: string, name: string): Promise<Result<void>>;
   listFiles(path: string): Promise<Result<FileEntry[]>>;

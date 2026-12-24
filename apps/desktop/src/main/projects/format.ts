@@ -24,7 +24,8 @@ export function pack(project: Project): Uint8Array {
   return zipSync({ ...files, [INFO]: strToU8(JSON.stringify(info, null, 2)) });
 }
 
-export function unpack(data: Uint8Array): Project {
+/** The files in a zip, or `project-damaged`. */
+export function unzip(data: Uint8Array): Record<string, Uint8Array> {
   let files: Record<string, Uint8Array>;
   try {
     let total = 0;
@@ -43,6 +44,11 @@ export function unpack(data: Uint8Array): Project {
   } catch {
     throw new ProjectError("project-damaged");
   }
+  return files;
+}
+
+export function unpack(data: Uint8Array): Project {
+  const files = unzip(data);
   const json = files[INFO];
   delete files[INFO];
   return { info: readInfo(json), files: { ...files } };

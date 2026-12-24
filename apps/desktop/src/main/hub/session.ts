@@ -295,15 +295,34 @@ export class HubSession extends EventEmitter<{ state: [HubState]; event: [HubEve
     return this.open().perform(message, values);
   }
 
-  saveProgram(program: ProgramToSave, onProgress?: (fraction: number) => void): Promise<{ slot: number; folder: string }> {
+  async saveProgram(program: ProgramToSave, onProgress?: (fraction: number) => void): Promise<{ slot: number; folder: string }> {
+    files.checkProgram(program);
+    return this.putProgram((client, options) => files.saveProgram(client, program, options), onProgress);
+  }
+
+  /** The zip from `readProgram`, back on a hub. */
+  async addProgram(zip: Uint8Array, onProgress?: (fraction: number) => void): Promise<{ slot: number; folder: string }> {
+    const program = files.openProgram(zip);
+    return this.putProgram((client, options) => files.addProgram(client, program, options), onProgress);
+  }
+
+  readProgram(folder: string, onProgress?: (fraction: number) => void): Promise<Uint8Array> {
     return this.sending(async (signal) => {
-      files.checkProgram(program);
-      if (signal.aborted) throw new HubError("cancelled");
+      await this.launcher();
+      return this.fast((client) => files.readProgram(client, folder, { signal, onProgress }));
+    });
+  }
+
+  private putProgram(
+    put: (client: HubClient, options: files.SaveOptions) => Promise<{ slot: number; folder: string }>,
+    onProgress?: (fraction: number) => void,
+  ): Promise<{ slot: number; folder: string }> {
+    return this.sending(async (signal) => {
       await this.launcher();
       let made: string | undefined; // the slot folder that this save created
       const onNewSlot = (folder: string) => (made ??= folder);
       try {
-        return await this.fast((client) => files.saveProgram(client, program, { signal, onProgress, onNewSlot }));
+        return await this.fast((client) => put(client, { signal, onProgress, onNewSlot }));
       } catch (error) {
         // There is no message to drop a file, but `bye` does it.
         if (signal.aborted) await this.startOver().catch(() => {});

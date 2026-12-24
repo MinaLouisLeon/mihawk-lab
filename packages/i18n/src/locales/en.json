@@ -89,7 +89,8 @@
       "wifi-failed": "The app can't reach the hub. Join the hub's Wi-Fi network first, then try again.",
       "motion-sensor": "The motion sensor isn't working, so the robot can't turn by degrees.",
       "face-no-card": "Faces need the memory card. Put it in the hub.",
-      "face-no-pictures": "The memory card has no faces yet. Connect the hub with a USB cable."
+      "face-no-pictures": "The memory card has no faces yet. Connect the hub with a USB cable.",
+      "bad-program": "This isn't a program from a Mihawk hub, or the file is damaged."
     }
   },
   "compiler": {
@@ -328,7 +329,8 @@
     "gone": "“{name}” will be deleted from the hub. You can’t get it back.",
     "replace": "“{name}” is already there. The new file takes its place.",
     "badName": "A name can’t have \\ / : * ? \" < > | or ~ in it, or end with a dot.",
-    "noBluetooth": "This doesn’t work over Bluetooth. Connect with a USB cable or Wi-Fi."
+    "noBluetooth": "This doesn’t work over Bluetooth. Connect with a USB cable or Wi-Fi.",
+    "addProgram": "Add a program"
   },
   "version": {
     "new": "There is a new version of the app: {version}. Ask a grown-up to download it.",

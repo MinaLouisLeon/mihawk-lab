@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 export default async function (openApp) {
   const opened = [];
@@ -16,11 +16,11 @@ export default async function (openApp) {
     await shot("files-menu");
     await press(await where(`[...document.querySelectorAll("[role=menuitem]")].find((e) => e.innerText === ${JSON.stringify(item)})`));
   };
-  const add = (name, data) =>
+  const add = (name, data, button = "Add a file") =>
     js(`(() => {
       const files = new DataTransfer();
       files.items.add(new File([Uint8Array.from(atob(${JSON.stringify(data.toString("base64"))}), (c) => c.charCodeAt(0))], ${JSON.stringify(name)}));
-      const input = document.querySelector("input[type=file]");
+      const input = document.querySelector('input[aria-label="${button}"]');
       input.files = files.files;
       input.dispatchEvent(new Event("change", { bubbles: true }));
     })()`);
@@ -56,11 +56,32 @@ export default async function (openApp) {
   await click("OK");
   await sees("Fast");
   assert.deepEqual(JSON.parse(hub.read("slots/01-line/info.json")), { name: "Fast", icon: "line", project: "p1" });
+  const saved = () =>
+    new Promise((done) =>
+      app.win.webContents.session.once("will-download", (_event, item) => {
+        const path = join(app.documents, item.getFilename());
+        item.setSavePath(path);
+        item.once("done", () => done(path));
+      }),
+    );
+  const zip = saved();
+  await more("روبوتي", "Download");
+  assert.equal(basename(await zip), "روبوتي.zip");
+  await closed();
   await more("روبوتي", "Delete");
   await sees("will be deleted from the hub");
   await click("Delete");
   await until(`!${row("روبوتي")}`);
   assert.ok(!hub.has("slots/07-program") && hub.has("slots/01-line/program.bin"));
+
+  // The whole program comes back from its zip, in the first free place.
+  await add("other.zip", Buffer.from("not a zip"), "Add a program");
+  await sees("This isn't a program from a Mihawk hub");
+  await add("robot.zip", readFileSync(await zip), "Add a program");
+  await until(`!!${row("روبوتي")}`);
+  await closed();
+  assert.equal(String(hub.read("slots/02-program/program.bin")), "program");
+  assert.equal(JSON.parse(hub.read("slots/02-program/info.json")).project, "p2");
 
   // The hub's own files, and the folder with the programs, have no menu.
   assert.equal(await js(`["system/", "slots/"].some((name) => ${row("NAME").replace('"NAME"', "name")}.querySelector(".more"))`), false);
@@ -94,15 +115,9 @@ export default async function (openApp) {
   await until(`!!${row("tune.txt")}`);
   assert.ok(hub.has("notes/tune.txt") && !hub.has("notes/song.txt"));
 
-  const saved = new Promise((done) =>
-    app.win.webContents.session.once("will-download", (_event, item) => {
-      const path = join(app.documents, item.getFilename());
-      item.setSavePath(path);
-      item.once("done", () => done(path));
-    }),
-  );
+  const hello = saved();
   await more("hello.txt", "Download");
-  assert.equal(readFileSync(await saved, "utf8"), "Hello");
+  assert.equal(readFileSync(await hello, "utf8"), "Hello");
   await closed();
 
   // A big file, and Cancel.

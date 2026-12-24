@@ -84,7 +84,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - view, delete, upload, download and rename files and slots;
   - format the card as FAT32;
   - `/system` is protected.
-  - Built: "Programs and files", from the window that the hub's name opens. A program's files can be downloaded one by one; a program is put on the hub with "Save to robot". Tested over USB with the pretend hub. Left: a real hub, and Wi-Fi.
+  - Built: "Programs and files", from the window that the hub's name opens. A whole program can be downloaded as one zip, and "Add a program" puts it back on a hub. Tested over USB with the pretend hub. Left: a real hub, and Wi-Fi.
 - [ ] Saving a program on the hub (D-028 points 40–47): the steps are in `docs/protocol/app-to-hub.md`.
   - Send it packed at 921,600 baud. If that fails, use 115,200; if the hub can't unpack, send it unpacked.
   - The project's hidden ID finds its slot. A new project gets the lowest free number, up to 99.

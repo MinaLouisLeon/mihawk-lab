@@ -25,6 +25,28 @@ interface Card {
 }
 type Items = [string, () => Promise<void>][];
 
+/** A button that asks for a file of the computer. */
+function Choose({ words, accept, onFile }: { words: string; accept?: string; onFile: (file: File) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <Button onClick={() => input.current!.click()}>{words}</Button>
+      <input
+        ref={input}
+        type="file"
+        accept={accept}
+        aria-label={words}
+        hidden
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = ""; // the same file can be chosen again
+          if (file) onFile(file);
+        }}
+      />
+    </>
+  );
+}
+
 export function HubFiles() {
   const t = useTranslations();
   const hub = useApp((app) => app.hub);
@@ -34,7 +56,6 @@ export function HubFiles() {
   const [badCard, setBadCard] = useState(false);
   const [busy, setBusy] = useState<{ title: string; name?: string }>();
   const [part, setPart] = useState<number>();
-  const upload = useRef<HTMLInputElement>(null);
   const turn = useRef(0);
   useEffect(() => window.hub.onProgress(setPart), []);
 
@@ -85,9 +106,9 @@ export function HubFiles() {
     return !bad;
   };
 
-  const download = (name: string) =>
+  const keep = (name: string, job: () => Promise<Result<Uint8Array>>) =>
     send(t("files.downloading"), name, async () => {
-      const read = await window.hub.readFile(inside(folder, name));
+      const read = await job();
       if (!read.ok) return read;
       const link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([read.value as Uint8Array<ArrayBuffer>]));
@@ -96,6 +117,9 @@ export function HubFiles() {
       setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
       return read;
     });
+  const download = (name: string) => keep(name, () => window.hub.readFile(inside(folder, name)));
+  const downloadSlot = ({ name, folder: slot }: SlotInfo) => keep(`${name.replace(/[\\/:*?"<>|~\u0000-\u001f]/g, "")}.zip`, () => window.hub.readProgram(slot));
+  const addSlot = (file: File) => send(t("files.uploading"), file.name, async () => window.hub.addProgram(new Uint8Array(await file.arrayBuffer())));
   const put = async (file: File) => {
     if (!good(file.name)) return;
     if (card!.files.some(({ name }) => name.toLowerCase() === file.name.toLowerCase())) {
@@ -153,6 +177,7 @@ export function HubFiles() {
             <>
               <div className="head">
                 <h2>{t("files.programs")}</h2>
+                <Choose words={t("files.addProgram")} accept=".zip" onFile={(file) => void addSlot(file)} />
               </div>
               {card.slots.map((slot) => (
                 <div key={slot.folder} className="entry">
@@ -167,6 +192,7 @@ export function HubFiles() {
                     look="more"
                     label={t("home.more")}
                     items={[
+                      [t("files.download"), () => downloadSlot(slot)],
                       [t("common.rename"), () => renameSlot(slot)],
                       [t("common.delete"), () => remove(`${SLOTS}/${slot.folder}`, slot.name)],
                     ]}
@@ -178,17 +204,7 @@ export function HubFiles() {
               {!card.slots.length && <p className="quiet">{t("files.noPrograms")}</p>}
               <div className="head next">
                 <h2>{t("files.files")}</h2>
-                {!within(folder, SYSTEM) && <Button onClick={() => upload.current!.click()}>{t("files.upload")}</Button>}
-                <input
-                  ref={upload}
-                  type="file"
-                  hidden
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = ""; // the same file can be chosen again
-                    if (file) void put(file);
-                  }}
-                />
+                {!within(folder, SYSTEM) && <Choose words={t("files.upload")} onFile={(file) => void put(file)} />}
               </div>
               <nav className="crumbs" dir="ltr">
                 {[t("files.card"), ...crumbs].map((name, i) => (
