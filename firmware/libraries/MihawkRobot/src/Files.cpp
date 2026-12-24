@@ -5,7 +5,7 @@
 
 namespace MihawkRobot {
 
-static const char PART[] = "/system/save.part", TO[] = "/system/save.to";
+static const char PART[] = "/system/save.part", TO[] = "/system/save.to", SETTINGS[] = "/system/settings.json";
 static const size_t LIST_UNTIL = 1300;  // then the app asks for the rest; room for one more long name
 
 static bool same(const char *a, const char *b, size_t n) {  // the card doesn't tell big and small letters apart
@@ -88,6 +88,7 @@ const char *Files::doIt(const FileJob &j) {
       add(",\"sizeKB\":%lu,\"freeKB\":%lu", static_cast<unsigned long>(size), static_cast<unsigned long>(left));
       return nullptr;
     }
+    case FileDo::SETTINGS_GET: return tellSettings(), nullptr;
     case FileDo::SLOT_LIST: return listSlots(j.from);
     case FileDo::FILE_LIST: return listFiles(j);
     case FileDo::FILE_READ: return read(j);
@@ -96,6 +97,7 @@ const char *Files::doIt(const FileJob &j) {
     default: break;
   }
   if (active) return "busy";  // the rest would get in the way of the file that is coming in
+  if (j.what == FileDo::SETTINGS_SET) return setLanguage(j.to);
   if (j.what == FileDo::SLOT_RUN) {
     if (!findSlot(j.slot)) return "not-found";
     mustStart = true;
@@ -242,7 +244,42 @@ const char *Files::read(const FileJob &j) {
   return nullptr;
 }
 
+// The same file as Mihawk::readWords() reads. Without it, the hub speaks English.
+void Files::tellSettings() {
+  char text[257], language[12] = "";
+  jsmntok_t tokens[16];
+  const int n = disk.read(SETTINGS, 0, reinterpret_cast<uint8_t *>(text), sizeof(text) - 1);
+  if (n > 0) {
+    text[n] = 0;
+    jsmn_parser parser;
+    jsmn_init(&parser);
+    const int count = jsmn_parse(&parser, text, n, tokens, 16);
+    if (count > 0 && tokens[0].type == JSMN_OBJECT) {
+      const Message m = {text, tokens, count};
+      m.words(m.find("language"), language, sizeof(language));
+    }
+  }
+  add(",\"language\":\"%s\"", *language ? Written(language).text : "en");
+}
+
 // ---- Saving ----
+
+const char *Files::setLanguage(const char *language) {
+  char text[40];
+  Disk::Entry e;
+  snprintf(text, sizeof(text), "/system/lang/%s.json", language);
+  if (strcmp(language, "en") && (!disk.find(text, e) || e.folder)) return "not-found";  // English is built in
+  const int n = snprintf(text, sizeof(text), "{\"language\":\"%s\"}", language);
+  if (!makeFolders(PART) || !disk.create(PART)) return "failed";
+  const bool good = disk.write(reinterpret_cast<uint8_t *>(text), n);
+  if (!disk.finish() || !good) {
+    disk.remove(PART);
+    return "failed";
+  }
+  if (!replace(SETTINGS)) return "failed";
+  cardChanged = true;  // the hub reads its words again
+  return nullptr;
+}
 
 bool Files::makeFolders(const char *path) {
   char part[FileJob::PATH];

@@ -3,7 +3,7 @@
 
 namespace MihawkRobot {
 
-static const char *const NAMES[] = {"slot.list", "slot.run", "file.list", "file.read", "file.write", "file.finish", "file.delete", "file.rename", "card.info", "card.format"};
+static const char *const NAMES[] = {"slot.list", "slot.run", "file.list", "file.read", "file.write", "file.finish", "file.delete", "file.rename", "card.info", "card.format", "settings.get", "settings.set"};
 
 FileDo FileJobs::which(const Message &m, int word) {
   int i = 0;
@@ -42,6 +42,16 @@ static bool path(const Message &m, const char *key, char *to) {
   return goodPath(to);
 }
 
+// "en" or "pt-br": it becomes the name of a file.
+static bool language(const Message &m, char *to) {
+  const int i = m.find("language");
+  if (i < 0 || m.tokens[i].type != JSMN_STRING || m.tokens[i].end - m.tokens[i].start > 8) return false;
+  m.words(i, to, FileJob::PATH);
+  for (const char *c = to; *c; c++)
+    if ((*c < 'a' || *c > 'z') && (*c != '-' || c == to || !c[1])) return false;
+  return strlen(to) >= 2;
+}
+
 static int unpack64(const char *c, const char *end, uint8_t *to) {
   if ((end - c) % 4) return -1;
   int n = 0;
@@ -76,6 +86,7 @@ const char *FileJobs::add(FileDo what, const Message &m, int id) {
   if (!wholeNumber(m, "from", j.from) || !wholeNumber(m, "size", j.size, &j.hasSize)) return "bad-value";
   if (what >= FileDo::FILE_LIST && what <= FileDo::FILE_RENAME && !path(m, "path", j.path)) return "bad-value";
   if (what == FileDo::FILE_RENAME && !path(m, "to", j.to)) return "bad-value";
+  if (what == FileDo::SETTINGS_SET && !language(m, j.to)) return "bad-value";
   if (what == FileDo::SLOT_RUN) {
     int slot = 0;
     if (!m.needed("slot", 1, 99, slot)) return "bad-value";
