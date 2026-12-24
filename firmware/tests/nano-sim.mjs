@@ -1,8 +1,9 @@
 // A simulated Nano (avr8js) that runs the real compiled firmware, with a simulated hub on its I2C wires.
 import avr8js from "avr8js";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { basename, join, resolve } from "node:path";
+import { readHex } from "../../scripts/nano-image.mjs";
 
 const { CPU, avrInstruction, AVRIOPort, AVRTimer, AVRADC, AVRWatchdog, adcConfig, PinState } = avr8js;
 const { portBConfig, portCConfig, portDConfig, timer0Config, timer1Config, timer2Config, watchdogConfig } = avr8js;
@@ -11,22 +12,19 @@ const root = resolve(import.meta.dirname, "..", "..");
 const CYCLES_PER_US = 16;
 const BYTE_US = 90; // 9 bits at 100 kHz
 
-export function buildFirmware() {
+// Compiles a sketch for the Nano and gives its flash content (empty flash, no bootloader) and size.
+export function buildSketch(sketch, name) {
   const platform = `${process.platform}-${process.arch}`;
   const sources = join(root, "downloaded-sources");
   const cli = join(sources, "compiler", platform, "arduino-cli", process.platform === "win32" ? "arduino-cli.exe" : "arduino-cli");
   if (!existsSync(cli)) throw new Error("No compiler files. Run: pnpm bundle:tools");
-  const out = join(root, "firmware", "tests", "build", "nano");
+  const out = join(root, "firmware", "tests", "build", name);
   const args = ["--config-file", join(sources, `arduino-cli-${platform}.yaml`), "compile", "--fqbn", "arduino:avr:nano"];
-  args.push("--libraries", join(root, "firmware", "libraries"), "--output-dir", out, join(root, "firmware", "atmega"));
+  args.push("--libraries", join(root, "firmware", "libraries"), "--output-dir", out, join(root, sketch));
   execFileSync(cli, args, { stdio: "pipe" });
-  const program = new Uint8Array(32768).fill(0xff); // empty flash, no bootloader
-  for (const line of readFileSync(join(out, "atmega.ino.hex"), "utf8").split(/\r?\n/)) {
-    if (!line.startsWith(":") || line.slice(7, 9) !== "00") continue;
-    program.set(Buffer.from(line.slice(9, 9 + parseInt(line.slice(1, 3), 16) * 2), "hex"), parseInt(line.slice(3, 7), 16));
-  }
-  return program;
+  return readHex(join(out, `${basename(sketch)}.ino.hex`));
 }
+export const buildFirmware = (name = "nano") => buildSketch("firmware/atmega", name).flash;
 
 export function crc8(bytes) {
   let crc = 0xff;
@@ -49,6 +47,15 @@ const TWSR = 0xb9, TWAR = 0xba, TWDR = 0xbb, TWCR = 0xbc;
 
 export class Nano {
   constructor(program, { restartFlags = 0x01 } = {}) {
+    this.flash = program.slice();
+    this.passed = 0; // time before the last restart
+    this.sequence = 0;
+    this.powerUp(restartFlags);
+  }
+  // A fresh chip with the same flash. Its fuses still start it at the bootloader's place, which is
+  // empty: it runs through empty flash until it reaches the firmware at address 0.
+  powerUp(restartFlags) {
+    const program = this.flash;
     const cpu = (this.cpu = new CPU(new Uint16Array(program.buffer.slice(0)), 2048));
     cpu.data[0x54] = restartFlags;
     this.ports = { B: new AVRIOPort(cpu, portBConfig), C: new AVRIOPort(cpu, portCConfig), D: new AVRIOPort(cpu, portDConfig) };
@@ -63,22 +70,69 @@ export class Nano {
     this.adc = new AVRADC(cpu, adcConfig);
     this.adc.channelValues.fill(0);
     this.watchdog = new AVRWatchdog(cpu, watchdogConfig, { frequency: 16e6 });
-    this.sequence = 0;
+    cpu.pc = 0x3c00;
     this.setupI2c();
+    this.inReset = false;
+    this.wired?.(); // connects the test's sensors again
   }
 
   // ---- Time ----
-  get us() { return this.cpu.cycles / CYCLES_PER_US; }
+  get us() { return this.passed + this.cpu.cycles / CYCLES_PER_US; }
   run(us) {
     const end = this.cpu.cycles + us * CYCLES_PER_US;
     while (this.cpu.cycles < end) this.step();
   }
   ms(ms) { this.run(ms * 1000); }
   step() {
+    if (this.inReset) return void (this.cpu.cycles += 16);
     avrInstruction(this.cpu);
     this.cpu.tick();
   }
   after(us, callback) { this.cpu.addClockEvent(callback, Math.round(us * CYCLES_PER_US)); }
+
+  // The reset wire. While it is low, the chip listens on the update wires (ISP).
+  hold(inReset) {
+    if (inReset === this.inReset) return;
+    if (inReset) {
+      this.inReset = true;
+      this.isp = { since: this.us, open: false, page: new Uint8Array(128).fill(0xff), busyUntil: 0 };
+    } else {
+      this.passed = this.us;
+      this.powerUp(0x02);
+    }
+  }
+  // Four bytes over the update wires, as in the ATmega328P datasheet ("Serial Programming Instruction Set").
+  transfer([a, b, c, d]) {
+    this.run(128); // 32 bits at 250 kHz
+    const isp = this.isp;
+    if (!this.inReset || this.noIsp) return [0xff, 0xff, 0xff, 0xff];
+    if (!isp.open) {
+      if (a !== 0xac || b !== 0x53 || this.us - isp.since < 20000) return [0, 0, 0, 0];
+      isp.open = true;
+      return [0, a, b, 0];
+    }
+    const busy = this.us < isp.busyUntil;
+    if (a === 0xf0) return [0, a, b, busy ? 1 : 0];
+    if (busy) return [0, 0, 0, 0];
+    const at = ((((b & 0x3f) << 8) | c) << 1) & 0x7fff;
+    let out = 0;
+    if (a === 0x30) out = (this.signature ?? [0x1e, 0x95, 0x0f])[c & 3];
+    else if (a === 0x20) out = this.flash[at];
+    else if (a === 0x28) out = this.flash[at + 1];
+    else if (a === 0x40) isp.page[(c & 63) * 2] = d;
+    else if (a === 0x48) isp.page[(c & 63) * 2 + 1] = d;
+    else if (a === 0x4c) {
+      const start = at & ~127;
+      for (let i = 0; i < 128; i++) this.flash[start + i] &= isp.page[i]; // flash only clears bits
+      if (this.badFlash) this.flash[start] ^= 0x10;
+      isp.page.fill(0xff);
+      isp.busyUntil = this.us + 4500;
+    } else if (a === 0xac && b === 0x80) {
+      this.flash.fill(0xff);
+      isp.busyUntil = this.us + 9000;
+    } else if (a === 0xac) throw new Error("the update must not change fuses or lock bits");
+    return [0, a, b, out];
+  }
 
   // ---- Pins ----
   set(name, high) {
@@ -148,6 +202,7 @@ export class Nano {
   }
   address(address, read) {
     this.run(BYTE_US);
+    if (this.inReset) return false;
     const control = this.cpu.data[TWCR];
     // Not listening, still busy with the last message, or another address: nobody answers.
     if ((control & 0x44) !== 0x44 || this.flag || this.cpu.data[TWAR] >> 1 !== address) return false;

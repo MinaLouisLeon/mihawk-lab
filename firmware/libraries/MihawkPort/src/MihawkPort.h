@@ -7,6 +7,7 @@ namespace MihawkPort {
 
 const uint8_t VERSION_MAIN = 1;
 const uint8_t VERSION_SMALL = 0;
+const uint8_t NANO_FIRMWARE[3] = {0, 1, 0};  // raise it with every change of firmware/atmega
 const uint8_t ADDRESS = 0x2D;
 const uint8_t MAX_MESSAGE = 32;
 

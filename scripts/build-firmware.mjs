@@ -10,6 +10,7 @@
 import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { writeNanoImage } from "./nano-image.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const argIndex = process.argv.indexOf("--platform");
@@ -37,9 +38,11 @@ for (const { name, sketch, fqbn } of images) {
     ["--config-file", config, "compile", "--fqbn", fqbn, "--libraries", join(root, "firmware", "libraries"), "--output-dir", out, join(root, sketch)],
     { stdio: "inherit" },
   );
-  for (const file of readdirSync(out).filter((f) => f.endsWith(".bin") || f.endsWith(".hex"))) {
+  for (const file of readdirSync(out).filter((f) => /\.(bin|hex)$/.test(f) && !f.includes("with_bootloader"))) {
     copyFileSync(join(out, file), join(imagesDir, `${name}-${file}`));
   }
+  // The hub updates the Nano by itself, so the hub firmware carries the Nano's image (D-028).
+  if (name === "atmega") writeNanoImage(join(out, "atmega.ino.hex"), join(root, "firmware", "hub", "nano_image.h"));
 }
 
 console.log(`\nFirmware images in ${imagesDir}:`);

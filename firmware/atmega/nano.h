@@ -6,8 +6,6 @@
 
 using namespace MihawkPort;
 
-const uint8_t FIRMWARE_VERSION[3] = {0, 1, 0};
-
 // Start values from docs/protocol/hub-to-nano.md, to tune on the sample boards.
 const uint16_t LOST_CONTACT_MS = 2000;
 const uint8_t DISTANCE_EVERY_MS = 66;

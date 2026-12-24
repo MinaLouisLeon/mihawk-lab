@@ -167,7 +167,8 @@ Hub port layout LOCKED (2026-12-22):
   - Update wiring (2026-12-23): two resistors on the Nano's answer wire (D12, MISO) lower its 5 V to about 3.3 V before it reaches the ESP32 (pin 16), which is not safe at 5 V. The level converter's 4 channels are all used. The other update wires (MOSI, SCK) each have one 330 Ω resistor between the ESP32 and the Nano (2026-12-23; was a straight connection). They limit the current if a new Nano's test program sends 5 V on these wires. They also weaken the signal slightly, and 3.3 V is just enough for the Nano to read, so the update test below matters. The resistor values come from the schematic.
     - Rejected: a second level converter module (45.00 EGP; costs more and takes more space).
     - Verify by testing: the ESP32 updates the Nano reliably, and the voltage on ESP32 pin 16 stays at or below 3.3 V.
-  - Not decided yet: the firmware board setting (arduino:avr:nano) and the bootloader.
+  - Board setting (owner, 2026-12-24): the normal "Arduino Nano" (`arduino:avr:nano`), with no bootloader, because the hub updates the Nano itself. To load code through the Nano's own USB port, the bootloader must be put back first.
+  - HC-SR04 cable (owner, 2026-12-24): trigger on signal 1 (A), echo on signal 2 (B).
 - Port identification: colour-coded sockets (e.g. sensor ports blue, I²C ports yellow) with matching colour dots on device housings; icon labels on the case (numbers 1–5, a chain icon for I²C); a wrong-port warning on the hub screen when an expected device is missing or the wrong kind of device is plugged in.
 - In code, learners choose the port number (e.g. "distance on port 2"); simple sensors have no ID chip for auto-detection.
 - Port rules: ports 1–4 take every sensor module; the speed sensors need port 1 or 2; port 5 has no analog.

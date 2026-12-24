@@ -20,8 +20,10 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 
 - [ ] Arduino AVR firmware, with our own versioned I²C "port protocol" to the ESP32. Message list approved (2026-12-24): `docs/protocol/hub-to-nano.md` (D-028).
   - Nano side written (2026-12-24): `firmware/atmega/`. It covers the messages, the 5 ports, the 2 servos, software PWM, the HC-SR04, exact pulse timing and the two battery cells. 12 tests pass on a simulated Nano (`pnpm firmware:test`).
-  - Left for this section: the hub side of the messages, and tests on a real Nano with real sensors and servos.
-  - HC-SR04 cable, used in the firmware for now: trigger on signal 1 (A), echo on signal 2 (B). **Not decided yet** (owner).
+  - Hub side written (2026-12-24): `firmware/libraries/MihawkPort/` and `HubNano` in the Mihawk library. It repeats damaged messages, restarts a Nano that hangs, and sets the ports up again after a restart. 8 tests pass against the real Nano firmware, both simulated.
+  - Left for this section: tests on a real ESP32 and Nano with real sensors and servos.
+  - HC-SR04 cable: trigger on signal 1 (A), echo on signal 2 (B) (D-006).
+  - Board setting: "Arduino Nano", no bootloader (D-006).
 - [ ] It runs the 5 sensor ports (5 V) and the 2 servo sockets.
 - [ ] It offers software PWM on any port pin, for LEDs (D-006).
 - [ ] It protects the ESP32 from kids' wiring mistakes (D-004).
@@ -41,6 +43,8 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 - [ ] Networking: the ESP-IDF HTTP server with WebSockets, NimBLE-Arduino for Bluetooth LE, and ESP-IDF mDNS.
 - [ ] Storage: LittleFS on flash, and FAT32 on the microSD card.
 - [ ] The ESP32 reprograms the ATmega by ISP, over the shared SPI wires plus one reset pin. After a hub update, the hub updates the ATmega by itself (D-028).
+  - Written (2026-12-24): `firmware/hub/nano_update.cpp`. The Nano's image is inside the hub firmware. It updates an empty, old or broken Nano, reads everything back, and repeats a broken update. Simulated time: about 3 seconds.
+  - Left: test on a real hub, with the voltage on ESP32 pin 16 (D-006).
 
 ## 4. Storage, slots and Launcher (D-014 stack 9)
 
@@ -107,7 +111,7 @@ Switching back to live mode needs no re-flashing.
   - then beep now and then until someone switches the hub off (D-028);
   - confirm the final values by bench testing.
 - [ ] Hub switched off while USB is connected (D-009, 2026-12-23):
-  - read ESP32 pin 34 at startup and while running; the switching voltage comes from the bench test;
+  - read ESP32 pin 34 at startup and while running; the switching voltage comes from the bench test (written 2026-12-24 with start values: on above 1.8 V, off below 1.2 V; the Nano's wires are off and updates are refused while the hub is off);
   - until 5 V is present, keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates;
   - draw a "switch me on" picture on the round screen once, then leave the shared SPI wires quiet and use the card as little as possible;
   - tell the app, so it can show its warning;

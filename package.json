@@ -13,7 +13,7 @@
     "bundle:tools": "node tools/bundle/fetch.mjs",
     "bundle:check": "node tools/bundle/check-updates.mjs",
     "firmware:build": "node scripts/build-firmware.mjs",
-    "firmware:test": "node --test firmware/tests/nano.test.mjs",
+    "firmware:test": "node --test firmware/tests/nano.test.mjs firmware/tests/hub-nano.test.mjs",
     "courses:upload": "node scripts/upload-courses.mjs"
   },
   "devDependencies": {

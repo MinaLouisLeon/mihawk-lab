@@ -192,10 +192,20 @@ void pulsesLoop() {
   if (sending) {
     uint8_t pin = sendPin;
     bool level = sendLevel;
-    uint32_t start = micros();
-    pinDrive(pin, level);
-    if (sendUs < 1000) delayMicroseconds(sendUs);
-    else while (micros() - start < sendUs) {}
+    const uint16_t us = sendUs;
+    if (us < 24) {
+      // Short enough to hold everything else back, so it is exact.
+      ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        pinDrive(pin, level);
+        delayMicroseconds(us);
+        pinDrive(pin, !level);
+      }
+    } else {
+      // Counted from the clock, so work in between doesn't make the pulse longer.
+      pinDrive(pin, level);
+      const uint32_t start = micros();
+      while (micros() - start < us) {}
+    }
     // The port may have been switched off meanwhile; then the pin must stay off.
     if (pinModeOf(pin) == MODE_OUTPUT) pinDrive(pin, !level);
     else if (pinModeOf(pin) != MODE_INPUT_PULLUP) pinDrive(pin, false);

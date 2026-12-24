@@ -5,8 +5,9 @@
 uint8_t restartReason();
 extern volatile bool sleepWanted;
 
-static uint8_t rx[MAX_MESSAGE], tx[MAX_MESSAGE], last[MAX_MESSAGE];
-static uint8_t rxCount, txCount, txIndex, lastCount;
+static uint8_t rx[MAX_MESSAGE], tx[MAX_MESSAGE];
+static uint8_t last[MAX_MESSAGE], lastAnswer[MAX_MESSAGE];  // the last good message and its answer
+static uint8_t rxCount, txCount, txIndex, lastCount, lastAnswerCount;
 static bool rxTooLong;
 static volatile bool setupNeeded = true;
 static volatile bool contact;
@@ -42,7 +43,7 @@ static Result run(uint8_t command, const uint8_t *v) {
     case HELLO:
       put(VERSION_MAIN);
       put(VERSION_SMALL);
-      for (uint8_t i = 0; i < 3; i++) put(FIRMWARE_VERSION[i]);
+      for (uint8_t i = 0; i < 3; i++) put(NANO_FIRMWARE[i]);
       put(restartReason());
       return DONE;
     case STATUS: {
@@ -124,7 +125,11 @@ static void handleMessage() {
     contact = true;
     lastContact = millis();
     // The hub repeats a message when it couldn't read the answer: answer again, don't run it again.
-    if (rxCount == lastCount && memcmp(rx, last, rxCount) == 0 && rx[0] != HELLO) return;
+    if (rxCount == lastCount && memcmp(rx, last, rxCount) == 0 && rx[0] != HELLO) {
+      memcpy(tx, lastAnswer, lastAnswerCount);
+      txCount = lastAnswerCount;
+      return;
+    }
     memcpy(last, rx, rxCount);
     lastCount = rxCount;
   }
@@ -136,12 +141,14 @@ static void handleMessage() {
     if (expected == 0xFF) result = UNKNOWN_COMMAND;
     else if (rxCount - 3 != expected) result = WRONG_VALUE;
     else result = run(rx[0], rx + 2);
-  } else {
-    lastCount = 0;
   }
   tx[1] = result;
   tx[txCount] = checkByte(tx, txCount);
   txCount++;
+  if (good) {
+    memcpy(lastAnswer, tx, txCount);
+    lastAnswerCount = txCount;
+  }
 }
 
 static const uint8_t LISTEN = _BV(TWEN) | _BV(TWEA);
