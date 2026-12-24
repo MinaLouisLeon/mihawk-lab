@@ -136,7 +136,7 @@ Values from the schematics in `hardware/carrier/` and `hardware/face-module/`, a
 | 1000 µF 10 V capacitor (5 V servos) | 1 | Makers | 1.50 | In stock | https://makerselectronics.com/product/samwha-aluminum-electrolytic-capacitor-1000uf-10v-8x12-5mm-made-in-korea/ | Found (starting value, D-027 2026-12-23) |
 | S8050 NPN transistor (buzzer driver) | 1 | Makers | 1.25 | In stock | https://makerselectronics.com/product/s8050-npn-transistor-25v-625mw-500ma-to-92/ | Found (starting value, D-027 2026-12-23) |
 | 1N4148 diode (buzzer driver) | 1 | Makers | 0.50 | In stock | https://makerselectronics.com/product/1n4148-fast-switching-diode-100v-200ma-do-35/ | Found (starting value, D-027 2026-12-23) |
-| Female header strip, 40-pin (ESP32 and Nano sockets, 4 × 15 pins) | 2 | Makers | 5.00 | In stock | https://makerselectronics.com/product/pin-headers-female-2-54mm-40-pin/ | Found (starting value, D-027 2026-12-23) |
+| Female header strip, 40-pin (ESP32-S3 sockets, 2 × 22 pins, and Nano sockets, 2 × 15 pins) | 2 | Makers | 5.00 | In stock | https://makerselectronics.com/product/pin-headers-female-2-54mm-40-pin/ | Found (starting value, D-027 2026-12-23) |
 | Male header strip, 40-pin (buzzer) | 1 | Makers | 3.50 | In stock | https://makerselectronics.com/product/pin-headers-male-2-54mm-40-pin-strai/ | Found (starting value, D-027 2026-12-23) |
 
 ## 6. Kit contents (D-018)

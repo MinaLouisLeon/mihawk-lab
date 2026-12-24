@@ -1,25 +1,29 @@
 # Hub version 2: pin map
 
-Status: approved by the owner (2026-12-24, updated the same day with the pin strips) (D-027, D-004). It replaces the first map. The ports keep their places and jobs. The learner's code uses port names, so it does not change (D-020).
+Status: the ESP32-S3 pins are drawn and **wait for the owner's approval** (D-004, 2026-12-24). The Arduino Nano pins are approved and did not change (D-027). The ports keep their places and jobs. The learner's code uses port names, so it does not change (D-020).
 
-## ESP32 (GPIO numbers)
+## ESP32-S3 (GPIO numbers)
 
-| Job | Old map | New map |
+| Job | Classic ESP32 (approved, replaced) | ESP32-S3 (new) |
 |---|---|---|
-| SPI SCK / MOSI / MISO | 18 / 23 / 19 | 25 / 27 / 16 |
-| Screen CS / DC / backlight | 5 / 27 / 4 | 26 / 5 / 21 |
+| SPI SCK / MOSI / MISO | 25 / 27 / 16 | 18 / 9 / 10 |
+| Screen CS / DC / backlight | 26 / 5 / 21 | 8 / 40 / 42 |
 | microSD CS | 13 | 13 |
-| Wide port CS / DC / second CS | 15 / 14 / 16 | 15 / 4 / 14 |
-| Nano reset | 17 | 32 |
-| I²C SDA / SCL | 21 / 22 | 23 / 22 |
-| Motor A | 25, 26 | 33, 17 |
-| Motor B | 32, 33 | 19, 18 |
+| Wide port CS / DC / second CS | 15 / 4 / 14 | 21 / 11 / 47 |
+| Nano reset | 32 | 16 |
+| I²C SDA / SCL | 23 / 22 | 1 / 2 |
+| Motor A | 33, 17 | 17, 38 |
+| Motor B | 19, 18 | 41, 39 |
 | Buzzer | 12 | 12 |
-| Hub power check | 35 | 34 |
-| Buttons | 34 | 39 |
-| Face detect | 36 | 36 |
-| "New event" line | 39 | 35 |
-| Spare | 2 | 2 |
+| Hub power check | 34 | 6 |
+| Buttons | 39 | 7 |
+| Face detect | 36 | 5 |
+| "New event" line | 35 | 15 |
+| Spare | 2 | 4, 14 |
+
+Not used: 35, 36, 37 (memory), 0, 3, 45, 46 (start-up), 19, 20 (USB), 43, 44 (USB chip), 48 (the board's colour light). The buttons and the hub power check are on pins 1 to 10, which can measure voltage while Wi-Fi is on.
+
+The pins come from the maker's files and the store photos, not from a real board. Check them on a real board before the hub boards are ordered.
 
 ## Arduino Nano
 

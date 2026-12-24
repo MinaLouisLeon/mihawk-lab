@@ -17,7 +17,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - The free space must hold our own code, the learner's code and the Kit 4 additions, so check the size again as the firmware grows.
 - [ ] Check on a real ESP32 that the working memory (RAM) is enough with Wi-Fi and Bluetooth both on *(verify by testing)*.
 
-- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Everything written so far is built for the classic ESP32.
+- [ ] Move the hub firmware to the ESP32-S3 (D-004, 2026-12-24), after the new pin map: pins, flash layout, build settings and the size check again. Done (2026-12-24): it builds for the S3 with the new pins and fills 54% of its program space, and all tests pass on the computer. Left: the owner's approval of the pin map and the flash layout, and tests on a real board.
 
 ## 2. ATmega helper firmware (D-004, D-006, D-014 stack 9)
 
@@ -48,7 +48,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
 - [ ] Storage: LittleFS on flash, and FAT32 on the microSD card.
 - [ ] The ESP32 reprograms the ATmega by ISP, over the shared SPI wires plus one reset pin. After a hub update, the hub updates the ATmega by itself (D-028).
   - Written (2026-12-24): `firmware/hub/nano_update.cpp`. The Nano's image is inside the hub firmware. It updates an empty, old or broken Nano, reads everything back, and repeats a broken update. Simulated time: about 3 seconds.
-  - Left: test on a real hub, with the voltage on ESP32 pin 16 (D-006).
+  - Left: test on a real hub, with the voltage on ESP32-S3 pin 10 (D-006).
 
 ## 4. Storage, slots and Launcher (D-014 stack 9)
 
@@ -146,7 +146,7 @@ Switching back to live mode needs no re-flashing.
   - confirm the final values by bench testing;
   - written for the Launcher (2026-12-24): the warning, and after 10 s of "Battery empty" deep sleep with a beep every 30 s (start values). A limit counts only after 5 readings in a row, so a short dip doesn't trigger it. Left: the same inside programs, saving open files, and a real hub.
 - [ ] Hub switched off while USB is connected (D-009, 2026-12-23):
-  - read ESP32 pin 34 at startup and while running; the switching voltage comes from the bench test (written 2026-12-24 with start values: on above 1.8 V, off below 1.2 V; the Nano's wires are off and updates are refused while the hub is off);
+  - read ESP32-S3 pin 6 at startup and while running; the switching voltage comes from the bench test (written 2026-12-24 with start values: on above 1.8 V, off below 1.2 V; the Nano's wires are off and updates are refused while the hub is off);
   - until 5 V is present, keep the ESP32's wires to the Nano off, send no motor or buzzer signals, and refuse Nano updates;
   - draw a "switch me on" picture on the round screen once, then leave the shared SPI wires quiet and use the card as little as possible;
   - tell the app, so it can show its warning;
