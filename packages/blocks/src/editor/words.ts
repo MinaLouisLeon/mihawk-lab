@@ -16,4 +16,7 @@ export interface BlockWords {
   notes: string;
   makeVariable: string;
   bumpHelp: string;
+  /** A phone button's two stacks. */
+  whenPressed: string;
+  whenLetGo: string;
 }

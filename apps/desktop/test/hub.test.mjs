@@ -337,6 +337,24 @@ test("cancel deletes only a slot that this save made and left without a program"
   assert.deepEqual((await session.listSlots()).map((s) => s.folder).sort(), ["01-mine", "02-other"]);
 });
 
+test("a phone page: its files packed for the phone, index.html last; cancelled halfway it goes", async () => {
+  const { hub, session } = await start();
+  const files = { "index.html": Buffer.from("<html>"), "page.js": randomBytes(9000) };
+  const page = { program: undefined, web: files, icon: "remote" };
+  hub.onSend = (m) => void (m.path?.endsWith("page.js.gz") && m.from > 4000 && session.cancelSave());
+  await fails(save(session, page), "cancelled");
+  await until("gone", () => !hub.has(LINE));
+  hub.onSend = undefined;
+  hub.sent.length = 0;
+  await save(session, page);
+  const { gunzipSync } = await import("node:zlib");
+  for (const [name, data] of Object.entries(files)) assert.deepEqual(gunzipSync(hub.read(`${LINE}/web/${name}.gz`)), data);
+  assert.deepEqual(hub.sent.filter((m) => m.do === "file.finish").map((m) => m.path.split("/").at(-1)), ["info.json", "page.js.gz", "index.html.gz"]);
+  assert.ok(!hub.has(`${LINE}/program.bin`));
+  assert.deepEqual((await hub.cmd("pages 0")).map((line) => JSON.parse(line).slots.length), [1]);
+  await fails(save(session, { program: undefined }), "bad-value");
+});
+
 test("the cable is cut while saving: lost, and the old program stays", async () => {
   const { hub, session } = await start();
   hub.put(`${LINE}/info.json`, '{"name":"Old","icon":"car","project":"p1"}');

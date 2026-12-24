@@ -107,7 +107,8 @@ export function setUpHub(settings: Settings, pretend: Partial<SessionOptions> = 
   handle("hub:request", (message: unknown, values: object) => session.request(open(message), values));
   handle("hub:perform", (message: unknown, values: object) => session.perform(open(message), values));
   handle("hub:saveProgram", (program: ProgramToSave) => {
-    bytes(program?.program);
+    if (program?.program || !program?.web) bytes(program?.program);
+    Object.values(program.web ?? {}).forEach(bytes);
     text(program.name);
     text(program.project);
     return session.saveProgram(program, (fraction) => tell("hub:progress", fraction));

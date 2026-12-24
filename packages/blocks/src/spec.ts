@@ -133,6 +133,8 @@ export const CATEGORIES: Record<Mode, readonly Category[]> = {
   picture: ["start", "move", "servo", "face", "sound", "control"],
   block: ["start", "move", "servo", "face", "sound", "control", "sense", "numbers", "variables"],
 };
+/** A phone page's buttons: no start blocks and no Serial Monitor (D-029 point 16). */
+export const PHONE_CATEGORIES = CATEGORIES.block.filter((category) => category !== "start");
 /** Approved with pictures 12, 13a and 13b. */
 export const COLOURS: Record<Category, string> = {
   start: "#c9701f",

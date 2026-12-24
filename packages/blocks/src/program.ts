@@ -82,7 +82,7 @@ function readArg(saved: SavedBlock, name: string, arg: Arg): Node["args"][string
   }
 }
 
-function readStack(first: SavedBlock | undefined): Node[] {
+export function readStack(first: SavedBlock | undefined): Node[] {
   const nodes: Node[] = [];
   for (let at = first; at; at = at.next?.block) {
     const node = readNode(at);
@@ -117,17 +117,25 @@ export function readProgram(saved: SavedBlocks): Program {
   }
   for (const blocks of same.values()) if (blocks.length > MOST_TOGETHER) program.problems.push({ kind: "too-many-starts", blocks });
 
+  const { sensors, problems } = sensorsOf(programNodes(program));
+  program.sensors = sensors;
+  program.problems.push(...problems);
+  return program;
+}
+
+/** What each port has. */
+export function sensorsOf(nodes: Iterable<Node>): Pick<Program, "sensors" | "problems"> {
+  const sensors: Program["sensors"] = new Map();
   const users = new Map<number, string[]>();
   const clash = new Set<number>();
-  for (const node of programNodes(program)) {
+  for (const node of nodes) {
     const port = node.args.PORT;
     const arg = BLOCKS[node.type].args.PORT;
     const sensor = arg && sensorOf(arg, (name) => node.args[name]);
     if (typeof port !== "number" || !sensor) continue;
     users.set(port, [...(users.get(port) ?? []), node.id]);
-    if ((program.sensors.get(port) ?? sensor) !== sensor) clash.add(port);
-    else program.sensors.set(port, sensor);
+    if ((sensors.get(port) ?? sensor) !== sensor) clash.add(port);
+    else sensors.set(port, sensor);
   }
-  for (const port of clash) program.problems.push({ kind: "two-sensors", port, blocks: users.get(port)! });
-  return program;
+  return { sensors, problems: [...clash].map((port) => ({ kind: "two-sensors", port, blocks: users.get(port)! })) };
 }

@@ -1,9 +1,10 @@
 // "Save to robot": the name and picture, then the progress (D-028 points 40-47, D-029 point 6).
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
-import { LONGEST_NAME, PROGRAM_ICONS, type HubErrorCode, type ProgramIcon } from "../shared/hub";
+import { LONGEST_NAME, PROGRAM_ICONS, type HubErrorCode, type ProgramIcon, type ProgramToSave } from "../shared/hub";
 import { programPicture } from "./icons";
 import { Button, Dialog, Progress, Trouble } from "./parts";
+import { phoneFiles } from "./phone-files";
 import { compileBlocks, show, useApp } from "./store";
 
 const cut = (name: string) => [...name].slice(0, LONGEST_NAME).join("");
@@ -12,8 +13,9 @@ export function SaveToRobot() {
   const t = useTranslations();
   const { hub, open } = useApp();
   const { info } = open!.project;
+  const phone = info.mode === "phone";
   const [name, setName] = useState(cut(info.name));
-  const [icon, setIcon] = useState<ProgramIcon>("hello");
+  const [icon, setIcon] = useState<ProgramIcon>(phone ? "remote" : "hello");
   const [step, setStep] = useState<"choose" | "making" | "saving" | "saved" | "ask-format" | "formatting">("choose");
   const [part, setPart] = useState(0);
   const [error, setError] = useState<string>();
@@ -28,15 +30,20 @@ export function SaveToRobot() {
     if (!name.trim()) return setError(t("hub.errors.bad-name"));
     if (hub.via === "bluetooth") return setError(t("save.noBluetooth"));
     if (hub.hub?.hubOn === false) return setError(t("hub.errors.hub-off"));
-    setStep("making");
-    const made = await compileBlocks();
-    if (!made.ok) {
-      setStep("choose");
-      return setError(made.error === "cancelled" ? undefined : t(`compiler.errors.${made.error}`));
+    let made: Pick<ProgramToSave, "program" | "web">;
+    if (phone) made = { web: phoneFiles() };
+    else {
+      setStep("making");
+      const compiled = await compileBlocks();
+      if (!compiled.ok) {
+        setStep("choose");
+        return setError(compiled.error === "cancelled" ? undefined : t(`compiler.errors.${compiled.error}`));
+      }
+      made = { program: compiled.value };
     }
     setPart(0);
     setStep("saving");
-    const saved = await window.hub.saveProgram({ project: info.id, name: name.trim(), icon, program: made.value });
+    const saved = await window.hub.saveProgram({ project: info.id, name: name.trim(), icon, ...made });
     if (saved.ok) setStep("saved");
     else failed(saved.error);
   };
@@ -71,7 +78,7 @@ export function SaveToRobot() {
   if (step === "saved")
     return (
       <Dialog title={t("save.saved")}>
-        <p>{t("hub.saved")}</p>
+        <p>{t(phone ? "phone.saved" : "hub.saved")}</p>
         <div className="row">
           <Button look="gold" onClick={() => show()}>
             {t("common.ok")}
@@ -99,14 +106,18 @@ export function SaveToRobot() {
         <p>{t("save.name")}</p>
         <input className="input" value={name} onChange={(event) => setName(cut(event.target.value))} onKeyDown={(event) => event.key === "Enter" && void save()} />
       </label>
-      <p style={{ marginTop: 12 }}>{t("save.picture")}</p>
-      <div className="icons">
-        {PROGRAM_ICONS.map((one) => (
-          <button type="button" key={one} aria-label={t(`save.icons.${one}`)} aria-pressed={one === icon} onClick={() => setIcon(one)}>
-            <img src={programPicture(one)} alt="" />
-          </button>
-        ))}
-      </div>
+      {!phone && (
+        <>
+          <p style={{ marginTop: 12 }}>{t("save.picture")}</p>
+          <div className="icons">
+            {PROGRAM_ICONS.map((one) => (
+              <button type="button" key={one} aria-label={t(`save.icons.${one}`)} aria-pressed={one === icon} onClick={() => setIcon(one)}>
+                <img src={programPicture(one)} alt="" />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <Trouble>{error}</Trouble>
       <div className="row">
         <Button look="gold" onClick={() => void save()}>

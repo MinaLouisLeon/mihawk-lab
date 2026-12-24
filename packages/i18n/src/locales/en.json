@@ -23,13 +23,15 @@
     "empty": "You have no projects yet. Make your first one.",
     "where": "Saved automatically in Documents/Mihawk Lab, as .mihawkLab files",
     "more": "More",
-    "toRecycleBin": "“{name}” goes to the recycle bin."
+    "toRecycleBin": "“{name}” goes to the recycle bin.",
+    "phoneMode": "Phone page"
   },
   "newProject": {
     "title": "New project",
     "pictureSub": "Big pictures, ages 6–7",
     "blockSub": "Blocks with words, ages 8+",
-    "name": "My robot {number}"
+    "name": "My robot {number}",
+    "phoneSub": "Drive your robot with a phone"
   },
   "connect": {
     "title": "Connect to your robot",
@@ -279,6 +281,23 @@
     "again": "Start again",
     "notes": "{count} notes",
     "makeVariable": "Make a variable",
-    "bumpHelp": "Counts only while the robot is driving."
+    "bumpHelp": "Counts only while the robot is driving.",
+    "whenPressed": "when pressed",
+    "whenLetGo": "when let go"
+  },
+  "phone": {
+    "name": "Phone",
+    "drag": "Drag onto the phone:",
+    "button": "Button",
+    "newButton": "Button {number}",
+    "words": "Words on it",
+    "does": "What it does",
+    "choose": "Press a button on the phone to choose what it does.",
+    "noButtons": "Put a button on the phone first.",
+    "noRoom": "There is no more room on the phone.",
+    "twoSensors": "Port {port} has two different sensors in your buttons. Change one of them.",
+    "saved": "Saved. Now choose “Phone” on the hub, and scan the codes with a phone.",
+    "busy": "Someone else is driving",
+    "tapToConnect": "Tap here to connect again."
   }
 }

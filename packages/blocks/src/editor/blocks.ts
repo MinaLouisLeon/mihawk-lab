@@ -1,6 +1,7 @@
 // Makes the Blockly blocks of both modes from the one list (spec.ts), and the lists to take them from.
 import * as Blockly from "blockly/core";
 import { BLOCKS, BLOCK_TYPES, CATEGORIES, COLOURS, PORTS, sensorOf, SERVOS, type Arg, type BlockSpec, type BlockType, type Category, type Mode, type Sensor } from "../spec.js";
+import { LET_GO, PRESSED } from "../phone.js";
 import { PICTURE, type SavedBlock } from "../program.js";
 import { FieldLimited, FieldMelody, FieldMelodyPicture, FieldNote, FieldNotePill, FieldPicture, FieldPill, FieldSquare, setFieldWords } from "./fields.js";
 import { ICON, pictureOf } from "./icons.js";
@@ -111,6 +112,15 @@ export function defineBlocks(words: BlockWords): void {
     if (modes.includes("block")) Blockly.Blocks[type] = { init: blockMode(type, words) };
     if (modes.includes("picture")) Blockly.Blocks[PICTURE + type] = { init: pictureModeBlock(type, words) };
   }
+  for (const [type, text] of [[PRESSED, words.whenPressed], [LET_GO, words.whenLetGo]] as const)
+    Blockly.Blocks[type] = {
+      init(this: Blockly.Block) {
+        this.appendDummyInput().appendField(text);
+        this.setNextStatement(true);
+        this.setStyle("start");
+        this.setDeletable(false);
+      },
+    };
   // The number or words that sit in a place until the learner puts a block there.
   const value = (make: () => Blockly.Field, name: string, output: string) => ({
     init(this: Blockly.Block) {
@@ -132,6 +142,9 @@ export const theme = Blockly.Theme.defineTheme("mihawk", {
   fontStyle: { family: "Manrope, Cairo, Segoe UI", weight: "800", size: 14 },
 });
 
+/** A new phone button. */
+export const phoneStacks = (): SavedBlock[] => [{ type: PRESSED, x: 0, y: 0 }, { type: LET_GO, x: 0, y: 230 }];
+
 export type LastPorts = Partial<Record<Sensor, string>>;
 
 /** A new block, as it lies in the list. `ports`: the last port chosen for each sensor. */
@@ -148,8 +161,8 @@ function fresh(type: BlockType, mode: Mode, words: BlockWords, ports: LastPorts,
   return { kind: "block", type: mode === "picture" ? PICTURE + type : type, ...made };
 }
 
-export function listOf(category: Category, mode: Mode, words: BlockWords, ports: LastPorts, variables: { id: string }[]): Blockly.utils.toolbox.FlyoutDefinition {
-  const types = BLOCK_TYPES.filter((type) => BLOCKS[type].category === category && BLOCKS[type].modes.includes(mode));
+export function listOf(category: Category, phone: boolean, mode: Mode, words: BlockWords, ports: LastPorts, variables: { id: string }[]): Blockly.utils.toolbox.FlyoutDefinition {
+  const types = BLOCK_TYPES.filter((type) => BLOCKS[type].category === category && BLOCKS[type].modes.includes(mode) && !(phone && type === "write"));
   if (category !== "variables") return types.map((type) => fresh(type, mode, words, ports)) as unknown as Blockly.utils.toolbox.FlyoutItemInfoArray;
   const last = variables.at(-1)?.id;
   return [

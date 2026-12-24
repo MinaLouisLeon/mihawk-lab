@@ -1,5 +1,5 @@
 // Slots and files on the hub's card (docs/protocol/app-to-hub.md, D-028 points 40-47 and 58).
-import { crc32, deflateSync } from "node:zlib";
+import { crc32, deflateSync, gzipSync } from "node:zlib";
 import { LONGEST_NAME, PROGRAM_ICONS, type FileEntry, type ProgramToSave, type SlotInfo } from "../../shared/hub";
 import type { HubClient, Reply } from "./client";
 import { HubError } from "./errors";
@@ -115,7 +115,7 @@ export function chooseSlot(slots: SlotInfo[], project: string, name: string): { 
 
 export async function saveProgram(
   client: HubClient,
-  { project, name, icon, program }: ProgramToSave,
+  { project, name, icon, program, web = {} }: ProgramToSave,
   options: Pick<WriteOptions, "signal" | "onProgress"> & { onNewSlot?: (folder: string) => void } = {},
 ): Promise<{ slot: number; folder: string }> {
   const slots = await listSlots(client);
@@ -124,22 +124,34 @@ export async function saveProgram(
   const info = Buffer.from(JSON.stringify({ name, icon, project }));
   await writeFile(client, `/slots/${target.folder}/info.json`, info, { signal: options.signal });
   const { signal, onProgress } = options;
-  await writeFile(client, `/slots/${target.folder}/program.bin`, program, { signal, onProgress, packed: true });
+  if (program) await writeFile(client, `/slots/${target.folder}/program.bin`, program, { signal, onProgress, packed: true });
+  // The hub sends a page's files packed to the phone. index.html is last: with it the page is complete.
+  const pages = Object.entries(web).map(([name, data]) => ({ name: `${name}.gz`, data: gzipSync(data) }));
+  pages.sort((a, b) => Number(a.name === PAGE) - Number(b.name === PAGE));
+  const all = pages.reduce((sum, { data }) => sum + data.length, 0);
+  let sent = 0;
+  for (const { name, data } of pages) {
+    await writeFile(client, `/slots/${target.folder}/web/${name}`, data, { signal, onProgress: (part) => onProgress?.((sent + part * data.length) / all) });
+    sent += data.length;
+  }
   return target;
 }
 
-/** Deletes a slot folder that got no program. */
+const PAGE = "index.html.gz";
+
+/** Deletes a slot folder that got no program and no whole phone page. */
 export async function removeUnfinished(client: HubClient, folder: string): Promise<void> {
   const files = await listFiles(client, `/slots/${folder}`);
   if (files.some((f) => f.name.toLowerCase() === "program.bin")) return;
+  if (files.some((f) => f.name === "web") && (await listFiles(client, `/slots/${folder}/web`)).some((f) => f.name === PAGE)) return;
   await card(client, "file.delete", { path: `/slots/${folder}` });
 }
 
 /** Letters as people see them: an accent or a joined emoji is part of one. */
 export const letterCount = (text: string) => [...new Intl.Segmenter().segment(text)].length;
 
-export function checkProgram({ project, name, icon }: ProgramToSave): void {
-  if (!project || !(PROGRAM_ICONS as readonly string[]).includes(icon)) throw new HubError("bad-value");
+export function checkProgram({ project, name, icon, program, web }: ProgramToSave): void {
+  if (!project || !(program ?? web) || !(PROGRAM_ICONS as readonly string[]).includes(icon)) throw new HubError("bad-value");
   if (!name.trim() || letterCount(name) > LONGEST_NAME) throw new HubError("bad-name");
 }
 

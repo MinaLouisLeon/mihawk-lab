@@ -5,18 +5,19 @@ import { Connect } from "./connect";
 import { Editor } from "./editor";
 import { Home, NewProject } from "./home";
 import { Button, Dialog } from "./parts";
+import { PhoneEditor } from "./phone";
 import { SaveToRobot } from "./save";
 import { Settings } from "./settings";
 import { show, useApp, type Question } from "./store";
 
 export function App() {
   const t = useTranslations();
-  const { screen, dialog, question } = useApp();
+  const { screen, dialog, question, open } = useApp();
   return (
     <div className="app">
       {screen === "home" && <Home />}
       {screen === "settings" && <Settings />}
-      {screen === "editor" && <Editor />}
+      {screen === "editor" && (open?.project.info.mode === "phone" ? <PhoneEditor /> : <Editor />)}
       {dialog === "connect" && <Connect />}
       {dialog === "new" && <NewProject />}
       {dialog === "compiler" && <CompilerFiles />}

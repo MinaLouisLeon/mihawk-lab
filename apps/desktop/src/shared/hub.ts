@@ -114,7 +114,8 @@ export interface ProgramToSave {
   project: string; // the project's hidden ID
   name: string;
   icon: ProgramIcon;
-  program: Uint8Array;
+  program?: Uint8Array;
+  web?: Record<string, Uint8Array>; // a phone page's files, by name
 }
 
 export interface Done {

@@ -5,7 +5,7 @@ export const PROJECT_ENDING = ".mihawkLab";
 export const PROJECT_ERRORS = ["project-damaged", "project-newer", "project-not-found", "no-name", "picture-mode", "no-space", "save-failed", "failed"] as const;
 export type ProjectErrorCode = (typeof PROJECT_ERRORS)[number];
 
-export type ProjectMode = "picture" | "block";
+export type ProjectMode = "picture" | "block" | "phone"; // phone: a phone page (D-029 point 16)
 
 /** project.json. `id` is the hidden ID that finds the project's slot on the hub. */
 export interface ProjectInfo {

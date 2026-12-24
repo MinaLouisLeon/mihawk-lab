@@ -1,5 +1,6 @@
 import { useTranslations } from "use-intl";
-import { Gear, Smile } from "./icons";
+import type { ProjectMode } from "../shared/project";
+import { Gear, Phone, Smile } from "./icons";
 import { Banners, Button, Dialog, Menu, Status } from "./parts";
 import { ask, connected, copyProject, newProject, openProject, removeProject, renameProject, show, useApp } from "./store";
 
@@ -53,7 +54,7 @@ export function Home() {
                   <strong>
                     <bdi>{info.name}</bdi>
                   </strong>
-                  <span className="quiet">{t(info.mode === "picture" ? "home.pictureMode" : "home.blockMode")}</span>
+                  <span className="quiet">{t(`home.${info.mode}Mode`)}</span>
                 </button>
               ) : (
                 <div className="card project">
@@ -78,9 +79,9 @@ export function Home() {
 
 export function NewProject() {
   const t = useTranslations();
-  const make = (mode: "picture" | "block") => void newProject(mode, (number) => t("newProject.name", { number }));
+  const make = (mode: ProjectMode) => void newProject(mode, (number) => t("newProject.name", { number }));
   return (
-    <Dialog title={t("newProject.title")} onClose={() => show()}>
+    <Dialog wide title={t("newProject.title")} onClose={() => show()}>
       <div className="modes">
         <button type="button" className="card" onClick={() => make("picture")}>
           <span className="tile" style={{ background: "#2e8b62" }}>
@@ -95,6 +96,13 @@ export function NewProject() {
           </span>
           <strong>{t("home.blockMode")}</strong>
           <span className="quiet">{t("newProject.blockSub")}</span>
+        </button>
+        <button type="button" className="card" onClick={() => make("phone")}>
+          <span className="tile" style={{ background: "#7a55c0" }}>
+            <Phone />
+          </span>
+          <strong>{t("home.phoneMode")}</strong>
+          <span className="quiet">{t("newProject.phoneSub")}</span>
         </button>
       </div>
     </Dialog>

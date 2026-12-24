@@ -104,12 +104,13 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
 
 ## 7. Web creator, remote-control mode (D-013, D-018, D-014 stack 8)
 
-- [ ] Our own drag-and-drop builder, in React with dnd-kit (MIT), on a phone-shaped canvas.
-- [ ] Our own widgets, with Blockly for page logic.
-- [ ] Kit 1 scope: buttons only (D-029 point 12), simple drag-and-drop remote-control buttons (D-013), for robot 9, the phone remote car.
-- [ ] The pages say "Someone else is driving" when another phone or app is connected, and try again (D-028 point 52).
-- [ ] Export: clean HTML, CSS and JS, plus a tiny runtime script that connects widgets to the hub over WebSockets.
-- [ ] Pages are compressed and stored on the hub's microSD card.
+- [x] Our own drag-and-drop builder, in React with dnd-kit (MIT), on a phone-shaped canvas.
+- [x] Our own widgets, with Blockly for page logic. A phone page is the third choice in "New project"; its buttons use the Block mode blocks without start blocks and Serial Monitor (D-029 point 16).
+- [x] Kit 1 scope: buttons only (D-029 point 12), simple drag-and-drop remote-control buttons (D-013), for robot 9, the phone remote car.
+- [ ] Try a page on real phones (Android and iPhone) with a real hub (D-028 point 53).
+- [x] The pages say "Someone else is driving" when another phone or app is connected, and try again (D-028 point 52).
+- [x] Export: clean HTML, CSS and JS, plus a tiny runtime script that connects widgets to the hub over WebSockets.
+- [x] Pages are compressed and stored on the hub's microSD card.
 
 ## 8. Installers and updates (D-025)
 

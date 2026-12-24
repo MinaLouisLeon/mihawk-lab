@@ -2,7 +2,7 @@
 import * as Blockly from "blockly/core";
 import { sensorOf, type Category, type Mode, type Sensor } from "../spec.js";
 import type { SavedBlocks } from "../program.js";
-import { defineBlocks, listOf, theme, type LastPorts } from "./blocks.js";
+import { defineBlocks, listOf, phoneStacks, theme, type LastPorts } from "./blocks.js";
 import { specOf } from "./fields.js";
 import { AboveMonitor, BlockList, PictureList } from "./flyouts.js";
 import { PICTURE_RENDERER } from "./picture-renderer.js";
@@ -13,7 +13,7 @@ import type { BlockWords } from "./words.js";
 export type SavedProgram = SavedBlocks & { ports?: LastPorts };
 
 export interface EditorOptions {
-  mode: Mode;
+  mode: Mode | "phone"; // phone: what one button of a phone page does
   saved?: SavedProgram;
   words: BlockWords;
   /** Blockly's own words in this language, from "blockly/msg/…". */
@@ -51,8 +51,9 @@ export function openEditor(place: HTMLElement, options: EditorOptions): BlockEdi
   Blockly.dialog.setAlert((message, done) => void options.confirm(message).then(() => done?.()));
 
   const picture = mode === "picture";
+  const phone = mode === "phone";
   const ports: LastPorts = { ...saved?.ports };
-  let category: Category = "start";
+  let category: Category = phone ? "move" : "start";
   const workspace = Blockly.inject(place, {
     renderer: picture ? PICTURE_RENDERER : "zelos",
     theme,
@@ -66,18 +67,19 @@ export function openEditor(place: HTMLElement, options: EditorOptions): BlockEdi
     horizontalLayout: picture,
     toolboxPosition: picture ? "end" : "start",
     toolbox: { kind: "flyoutToolbox", contents: [] },
-    plugins: { flyoutsVerticalToolbox: BlockList, flyoutsHorizontalToolbox: PictureList, ...(picture ? {} : { metricsManager: AboveMonitor }) },
+    plugins: { flyoutsVerticalToolbox: BlockList, flyoutsHorizontalToolbox: PictureList, ...(mode === "block" ? { metricsManager: AboveMonitor } : {}) },
     move: { scrollbars: true, drag: true, wheel: true },
     zoom: { startScale: picture ? 1.25 : 0.85, wheel: false, controls: false },
   });
   place.classList.add("mihawkBlocks");
-  const list = () => workspace.updateToolbox({ kind: "flyoutToolbox", contents: listOf(category, mode, words, ports, workspace.getVariableMap().getAllVariables().map((v) => ({ id: v.getId() }))) as Blockly.utils.toolbox.ToolboxItemInfo[] });
+  const list = () => workspace.updateToolbox({ kind: "flyoutToolbox", contents: listOf(category, phone, picture ? "picture" : "block", words, ports, workspace.getVariableMap().getAllVariables().map((v) => ({ id: v.getId() }))) as Blockly.utils.toolbox.ToolboxItemInfo[] });
   const makeVariable = () => Blockly.Variables.createVariableButtonHandler(workspace);
   workspace.registerButtonCallback("makeVariable", makeVariable);
   workspace.getFlyout()?.getWorkspace().registerButtonCallback("makeVariable", makeVariable);
 
   try {
-    if (saved?.blocks) Blockly.serialization.workspaces.load(saved, workspace, { recordUndo: false });
+    const blocks = saved?.blocks ?? (phone ? { languageVersion: 0, blocks: phoneStacks() } : undefined);
+    if (blocks) Blockly.serialization.workspaces.load({ ...saved, blocks }, workspace, { recordUndo: false });
   } catch (error) {
     workspace.dispose();
     throw error;
@@ -88,7 +90,7 @@ export function openEditor(place: HTMLElement, options: EditorOptions): BlockEdi
     const { left, right, top } = workspace.getBlocksBoundingBox();
     const { scale } = workspace;
     const x = options.rtl ? workspace.getMetrics().viewWidth - 30 - right * scale : 30 - left * scale;
-    workspace.scroll(x, (picture ? 130 : 85) - top * scale);
+    workspace.scroll(x, (picture ? 130 : phone ? 24 : 85) - top * scale);
   };
   start();
   const now = (): SavedProgram => ({ ...(Blockly.serialization.workspaces.save(workspace) as SavedBlocks), ports: { ...ports } });
@@ -131,7 +133,13 @@ export function openEditor(place: HTMLElement, options: EditorOptions): BlockEdi
     close() {
       size.disconnect();
       Blockly.hideChaff();
+      // Blockly would remember a block of this editor as the one with the focus, and then the next editor
+      // can't take blocks from its list. It does forget the workspace itself.
+      const focus = Blockly.getFocusManager();
+      const { activeElement } = document;
+      if (focus.getFocusedNode()) focus.focusNode(workspace);
       workspace.dispose();
+      if (activeElement instanceof HTMLElement && activeElement.isConnected) activeElement.focus();
     },
   };
 }

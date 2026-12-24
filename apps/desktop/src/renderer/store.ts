@@ -1,6 +1,6 @@
 // What the screens show, and what the buttons do.
 import { create } from "zustand";
-import { LiveRun, readProgram, toBlockMode, toCpp, type Trouble } from "@mihawk/blocks";
+import { everyNode, LiveRun, readPage, readProgram, toBlockMode, toCpp, type PhonePage, type Trouble } from "@mihawk/blocks";
 import type { SavedProgram } from "@mihawk/blocks/editor";
 import type { Messages } from "@mihawk/i18n";
 import { errorKey, type HubState } from "../shared/hub";
@@ -29,6 +29,7 @@ interface App {
   running?: "run" | "step";
   marked: string[]; // the blocks that run
   wrong: string[]; // blocks to change before Run
+  button?: string; // the chosen button of a phone page
   monitor: string;
   gettingReady?: boolean; // the first program is compiled in the background
 }
@@ -105,7 +106,7 @@ async function inList(work: Promise<ProjectResult<unknown>>): Promise<void> {
   await loadProjects();
   if (!done.ok) say(`projects.errors.${done.error}`);
 }
-const edit = (open: OpenedProject) => set({ open, screen: "editor", notice: undefined, monitor: "", wrong: [] });
+const edit = (open: OpenedProject) => set({ open, screen: "editor", notice: undefined, monitor: "", wrong: [], button: undefined });
 
 const BLOCKS_FILE = "blocks.json";
 const bytes = (blocks: SavedProgram) => new TextEncoder().encode(JSON.stringify(blocks));
@@ -139,6 +140,25 @@ export function changeBlocks(blocks: SavedProgram): void {
   const { project } = get().open!;
   set({ wrong: [] });
   change({ ...project, files: { ...project.files, [BLOCKS_FILE]: bytes(blocks) } });
+}
+const PAGE_FILE = "page.json";
+export function savedPage(): PhonePage {
+  const file = get().open?.project.files[PAGE_FILE];
+  return file ? (JSON.parse(new TextDecoder().decode(file)) as PhonePage) : { buttons: [] };
+}
+export function changePage(page: PhonePage): void {
+  const { project } = get().open!;
+  set({ wrong: [], notice: undefined });
+  change({ ...project, files: { ...project.files, [PAGE_FILE]: new TextEncoder().encode(JSON.stringify(page)) } });
+}
+/** What one button does. The buttons share their variables. */
+export function changeButton(id: string, saved: SavedProgram): void {
+  const page = savedPage();
+  const buttons = page.buttons.map((button) => (button.id === id ? { ...button, blocks: saved.blocks?.blocks } : button));
+  const others = JSON.stringify(buttons.filter((button) => button.id !== id));
+  const here = saved.variables ?? [];
+  const kept = (page.variables ?? []).filter((old) => !here.some((one) => one.id === old.id) && others.includes(JSON.stringify(old.id)));
+  changePage({ buttons, variables: [...here, ...kept], ports: saved.ports });
 }
 /** There is no way back (D-029 point 2). */
 export async function changeToBlockMode(): Promise<void> {
@@ -215,7 +235,25 @@ export async function stop(): Promise<void> {
   else set({ running: undefined });
 }
 
+/** False after saying what is wrong with the phone page. */
+function checkedPage(): boolean {
+  const { buttons, problems } = readPage(savedPage());
+  const [problem] = problems;
+  if (!buttons.length) say("phone.noButtons");
+  else if (problem) {
+    const button = buttons.find(({ pressed, letGo }) => [...everyNode([...pressed, ...letGo])].some(({ id }) => problem.blocks.includes(id)));
+    set({ wrong: problem.blocks, button: button?.id });
+    say("phone.twoSensors", { port: problem.port! });
+  } else return true;
+  return false;
+}
+
 export async function saveToRobot(): Promise<void> {
+  if (get().open?.project.info.mode === "phone") {
+    // A phone page isn't compiled.
+    if (checkedPage()) show(connected(get().hub) ? "save" : "connect");
+    return;
+  }
   if (!checkedProgram()) return;
   if (!(await compilerReady())) return show("compiler"); // D-026
   show(connected(get().hub) ? "save" : "connect");

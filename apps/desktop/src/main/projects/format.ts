@@ -78,7 +78,7 @@ function checkInfo(info: ProjectInfo): void {
     info.id.length > 0 &&
     info.id.length <= 64 && // what the hub reads
     typeof info.kit === "number" &&
-    (info.mode === "picture" || info.mode === "block") &&
+    ["picture", "block", "phone"].includes(info.mode) &&
     typeof info.board === "string";
   if (!good) throw new ProjectError("failed");
 }

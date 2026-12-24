@@ -51,6 +51,13 @@ export const Smile = () => (
   </Icon>
 );
 
+export const Phone = () => (
+  <Icon size={54}>
+    <rect x="-24" y="-42" width="48" height="84" rx="10" fill="none" stroke="currentColor" strokeWidth="8" />
+    <circle cy="28" r="5" fill="currentColor" />
+  </Icon>
+);
+
 /** The hub's own program pictures. */
 const programs = import.meta.glob<string>("../../../../firmware/art/programs/*.svg", { eager: true, query: "?url", import: "default" });
 export const programPicture = (icon: ProgramIcon): string => programs[`../../../../firmware/art/programs/${icon}.svg`]!;

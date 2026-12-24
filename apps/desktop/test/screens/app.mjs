@@ -100,11 +100,11 @@ async function openApp({ lang, compiler = true, ports = ["COM7"] } = {}) {
     writeFileSync(join(pictures, `${name}.png`), (await win.webContents.capturePage()).toPNG());
   };
   /** Puts a project in the folder, as if the learner made it before. */
-  const project = async (name, mode, blocks) => {
+  const project = async (name, mode, blocks, as = "blocks.json") => {
     const code = `(async () => {
       const { value: { path, project } } = await window.projects.create(${JSON.stringify({ name, kit: 1, mode, board: "mihawk-hub" })});
       const file = new TextEncoder().encode(${JSON.stringify(JSON.stringify(blocks))});
-      await window.projects.change(path, { ...project, files: { ...project.files, "blocks.json": file } });
+      await window.projects.change(path, { ...project, files: { ...project.files, ${JSON.stringify(as)}: file } });
       await window.projects.flush();
       location.reload();
     })()`;

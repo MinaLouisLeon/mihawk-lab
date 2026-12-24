@@ -167,7 +167,7 @@ export class ProjectStore {
     const where = this.inside(file);
     const known = this.known.get(where);
     if (!known || project.info.id !== known.id) throw new ProjectError("failed");
-    if (known.mode === "block" && project.info.mode === "picture") throw new ProjectError("picture-mode"); // D-029 point 2
+    if (known.mode !== project.info.mode && !(known.mode === "picture" && project.info.mode === "block")) throw new ProjectError("picture-mode"); // D-029 point 2
     pack({ info: project.info, files: {} }); // says now what is wrong with it
     known.mode = project.info.mode;
     const before = this.waiting.get(where);

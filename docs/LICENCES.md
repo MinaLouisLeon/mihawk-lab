@@ -43,6 +43,7 @@ Versions are in `pnpm-lock.yaml`.
 - **fflate** 0.8.4 (the desktop app's project files, D-029 point 13; no dependencies): MIT. https://github.com/101arrowz/fflate. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **Blockly** 13.5.1 (the block editor, D-014): Apache-2.0. https://github.com/RaspberryPiFoundation/blockly. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24). Its peer `jsdom` (MIT) is installed with it for development.
 - **JS-Interpreter** 6.0.2 (runs the blocks in the app, D-014 stack 6; from the package `js-interpreter`, which packs Neil Fraser's original and also brings `minimist`, MIT, for its command line): Apache-2.0. https://github.com/NeilFraser/JS-Interpreter. Commercial use: yes. Status: checked (package metadata and licence file, and its source compared with the original, 2026-12-24).
+- **dnd-kit** 6.3.1 (`@dnd-kit/core`: dragging the buttons of the phone page, D-014): MIT. https://github.com/clauderic/dnd-kit. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **Zustand** 5.1.1 (what the desktop screens remember, D-014): MIT. https://github.com/pmndrs/zustand. Commercial use: yes. Status: checked (package metadata and licence file, 2026-12-24).
 - **supabase-js** 2.121.0: MIT. https://github.com/supabase/supabase-js. Commercial use: yes. Used by the courses upload script. Status: checked (package metadata).
 
