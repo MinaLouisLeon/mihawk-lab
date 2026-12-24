@@ -78,7 +78,7 @@ The shared setup is built here, because Kit 1 is the first kit. Kits 2–4 build
   - web pages and screen designs;
   - images and sounds;
   - the simulator circuit and snapshots.
-- [ ] The project file's layout matches the card's slot folders, so "Send to hub" writes it straight into a slot.
+- [ ] The project file's layout matches the card's slot folders, so "Send to hub" writes it straight into a slot. When saving a program, the learner picks its icon for the hub screen (D-028).
 - [ ] Projects are saved locally in the user's Documents folder. The format version lets later apps open older projects.
 
 ## 7. Web creator, remote-control mode (D-013, D-018, D-014 stack 8)

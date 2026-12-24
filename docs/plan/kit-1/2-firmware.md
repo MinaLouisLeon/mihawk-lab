@@ -59,7 +59,7 @@ There are two firmwares: the hub firmware on the ESP32 and the helper firmware o
   - The hub always starts in the Launcher, with the last program already selected; OK runs it (D-028).
   - A program that crashes returns to the Launcher (D-028).
   - The Launcher also runs live mode.
-  - Screen drawings: `docs/design/launcher/` (2026-12-24), **waiting for the owner's approval**.
+  - Screen drawings: `docs/design/launcher/`, approved with version B for choosing (D-028).
   - Without a card, only the Launcher and live mode work, and the screen shows "Insert card".
 - [ ] Flash order: slot programs sit where the Arduino IDE writes, and the Launcher after them, so an Arduino IDE upload doesn't erase the Launcher (D-028).
 - [ ] Safe saving: write a new copy, then replace the old one. Warn before a low-battery shutdown.
